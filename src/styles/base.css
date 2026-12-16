@@ -290,6 +290,8 @@
 
 /* فلاتر (segmented) */
 .qz-filters {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 6px;
   overflow-x: auto;
@@ -315,11 +317,14 @@
   font-size: 0.9rem;
   font-weight: 600;
   white-space: nowrap;
-  transition: color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.qz-filter[aria-pressed='true'] {
+.qz-filter[aria-checked='true'] {
   color: var(--qz-ink);
+}
+/* وهي بتتحرك، الكلمة المختارة بترجع للونها العادي والعدسة بتلوّنها */
+.qz-filters[data-glass-traveling] .qz-filter[aria-checked='true'] {
+  color: var(--qz-text-2);
 }
 .qz-filter-pill {
   position: absolute;
@@ -329,7 +334,7 @@
   z-index: -1;
 }
 @media (hover: hover) {
-  .qz-filter:not([aria-pressed='true']):hover {
+  .qz-filter:not([aria-checked='true']):hover {
     color: var(--qz-text);
   }
 }
