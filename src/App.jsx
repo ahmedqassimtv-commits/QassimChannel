@@ -3,7 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import GlassBackground from './components/glass/GlassBackground.jsx'
-import SiteNav from './components/nav/SiteNav.jsx'
+import GlassNav from './components/nav/GlassNav.jsx'
+import FloatingHost from './components/ai/FloatingHost.jsx'
 import Footer from './components/layout/Footer.jsx'
 import BackToTop from './components/ui/BackToTop.jsx'
 import LiquidGlassFilters from './components/glass/LiquidGlassFilters.jsx'
@@ -116,6 +117,8 @@ function AnimatedRoutes() {
 
 function AppShell({ lenisRef }) {
   const { pathname } = useLocation()
+  // الرئيسية بعرض الشاشة كله (شاشة الفيديو بتكبر لحد الحواف)، والأقسام جواها ليها عرضها
+  const isHome = pathname === '/'
   const isImmersive =
     pathname === '/masaha/ahmed' ||
     pathname === '/masaha/on-air' ||
@@ -135,18 +138,21 @@ function AppShell({ lenisRef }) {
       </a>
       <LiquidGlassFilters />
       <GlassBackground />
-      <SiteNav />
+      <GlassNav />
       <main
         id="main"
         className={
           isImmersive
             ? 'qz-main qz-main-immersive relative z-10 min-h-dvh w-full'
-            : 'qz-main relative z-10 mx-auto min-h-[80vh] w-full max-w-[1320px] px-[var(--qz-page-x)] pb-20 pt-28 lg:pt-32'
+            : isHome
+              ? 'qz-main relative z-10 w-full pb-20'
+              : 'qz-main relative z-10 mx-auto min-h-[80vh] w-full max-w-[1320px] px-[var(--qz-page-x)] pb-20 pt-28 lg:pt-32'
         }
       >
         <AnimatedRoutes />
       </main>
       {!isImmersive && <Footer />}
+      <FloatingHost />
       {!isImmersive && (
         <div className="hidden lg:block">
           <BackToTop lenisRef={lenisRef} />

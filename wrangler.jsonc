@@ -1,15 +1,32 @@
-// إعدادات النشر على Cloudflare Workers (ملفات ثابتة فقط — مفيش كود سيرفر).
-// نفس إعدادات الـ Worker الحالي «qassimchannel» اللي شغال على qassimz.com و www.qassimz.com.
-// النشر: npm run deploy
+// إعدادات النشر على Cloudflare Workers.
+// نفس الـ Worker «qassimchannel» اللي شغال على qassimz.com و www.qassimz.com.
+// الموقع ملفات ثابتة (dist)، والكود (worker/index.js) بيشتغل بس على /api/*:
+// عقل قاسم الافتراضي (Workers AI). أي صفحة تانية بتتخدم من الملفات مباشرة.
+// النشر: npm run deploy (أو تلقائي من main عن طريق Workers Builds)
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "qassimchannel",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-07",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // أي مسار مش ملف حقيقي بيرجع index.html، وReact Router بيعرض الصفحة المناسبة (أو صفحة 404)
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // /api/* بس اللي بيعدّي على الكود، والباقي ملفات على طول
+    "run_worker_first": ["/api/*"]
   },
+  // Workers AI: النموذج اللي بيرد ويدير الصفحة
+  "ai": { "binding": "AI" },
+  // حد أقصى لكل زائر: 12 سؤال في الدقيقة، عشان محدش يصرف الحصة
+  "ratelimits": [
+    {
+      "name": "HOST_LIMIT",
+      "namespace_id": "4710",
+      "simple": { "limit": 12, "period": 60 }
+    }
+  ],
+  "observability": { "enabled": true },
   // الموقع الأساسي على qassimz.com؛ نسخة workers.dev بتكرر المحتوى على جوجل فبتتقفل
   "workers_dev": false,
   "preview_urls": false

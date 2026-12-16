@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { Play } from 'lucide-react'
 import { reviews } from '../../data/reviews.js'
@@ -162,6 +163,17 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
       img.src = slideImageUrl(slide, imgDims.w, imgDims.h)
     })
   }, [slides, imgDims.w, imgDims.h])
+
+  // ?review=<id> (من قاسم الافتراضي): بعد ما البكرة تدخل، لوحة الحُكم بتاعه بتتفتح
+  const [params] = useSearchParams()
+  const focusReview = params.get('review')
+  useEffect(() => {
+    if (!focusReview) return undefined
+    const slide = slides.find((x) => x.id === focusReview)
+    if (!slide) return undefined
+    const t = window.setTimeout(() => setOpenSlideKey(slide.slotKey), 1100)
+    return () => window.clearTimeout(t)
+  }, [focusReview, slides])
 
   useEffect(() => {
     if (!openSlideKey) return undefined

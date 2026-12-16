@@ -1,0 +1,302 @@
+/* ══ الصفحة الرئيسية — src/pages/Home.jsx ═══════════════════════════════ */
+
+.qz-home {
+  position: relative;
+}
+.qz-home-wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--qz-page-x, 20px);
+}
+
+/* عناوين موحّدة */
+.qz-home-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.qz-home-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--qz-accent);
+}
+.qz-home-title {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.25;
+  color: #fff;
+}
+.qz-home-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.04);
+  padding: 10px 18px;
+  font-size: 14px;
+  color: #fff;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.qz-home-more:hover {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(var(--qz-glow-rgb) / 0.4);
+}
+.qz-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.05);
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  transition: background 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qz-home-btn:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.qz-home-btn:active {
+  transform: scale(0.97);
+}
+.qz-home-btn-main {
+  border-color: transparent;
+  background: var(--qz-mint);
+  color: var(--qz-ink);
+}
+.qz-home-btn-main:hover {
+  background: #fff;
+}
+
+/* ١. الواجهة */
+.qz-home-hero-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7.5rem 20px 0;
+  text-align: center;
+}
+.qz-home-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1.18;
+  color: #fff;
+}
+.qz-home-lede {
+  margin-top: 1.2rem;
+  max-width: 36rem;
+  font-family: var(--font-text);
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
+  line-height: 2;
+  color: rgb(212 212 212);
+}
+.qz-home-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  transform-origin: 50% 0%;
+  background: #000;
+  box-shadow: 0 -30px 80px -30px rgb(0 0 0 / 0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .qz-home-screen {
+    position: relative;
+    translate: none;
+    aspect-ratio: 16 / 9;
+    margin: 3rem auto 0;
+    width: min(1100px, 92vw);
+    border-radius: 28px;
+  }
+}
+.qz-home-screen-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.qz-home-screen-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(0 0 0 / 0.85), transparent 55%),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 30%);
+}
+.qz-home-play {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease;
+}
+.qz-home-play:hover {
+  scale: 1.08;
+  background: rgb(255 255 255 / 0.24);
+}
+.qz-home-screen-cap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 9%;
+  padding-inline: clamp(20px, 6vw, 80px);
+  text-align: right;
+}
+
+/* ٢. البيان */
+.qz-home-manifesto {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 1rem + 2.8vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.6;
+  color: #fff;
+}
+
+/* ٣. الكروت المتراصة */
+.qz-home-stack-slot {
+  position: sticky;
+  height: min(78vh, 560px);
+  margin-bottom: 8vh;
+}
+.qz-home-stack-slot:last-child {
+  margin-bottom: 0;
+}
+.qz-home-stack-card {
+  position: relative;
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 32px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background:
+    linear-gradient(135deg, rgb(var(--qz-moss-rgb) / 0.35), rgb(0 0 0 / 0.75)),
+    var(--qz-ink);
+  box-shadow: 0 -20px 60px -30px rgb(0 0 0 / 0.9);
+  transform-origin: 50% 0%;
+}
+@media (min-width: 900px) {
+  .qz-home-stack-card {
+    grid-template-columns: 1fr 1.15fr;
+  }
+}
+.qz-home-stack-text {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 4vw, 48px);
+}
+.qz-home-stack-n {
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--qz-accent);
+}
+.qz-home-stack-media {
+  position: relative;
+  min-height: 200px;
+  overflow: hidden;
+}
+.qz-home-stack-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.qz-home-stack-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to left, transparent 60%, rgb(0 0 0 / 0.55));
+}
+.qz-home-stack-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+/* ٤. الأحدث */
+.qz-home-tabs {
+  background: rgb(255 255 255 / 0.06) !important;
+  color: rgb(255 255 255 / 0.75);
+}
+.qz-home-tab-hl {
+  background-color: var(--qz-mint);
+}
+.qz-home-tabs [aria-checked='true'] {
+  color: var(--qz-ink);
+}
+.qz-home-card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qz-home-card:hover {
+  transform: translateY(-4px);
+  border-color: rgb(var(--qz-glow-rgb) / 0.35);
+  background: rgb(255 255 255 / 0.06);
+}
+.qz-home-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+.qz-home-card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qz-home-card:hover .qz-home-card-media img {
+  transform: scale(1.05);
+}
+
+/* ٦. الختام */
+.qz-home-closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 32px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background:
+    radial-gradient(60% 80% at 50% 100%, rgb(var(--qz-glow-rgb) / 0.28), transparent 70%),
+    linear-gradient(180deg, rgb(var(--qz-moss-rgb) / 0.3), rgb(0 0 0 / 0.7));
+  padding: clamp(56px, 9vw, 120px) 24px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qz-home-card,
+  .qz-home-card-media img,
+  .qz-home-play {
+    transition: none;
+  }
+}

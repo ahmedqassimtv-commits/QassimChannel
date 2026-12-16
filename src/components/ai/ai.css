@@ -675,3 +675,195 @@
     transition: none !important;
   }
 }
+
+/* ══ قاسم الافتراضي: الزرار العائم تحت في الركن (FloatingHost) ══════════════ */
+.qz-fhost {
+  position: fixed;
+  z-index: 66;
+  bottom: 22px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.qz-fhost > * {
+  pointer-events: auto;
+}
+.qz-fhost-btn {
+  position: relative;
+  /* الصفحة RTL: أول عنصر في اليمين، فالزرار أول والكبسولة على شماله */
+  order: 1;
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 999px;
+  padding: 0;
+  border: 1px solid rgb(var(--qz-mint-rgb) / 0.28);
+  background: rgb(var(--qz-ink-rgb) / 0.8);
+  box-shadow:
+    0 18px 40px -12px rgb(0 0 0 / 0.65),
+    0 0 0 4px rgb(var(--qz-glow-rgb) / 0.08);
+  cursor: pointer;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    box-shadow 0.3s ease;
+}
+.qz-fhost-btn img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  transition: opacity 0.2s ease, transform 0.35s ease;
+}
+.qz-fhost-grin {
+  opacity: 0;
+}
+.qz-fhost-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 1.5px solid rgb(var(--qz-glow-rgb) / 0.55);
+  opacity: 0;
+  animation: qz-fhost-ring 3.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes qz-fhost-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.qz-fhost-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  border: 2px solid var(--qz-ink);
+  background: #3ee08f;
+  box-shadow: 0 0 10px #3ee08f;
+}
+@media (hover: hover) {
+  .qz-fhost-btn:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow:
+      0 22px 46px -12px rgb(0 0 0 / 0.7),
+      0 0 0 5px rgb(var(--qz-glow-rgb) / 0.16);
+  }
+  .qz-fhost-btn:hover .qz-fhost-grin {
+    opacity: 1;
+  }
+}
+.qz-fhost-btn:active {
+  transform: scale(0.95);
+}
+.qz-fhost-btn[data-open='true'] .qz-fhost-grin,
+.qz-fhost-btn[data-talking='true'] .qz-fhost-grin {
+  opacity: 1;
+}
+.qz-fhost-btn[data-talking='true'] img {
+  animation: qz-host-talk 0.32s ease-in-out infinite alternate;
+}
+.qz-fhost-btn:focus-visible {
+  outline: 2px solid var(--qz-accent);
+  outline-offset: 4px;
+}
+.qz-fhost-hint {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--qz-mint-rgb) / 0.2);
+  background: rgb(var(--qz-ink-rgb) / 0.88);
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--qz-text);
+  box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.qz-fhost-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #3ee08f;
+  box-shadow: 0 0 8px #3ee08f;
+  animation: qz-fhost-blink 1.6s ease-in-out infinite;
+}
+@keyframes qz-fhost-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* اللوح فوق الزرار */
+.qz-host[data-float='true'] {
+  top: auto;
+  left: auto;
+  right: 22px;
+  bottom: 96px;
+  max-height: calc(100svh - 120px);
+  transform-origin: 100% 100%;
+}
+@media (max-width: 640px) {
+  .qz-fhost {
+    bottom: 16px;
+    right: 16px;
+  }
+  .qz-fhost-btn {
+    width: 54px;
+    height: 54px;
+  }
+  .qz-host[data-float='true'] {
+    right: 12px;
+    bottom: 82px;
+    max-height: calc(100svh - 100px);
+  }
+}
+
+/* اللي قاسم عمله (شرايح ✓ تحت الرد) */
+.qz-host-done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qz-host-done li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  background: rgb(62 224 143 / 0.12);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7ef0b6;
+}
+.qz-host-done svg {
+  width: 13px;
+  height: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qz-fhost-ring,
+  .qz-fhost-live,
+  .qz-fhost-btn[data-talking='true'] img {
+    animation: none;
+  }
+  .qz-fhost-btn {
+    transition: none;
+  }
+}

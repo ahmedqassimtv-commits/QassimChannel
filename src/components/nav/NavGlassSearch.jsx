@@ -18,7 +18,7 @@ const normalizeAr = (s = '') =>
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ي')
 
-const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, width, onPick, onClose, onReady }, ref) {
+const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, width, query = '', onPick, onClose, onReady }, ref) {
   const wrapRef = useRef(null)
 
   // نفس الفهرس القديم، متقسّم طبقات حسب النوع
@@ -54,8 +54,18 @@ const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, width, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
-    const t = window.setTimeout(() => wrapRef.current?.querySelector('input')?.focus(), 30)
+    const t = window.setTimeout(() => {
+      const input = wrapRef.current?.querySelector('input')
+      if (!input) return
+      input.focus()
+      // قاسم الافتراضي فتح البحث بكلمة: نكتبها في الخانة كأن الزائر كتبها
+      if (query) {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, query)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+    }, 30)
     return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (

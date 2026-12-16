@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpLeft, Send, X } from 'lucide-react'
+import { ArrowUpLeft, Check, Send, X } from 'lucide-react'
 import CartoonHost from './CartoonHost.jsx'
 import { speak } from './speech.js'
 import { playVoice } from './voice.js'
 import { AI_ENDPOINT, ask, GREETING, localReply, SUGGESTIONS } from './brain.js'
+import { runActions } from './actions.js'
+import { useCinema } from '../qz/CinemaPlayer.jsx'
 import { SPRING } from '../motion/Motion.jsx'
 import { playGlassTap } from '../../utils/glassSound.js'
 
 /* ══ قاسم الافتراضي — AiHost ══════════════════════════════════════════
-   لوح تفاعلي منسدل مباشرة تحت أيقونة قاسم في النافبار:
+   لوح المحادثة (بيفتح فوق الزرار العائم تحت في الركن، FloatingHost):
+   - ذكاء اصطناعي حقيقي (Workers AI، worker/index.js): بيفهم أي كلام ويرد بالمصري،
+     وبيدير الصفحة بنفسه: يفتح صفحة، يشغّل فيديو، يفتح مراجعة أو مقال، يدوّر،
+     يطلع أو ينزل (actions.js). اللي اتعمل بيظهر شرايح ✓ تحت الرد.
    - يتكيّف شكله ومادته وألوانه مع القسم الحالي (الحكايات / المقالات /
      قاع الأفكار / الفِردِكت / عن أحمد / الزجاج السائل).
    - قاسم الكرتوني (صورة نصفية بالكتفين): بيتكلم بصوت أحمد المسجّل والبُق ماشي مع الصوت
@@ -19,8 +24,12 @@ import { playGlassTap } from '../../utils/glassSound.js'
 
 const MUTE_KEY = 'qz-host-muted'
 
+// المحادثة بتفضل محفوظة طول الزيارة، حتى لو اللوح اتقفل واتفتح تاني
+const sessionHistory = []
+
 export default function AiHost({
   anchor,
+  floating = false,
   navTheme = 'glass',
   navTone = 'dark',
   onClose,
@@ -28,11 +37,14 @@ export default function AiHost({
 }) {
   const reduce = useReducedMotion()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const cinema = useCinema()
+  const [done, setDone] = useState([])
   const stageRef = useRef(null)
   const headRef = useRef(null)
   const stopRef = useRef(null)
   const inputRef = useRef(null)
-  const historyRef = useRef([])
+  const historyRef = useRef(sessionHistory)
   const [reply, setReply] = useState(GREETING)
   const [shown, setShown] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -128,7 +140,9 @@ export default function AiHost({
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
+      // Esc بيقفل المشغّل أو البحث الأول لو مفتوحين، مش اللوح
+      if (e.key !== 'Escape' || document.querySelector('.qz-cinema, .qz-glass-search-pop')) return
+      onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -138,18 +152,29 @@ export default function AiHost({
     if (busy) return
     playGlassTap()
     setBusy(true)
+    setDone([])
     stopRef.current?.()
     headRef.current?.setSpeaking(false)
     headRef.current?.setMood('thinking')
-    const r = intentId && !AI_ENDPOINT ? localReply(intentId) : await ask(text, historyRef.current)
-    historyRef.current = [
-      ...historyRef.current,
-      { role: 'user', content: text },
-      { role: 'assistant', content: r.text },
-    ].slice(-12)
+    // الشرايح اللي ليها تسجيل بصوت أحمد بتتقال بصوته وبتفتح القسم بتاعها،
+    // والباقي (وأي كلام مكتوب) بيروح للذكاء الاصطناعي
+    const local = intentId ? localReply(intentId) : null
+    const r = local && (local.voice || !AI_ENDPOINT) ? local : await ask(text, historyRef.current, { path: pathname })
+    historyRef.current.push({ role: 'user', content: text }, { role: 'assistant', content: r.text })
+    historyRef.current.splice(0, Math.max(0, historyRef.current.length - 12))
     setBusy(false)
     headRef.current?.setMood('idle')
     say(r)
+    let actions = r.actions ?? []
+    if (local && r === local && local.link) actions = [{ type: 'navigate', to: local.link.to }]
+    if (actions.length) {
+      const list = runActions(actions, { navigate, cinema })
+      setDone(list)
+      // على الموبايل اللوح بيغطي الصفحة: بيقفل لوحده بعد ما يعمل اللي اتطلب
+      if (list.length && window.matchMedia?.('(max-width: 640px)').matches) {
+        window.setTimeout(() => onClose(), 2200)
+      }
+    }
   }
 
   const onSubmit = (e) => {
@@ -177,7 +202,7 @@ export default function AiHost({
   }
 
   const words = reply.text.split(/\s+/)
-  const panelStyle = anchor
+  const panelStyle = !floating && anchor
     ? {
         top: anchor.top,
         left: anchor.left,
@@ -193,17 +218,18 @@ export default function AiHost({
       aria-label="قاسم الافتراضي"
       data-nav-theme={navTheme}
       data-nav-tone={navTone}
+      data-float={floating ? 'true' : undefined}
       style={panelStyle}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -10, filter: 'blur(8px)' }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: floating ? 14 : -10, filter: 'blur(8px)' }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -8, filter: 'blur(6px)' }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: floating ? 10 : -8, filter: 'blur(6px)' }}
       transition={SPRING}
       dir="rtl"
       data-qz-silent
     >
       <div className="qz-host-top">
         <span className="qz-host-badge">
-          <i aria-hidden="true" /> قاسم الافتراضي · AI
+          <i aria-hidden="true" /> قاسم الافتراضي · شغّال
         </span>
         <div className="qz-host-tools">
           <button type="button" onClick={onClose} aria-label="إغلاق قاسم الافتراضي">
@@ -231,7 +257,18 @@ export default function AiHost({
         </span>
       </p>
 
-      {reply.link && (
+      {done.length > 0 && (
+        <ul className="qz-host-done" aria-label="اللي قاسم عمله">
+          {done.map((d) => (
+            <li key={d}>
+              <Check aria-hidden="true" />
+              {d}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {reply.link && reply.offline && (
         <button
           type="button"
           className="qz-host-link"
@@ -262,7 +299,7 @@ export default function AiHost({
           id="qz-host-input"
           ref={inputRef}
           type="text"
-          placeholder="اسألني عن حلقة، حُكم، حكاية، أو عن أحمد…"
+          placeholder="قولّي عايز إيه: افتح، شغّل، دوّر…"
           autoComplete="off"
         />
         <button type="submit" aria-label="إرسال" disabled={busy}>
