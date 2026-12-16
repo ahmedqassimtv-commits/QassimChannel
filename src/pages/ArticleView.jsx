@@ -10,6 +10,7 @@ import { articles, useArticle } from '../data/articles.js'
 import { assetUrl } from '../utils/assets.js'
 import { ArticleRow, fmtDate, fmtMinutes } from '../components/qz/Kit.jsx'
 import { Reveal, SplitTitle } from '../components/motion/Motion.jsx'
+import NotFound from './NotFound.jsx'
 
 /* ══ صفحة المقال ═════════════════════════════════════════════════════
    تجربة قراءة: عنوان ضخم بـ Quiverleaf بيطلع كلمة كلمة، والنص نفسه
@@ -100,16 +101,7 @@ export default function ArticleView() {
   const ids = useMemo(() => headings.map((h) => h.id), [headings])
   const active = useActiveHeading(ids)
 
-  if (!article) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 text-center">
-        <p className="qz-h1">المقال مش موجود</p>
-        <Link to="/articles" className="qz-btn qz-btn-ghost">
-          كل المقالات
-        </Link>
-      </div>
-    )
-  }
+  if (!article) return <NotFound />
 
   const others = articles.filter((a) => a.slug !== article.slug).slice(0, 3)
 

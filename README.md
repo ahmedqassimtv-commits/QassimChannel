@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://ahmedqassimtv-commits.github.io/QassimChannel/"><img src=".github/badges/live-demo.svg" alt="العرض الحي — QassimChannel" height="32" /></a>
+  <a href="https://qassimz.com/"><img src=".github/badges/live-demo.svg" alt="العرض الحي — QassimChannel" height="32" /></a>
 </p>
 
 <p align="center">
@@ -22,7 +22,6 @@
   <br />
   <img src=".github/badges/node.svg" alt="Node >= 22.12" height="20" />
   <a href="./LICENSE"><img src=".github/badges/license.svg" alt="License MIT" height="20" /></a>
-  <a href="https://github.com/ahmedqassimtv-commits/QassimChannel/actions/workflows/deploy-pages.yml"><img src=".github/badges/deploy.svg" alt="Deploy passing" height="20" /></a>
 </p>
 
 ---
@@ -149,7 +148,6 @@ QassimChannel/
 ├── .github/
 │   ├── badges/                     # شارات SVG محلية
 │   └── workflows/
-│       ├── deploy-pages.yml        # نشر تلقائي على GitHub Pages من main
 │       └── preview-build.yml       # بناء تجريبي للفروع
 │
 ├── public/
@@ -234,6 +232,7 @@ npm run dev
 | `npm run preview` | معاينة نسخة الإنتاج محليًا |
 | `npm run format` | تنسيق الكود بـ Prettier |
 | `npm run format:check` | التحقق من تنسيق الكود |
+| `npm run deploy` | بناء ونشر الموقع على Cloudflare (qassimz.com) |
 | `npm run clean` | حذف مجلد البناء والكاش |
 
 </div>
@@ -244,17 +243,18 @@ npm run dev
 
 <div dir="rtl">
 
-يُنشر المشروع تلقائيًا على **GitHub Pages** عند الدفع إلى فرع `main`:
+الموقع منشور على **Cloudflare Workers** (ملفات ثابتة فقط) على الدومين qassimz.com و www.qassimz.com.
+الإعدادات كلها في `wrangler.jsonc`. النشر بأمر واحد من جهازك (أول مرة هيطلب تسجيل دخول Cloudflare):
 
 </div>
 
 ```
-main → GitHub Actions → npm ci → vite build → GitHub Pages
+npm run deploy   →   vite build   →   wrangler deploy   →   qassimz.com
 ```
 
 <div dir="rtl">
 
-**رابط النشر:** [ahmedqassimtv-commits.github.io/QassimChannel](https://ahmedqassimtv-commits.github.io/QassimChannel/)
+**رابط النشر:** [qassimz.com](https://qassimz.com/)
 
 </div>
 

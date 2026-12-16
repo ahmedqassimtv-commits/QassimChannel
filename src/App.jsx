@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
@@ -12,17 +12,40 @@ import { pageVariants, pageVariantsReduced } from './components/motion/Motion.js
 import { setLenis } from './lib/scroll.js'
 import { playGlassTap } from './utils/glassSound.js'
 
-// استيراد مباشر للصفحات لإلغاء شاشة «جارٍ التحميل» عند الدخول لأي قسم
-import Home from './pages/Home.jsx'
-import Videos from './pages/Videos.jsx'
-import Reviews from './pages/Reviews.jsx'
-import Stories from './pages/Stories.jsx'
-import Articles from './pages/Articles.jsx'
-import ArticleView from './pages/ArticleView.jsx'
-import OnAir from './pages/OnAir.jsx'
-import AboutAhmed from './pages/AboutAhmed.jsx'
-import Books from './pages/Books.jsx'
-import IdeasCastle from './pages/IdeasCastle.jsx'
+import { useRouteMeta } from './lib/seo.js'
+
+/* ══ تحميل الصفحات ═══════════════════════════════════════════════════
+   كل صفحة في ملف منفصل، فالزائر بيحمّل الصفحة اللي فاتحها بس (أخف بكتير
+   على الموبايل). وبعد ما الصفحة الأولى تخلص، باقي الصفحات بتتحمّل في الخلفية
+   وقت فراغ المتصفح، فالتنقّل بين الأقسام بيفضل فوري ومن غير شاشة تحميل. */
+const loaders = {
+  Home: () => import('./pages/Home.jsx'),
+  Videos: () => import('./pages/Videos.jsx'),
+  Reviews: () => import('./pages/Reviews.jsx'),
+  Stories: () => import('./pages/Stories.jsx'),
+  Articles: () => import('./pages/Articles.jsx'),
+  ArticleView: () => import('./pages/ArticleView.jsx'),
+  OnAir: () => import('./pages/OnAir.jsx'),
+  AboutAhmed: () => import('./pages/AboutAhmed.jsx'),
+  Books: () => import('./pages/Books.jsx'),
+  IdeasCastle: () => import('./pages/IdeasCastle.jsx'),
+  NotFound: () => import('./pages/NotFound.jsx'),
+}
+const Home = lazy(loaders.Home)
+const Videos = lazy(loaders.Videos)
+const Reviews = lazy(loaders.Reviews)
+const Stories = lazy(loaders.Stories)
+const Articles = lazy(loaders.Articles)
+const ArticleView = lazy(loaders.ArticleView)
+const OnAir = lazy(loaders.OnAir)
+const AboutAhmed = lazy(loaders.AboutAhmed)
+const Books = lazy(loaders.Books)
+const IdeasCastle = lazy(loaders.IdeasCastle)
+const NotFound = lazy(loaders.NotFound)
+
+function prefetchPages() {
+  Object.values(loaders).forEach((load) => load().catch(() => {}))
+}
 
 /* ══ الانتقال بين الصفحات ═════════════════════════════════════════════
    انتقال فوري وسلس بدون أي شاشة تحميل عند الدخول لقسم جديد:
@@ -53,6 +76,8 @@ function AnimatedRoutes() {
     window.scrollTo(0, pendingY.current)
   }, [])
 
+  useRouteMeta(location.pathname)
+
   const variants = reduce ? pageVariantsReduced : pageVariants
   const pageKey = location.pathname.startsWith('/videos')
     ? '/videos'
@@ -70,27 +95,29 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait" initial={false} onExitComplete={settleScroll}>
       <motion.div key={pageKey} variants={variants} initial="initial" animate="enter" exit="exit">
-        <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/videos" element={<Videos />} />
-          <Route path="/videos/shorts" element={<Videos shorts />} />
-          <Route path="/verdict/movies" element={<Reviews defaultTab="فيلم" />} />
-          <Route path="/verdict/series" element={<Reviews defaultTab="مسلسل" />} />
-          <Route path="/reviews" element={<Navigate to="/verdict/movies" replace />} />
-          <Route path="/stories" element={<Stories />} />
-          <Route path="/articles" element={<Articles />} />
-          <Route path="/articles/:slug" element={<ArticleView />} />
-          <Route path="/ideas" element={<IdeasCastle />} />
-          <Route path="/masaha/ideas" element={<IdeasCastle />} />
-          <Route path="/masaha/on-air" element={<OnAir />} />
-          <Route path="/masaha/books" element={<Books />} />
-          <Route path="/masaha/ahmed" element={<AboutAhmed />} />
-          <Route path="/masaha/about" element={<Navigate to="/masaha/ahmed" replace />} />
-          <Route path="/on-air" element={<Navigate to="/masaha/on-air" replace />} />
-          <Route path="/about" element={<Navigate to="/masaha/ahmed" replace />} />
-          <Route path="/ahmed" element={<Navigate to="/masaha/ahmed" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<div className="min-h-[80vh]" aria-hidden="true" />}>
+          <Routes location={location}>
+            <Route path="/" element={<Home />} />
+            <Route path="/videos" element={<Videos />} />
+            <Route path="/videos/shorts" element={<Videos shorts />} />
+            <Route path="/verdict/movies" element={<Reviews defaultTab="فيلم" />} />
+            <Route path="/verdict/series" element={<Reviews defaultTab="مسلسل" />} />
+            <Route path="/reviews" element={<Navigate to="/verdict/movies" replace />} />
+            <Route path="/stories" element={<Stories />} />
+            <Route path="/articles" element={<Articles />} />
+            <Route path="/articles/:slug" element={<ArticleView />} />
+            <Route path="/ideas" element={<IdeasCastle />} />
+            <Route path="/masaha/ideas" element={<IdeasCastle />} />
+            <Route path="/masaha/on-air" element={<OnAir />} />
+            <Route path="/masaha/books" element={<Books />} />
+            <Route path="/masaha/ahmed" element={<AboutAhmed />} />
+            <Route path="/masaha/about" element={<Navigate to="/masaha/ahmed" replace />} />
+            <Route path="/on-air" element={<Navigate to="/masaha/on-air" replace />} />
+            <Route path="/about" element={<Navigate to="/masaha/ahmed" replace />} />
+            <Route path="/ahmed" element={<Navigate to="/masaha/ahmed" replace />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   )
@@ -158,6 +185,22 @@ export default function App() {
       lenisRef.current = null
       window.__qzLenis = null
       setLenis(null)
+    }
+  }, [])
+
+  // تحميل باقي الصفحات في الخلفية بعد ما الصفحة الحالية تخلص
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 1500))
+    const cancel = window.cancelIdleCallback || window.clearTimeout
+    let id
+    const start = () => {
+      id = idle(prefetchPages, { timeout: 4000 })
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      window.removeEventListener('load', start)
+      if (id) cancel(id)
     }
   }, [])
 

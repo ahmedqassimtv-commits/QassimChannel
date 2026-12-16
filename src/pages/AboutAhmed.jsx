@@ -54,6 +54,7 @@ export default function AboutAhmed() {
 
   return (
     <section className="qz-ahmed-stage" aria-label="عن أحمد">
+      <h1 className="sr-only">عن أحمد قاسم</h1>
       <iframe
         ref={frameRef}
         src={frameSrc}

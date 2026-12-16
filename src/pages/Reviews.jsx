@@ -20,5 +20,12 @@ export default function Reviews({ defaultTab = 'فيلم' }) {
     else if (next === 'مسلسل') navigate('/verdict/series', { replace: true })
   }
 
-  return <CinemaReel filterType={filterType} onFilterChange={handleFilterChange} />
+  return (
+    <>
+      <h1 className="sr-only">
+        {defaultTab === 'مسلسل' ? 'الفِردِكت: حُكم المسلسلات' : 'الفِردِكت: حُكم السينما'}
+      </h1>
+      <CinemaReel filterType={filterType} onFilterChange={handleFilterChange} />
+    </>
+  )
 }

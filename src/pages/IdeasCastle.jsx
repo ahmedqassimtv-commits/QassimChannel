@@ -473,7 +473,7 @@ export default function IdeasCastle() {
         <header className="qz-superr-header">
           <div className="flex items-center gap-3">
             <HandBrandMark />
-            <span className="qz-superr-caption !text-[20px]">قاع الأفكار · superrbook</span>
+            <span className="qz-superr-caption !text-[20px]">قاع الأفكار · دفتر قاسمز</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
