@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpLeft, Check, Send, X } from 'lucide-react'
+import { ArrowUpLeft, Check, Send, Volume2, VolumeX, X } from 'lucide-react'
 import CartoonHost from './CartoonHost.jsx'
 import { speak } from './speech.js'
 import { playVoice } from './voice.js'
@@ -45,6 +45,7 @@ export default function AiHost({
   const stopRef = useRef(null)
   const inputRef = useRef(null)
   const historyRef = useRef(sessionHistory)
+  const mountedRef = useRef(true)
   const [reply, setReply] = useState(GREETING)
   const [shown, setShown] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -55,6 +56,13 @@ export default function AiHost({
       return false
     }
   })
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   // تتبّع هادئ للمؤشر متزامن مع حركة النموذج
   useEffect(() => {
@@ -160,6 +168,7 @@ export default function AiHost({
     // والباقي (وأي كلام مكتوب) بيروح للذكاء الاصطناعي
     const local = intentId ? localReply(intentId) : null
     const r = local && (local.voice || !AI_ENDPOINT) ? local : await ask(text, historyRef.current, { path: pathname })
+    if (!mountedRef.current) return
     historyRef.current.push({ role: 'user', content: text }, { role: 'assistant', content: r.text })
     historyRef.current.splice(0, Math.max(0, historyRef.current.length - 12))
     setBusy(false)
@@ -232,6 +241,14 @@ export default function AiHost({
           <i aria-hidden="true" /> قاسم الافتراضي · شغّال
         </span>
         <div className="qz-host-tools">
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? 'تشغيل صوت قاسم الافتراضي' : 'كتم صوت قاسم الافتراضي'}
+          >
+            {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+          </button>
           <button type="button" onClick={onClose} aria-label="إغلاق قاسم الافتراضي">
             <X aria-hidden="true" />
           </button>

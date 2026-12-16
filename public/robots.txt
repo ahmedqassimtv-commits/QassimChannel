@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /about-ahmed/
+Disallow: /lab
 
 Sitemap: https://qassimz.com/sitemap.xml

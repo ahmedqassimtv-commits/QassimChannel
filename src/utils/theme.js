@@ -132,11 +132,19 @@ function spawnFallbackWipe(next, x, y, endRadius) {
   }
 }
 
+let themeSwitchTimer = 0
+
 export function setTheme(next, { fade = true } = {}) {
   if (!THEMES.includes(next) || next === theme) return
   theme = next
   const root = document.documentElement
-  if (fade) root.classList.add('qz-theme-switching')
+  window.clearTimeout(themeSwitchTimer)
+  if (fade) {
+    root.classList.add('qz-theme-switching')
+    themeSwitchTimer = window.setTimeout(() => root.classList.remove('qz-theme-switching'), 680)
+  } else {
+    root.classList.remove('qz-theme-switching')
+  }
   root.dataset.theme = next
   document
     .querySelector('meta[name="theme-color"]')
@@ -146,7 +154,6 @@ export function setTheme(next, { fade = true } = {}) {
   } catch {
     /* وضع التصفح الخاص */
   }
-  window.setTimeout(() => root.classList.remove('qz-theme-switching'), 680)
   listeners.forEach((fn) => fn(theme))
 }
 

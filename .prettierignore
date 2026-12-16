@@ -4,4 +4,7 @@ package-lock.json
 public/fonts
 public/fractal
 public/sounds
+public/about-ahmed
+src/components/liquid-glass
+src/design-systems
 .git

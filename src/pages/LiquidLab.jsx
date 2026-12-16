@@ -33,6 +33,7 @@ import { Checkbox } from '../components/liquid-glass/controls/Checkbox'
 import { videos } from '../data/videos.js'
 import { reviews } from '../data/reviews.js'
 import { articles } from '../data/articles.js'
+import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
 import { THEME_META, useTheme } from '../utils/theme.js'
 
 /* ══ مختبر الزجاج (/lab) ══════════════════════════════════════════════
@@ -217,14 +218,14 @@ export default function LiquidLab() {
           className="bg-[color:var(--qz-mint)] text-[color:var(--qz-ink)]"
           asChild
         >
-          <a href="https://www.youtube.com/@AhmedQassimTV" target="_blank" rel="noreferrer">
+          <a href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noopener noreferrer">
             اشترك
           </a>
         </GlassButton>
       </header>
 
       {/* ── تلات أعمدة: المكتبة · المعاينة · الإعدادات. كل عمود بيمرّر جوّاه ── */}
-      <main className="grid min-h-0 gap-3 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
+      <div className="grid min-h-0 gap-3 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
         <Panel title="المكتبة" className="order-2 lg:order-none">
           <GlassTabs
             aria-label="نوع المحتوى"
@@ -412,7 +413,7 @@ export default function LiquidLab() {
             </div>
           </div>
         </Panel>
-      </main>
+      </div>
     </div>
   )
 }

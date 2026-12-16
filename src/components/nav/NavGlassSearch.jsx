@@ -11,7 +11,7 @@ import { GlassSearch } from '../liquid-glass/glass-search'
 const normalizeAr = (s = '') =>
   String(s)
     .toLowerCase()
-    .replace(/[ً-ٰٟـ]/g, '')
+    .replace(/[ً-ٰٟـ]/g, '')
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')

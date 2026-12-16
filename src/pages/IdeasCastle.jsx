@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import BrandLogo from '../components/brand/BrandLogo.jsx'
 import { IDEAS_NOTEBOOKS } from '../data/ideasNotebooks.js'
+import { lockScroll, unlockScroll } from '../lib/scroll.js'
 import { playGlassTap } from '../utils/glassSound.js'
 
 /* ══ قاع الأفكار — Superr Full-Page Notebook Experience ═════════════════
@@ -375,18 +376,17 @@ export default function IdeasCastle() {
   const [sendStatus, setSendStatus] = useState('idle') // 'idle' | 'sending' | 'sent' | 'fallback'
   const [sendFeedback, setSendFeedback] = useState('')
 
-  // إيقاف تمرير Lenis الخلفي وإغلاق الدفتر بزر Escape عند الفتح
+  // إيقاف التمرير الخلفي عبر القفل الموحّد وإغلاق الدفتر بزر Escape عند الفتح
   useEffect(() => {
-    const lenis = window.__qzLenis
     if (!selectedBook) return undefined
-    lenis?.stop?.()
+    lockScroll()
     const onKeyDown = (e) => {
       if (e.key === 'Escape') handleCloseBook()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
-      lenis?.start?.()
+      unlockScroll()
     }
   }, [selectedBook])
 
@@ -424,7 +424,9 @@ export default function IdeasCastle() {
     setSendStatus('sending')
     setSendFeedback('')
 
-    const authorLabel = senderName.trim() || 'زائر من قناة قاسمز'
+    const authorLabel = senderName.trim().slice(0, 80) || 'زائر من قناة قاسمز'
+    const ctrl = new AbortController()
+    const timer = window.setTimeout(() => ctrl.abort(), 15000)
 
     try {
       const res = await fetch(FORMSUBMIT_ENDPOINT, {
@@ -433,16 +435,17 @@ export default function IdeasCastle() {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
+        signal: ctrl.signal,
         body: JSON.stringify({
-          _subject: `فكرة حلقة جديدة من قاع الأفكار: ${ideaTitle.trim()}`,
+          _subject: `فكرة حلقة جديدة من قاع الأفكار: ${ideaTitle.trim().slice(0, 140)}`,
           _template: 'table',
-          _captcha: 'false',
+          _honey: '',
           الاسم: authorLabel,
-          البريد_الإلكتروني: senderEmail.trim() || 'غير مضاف',
+          البريد_الإلكتروني: senderEmail.trim().slice(0, 120) || 'غير مضاف',
           التصنيف: ideaCat,
-          عنوان_الفكرة: ideaTitle.trim(),
-          تفاصيل_الفكرة: ideaSummary.trim(),
-          مراجع_وأمثلة: ideaRefs.trim() || 'لا توجد',
+          عنوان_الفكرة: ideaTitle.trim().slice(0, 140),
+          تفاصيل_الفكرة: ideaSummary.trim().slice(0, 2000),
+          مراجع_وأمثلة: ideaRefs.trim().slice(0, 400) || 'لا توجد',
           المصدر: 'قاع الأفكار — منصة قاسمز',
         }),
       })
@@ -463,6 +466,8 @@ export default function IdeasCastle() {
       setSendFeedback(
         `تعذّر الإرسال التلقائي الآن — اضغط على الزر أدناه لإرسال فكرتك مباشرة إلى ${IDEAS_EMAIL} عبر تطبيق البريد.`,
       )
+    } finally {
+      window.clearTimeout(timer)
     }
   }
 
