@@ -9,10 +9,10 @@ import { books } from '../../data/books.js'
    1. محلي فوري: يفهم السؤال بكلمات مفتاحية مرنة ويرد من محتوى منصة قاسمز
       الحقيقي (أحدث حلقة، آخر حُكم، مقال، حكاية، قاع الأفكار، الكتب، عن أحمد)
       مع رابط مباشر للقسم أو المقال.
-   2. ذكاء اصطناعي سحابي: لو VITE_QZ_AI_ENDPOINT مضبوط، يرسل المحادثة
-      مع فهرس المنصة للخادم ويعود تلقائياً للوضع المحلي عند أي انقطاع. */
+   2. ذكاء اصطناعي (Workers AI على /api/host، worker/index.js): بيفهم أي كلام،
+      بيرد بالمصري، وبيدير الصفحة بأوامر. لو السيرفر مش متاح بيرجع للمحلي. */
 
-export const AI_ENDPOINT = import.meta.env.VITE_QZ_AI_ENDPOINT || ''
+export const AI_ENDPOINT = import.meta.env.VITE_QZ_AI_ENDPOINT ?? '/api/host'
 
 /* تسجيلات أحمد بصوته (public/avatar/voice). times = بداية كل كلمة في التسجيل
    بالثانية (متاخدة من تفريغ التسجيل)، عشان الكلام يظهر على الشاشة مع الصوت. */
@@ -178,53 +178,57 @@ export function localReply(intent) {
   }
 }
 
+/* فهرس مختصر للمحتوى بيتبعت مع السؤال، عشان النموذج يعرف الموقع فيه إيه
+   (بالـ id عشان يقدر يفتح الحاجة نفسها). */
 export function catalog() {
+  const cut = (v = '', n = 100) => String(v).replace(/\s+/g, ' ').trim().slice(0, n)
   return {
-    videos: longVideos
-      .slice(0, 8)
-      .map((v) => ({ title: v.title, summary: v.summary, to: '/videos' })),
-    shorts: shorts.slice(0, 5).map((v) => ({ title: v.title, to: '/videos/shorts' })),
-    verdicts: reviews.slice(0, 8).map((r) => ({
-      title: r.titleAr || r.title,
-      rating: r.rating,
-      verdict: r.verdict,
-      to: r.mediaType === 'مسلسل' ? '/verdict/series' : '/verdict/movies',
+    videos: videos.slice(0, 12).map((v) => ({
+      id: v.id,
+      title: v.title,
+      type: v.type,
+      category: v.category,
+      summary: cut(v.summary),
     })),
-    articles: articles
-      .slice(0, 8)
-      .map((a) => ({ title: a.title, excerpt: a.excerpt, to: `/articles/${a.slug}` })),
-    stories: stories.map((s) => ({ title: s.title, year: s.year, to: '/stories' })),
-    pages: [
-      { label: 'عن أحمد', to: '/masaha/ahmed' },
-      { label: 'قاع الأفكار', to: '/ideas' },
-      { label: 'أون إير', to: '/masaha/on-air' },
-      { label: 'الكتب والقصص', to: '/masaha/books' },
-    ],
+    reviews: reviews.slice(0, 12).map((r) => ({
+      id: r.id,
+      title: r.titleAr || r.title,
+      original: r.title,
+      kind: r.mediaType,
+      rating: r.rating,
+      year: r.year,
+    })),
+    articles: articles.slice(0, 12).map((a) => ({ slug: a.slug, title: a.title, category: a.category })),
+    stories: stories.slice(0, 10).map((s) => ({ title: s.title, year: s.year, place: s.location })),
+    books: books.slice(0, 10).map((b) => ({ title: b.title, author: b.author })),
   }
 }
 
-export async function ask(text, history = []) {
+/* بيبعت المحادثة للنموذج (/api/host). الرد: { text, actions } — الأوامر
+   بتتنفّذ في AiHost بعد ما تتراجع (actions.js). لو السيرفر مش متاح، بيرجع
+   للعقل المحلي (رد بكلمات مفتاحية ورابط). */
+export async function ask(text, history = [], page = {}) {
   const intent = intentOf(text)
   if (!AI_ENDPOINT) return localReply(intent)
   try {
     const ctrl = new AbortController()
-    const timer = window.setTimeout(() => ctrl.abort(), 15000)
+    const timer = window.setTimeout(() => ctrl.abort(), 20000)
     const res = await fetch(AI_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        messages: [...history.slice(-8), { role: 'user', content: text }],
+        messages: [...history.slice(-7), { role: 'user', content: text }],
         catalog: catalog(),
+        page,
       }),
       signal: ctrl.signal,
     })
     window.clearTimeout(timer)
-    if (!res.ok) throw new Error(String(res.status))
-    const data = await res.json()
-    if (!data?.reply) throw new Error('empty')
-    const link = data.link?.to && data.link.to.startsWith('/') ? data.link : null
-    return { text: data.reply, link }
+    const data = await res.json().catch(() => null)
+    if (res.status === 429 && data?.reply) return { text: data.reply }
+    if (!res.ok || !data?.reply) throw new Error(String(res.status))
+    return { text: data.reply, actions: Array.isArray(data.actions) ? data.actions : [] }
   } catch {
-    return localReply(intent)
+    return { ...localReply(intent), offline: true }
   }
 }
