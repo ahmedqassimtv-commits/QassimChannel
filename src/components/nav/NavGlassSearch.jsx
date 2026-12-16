@@ -1,8 +1,9 @@
 import { forwardRef, useEffect, useMemo, useRef } from 'react'
+import { X } from 'lucide-react'
 import { GlassSearch } from '../liquid-glass/glass-search'
 
 /* ══ بحث الزجاج (Liquid Glass UI · GlassSearch) ══════════════════════
-   بيظهر تحت النافبار لما تدوس «بحث» أو Ctrl+K أو /. كل نوع محتوى «طبقة»:
+   بيظهر مكان النافبار بالظبط (والنافبار بيختفي) لما تدوس «بحث» أو Ctrl+K أو /. كل نوع محتوى «طبقة»:
    لو سبت الخانة فاضية ثانيتين، الطبقات بتطلع منها كنقط زجاج، تدوس على
    واحدة فتدوّر فيها لوحدها. ولما تكتب، الخانة بتكبر لتحت وتعرض النتايج.
    بيتحمّل لوحده بس أول مرة حد يفتح البحث. */
@@ -17,7 +18,7 @@ const normalizeAr = (s = '') =>
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ي')
 
-const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, onPick }, ref) {
+const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, width, onPick, onClose, onReady }, ref) {
   const wrapRef = useRef(null)
 
   // نفس الفهرس القديم، متقسّم طبقات حسب النوع
@@ -47,7 +48,11 @@ const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, onPick }
     return { layers: list, byValue: map }
   }, [index])
 
-  // الخانة بتاخد الفوكس أول ما تظهر
+  // أول ما يظهر: بيقول للنافبار يختفي، والخانة بتاخد الفوكس
+  useEffect(() => {
+    onReady?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     const t = window.setTimeout(() => wrapRef.current?.querySelector('input')?.focus(), 30)
     return () => window.clearTimeout(t)
@@ -61,7 +66,7 @@ const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, onPick }
         else if (ref) ref.current = el
       }}
       className="qz-glass-search-pop"
-      style={{ top }}
+      style={{ top, width }}
       dir="rtl"
     >
       <GlassSearch
@@ -71,9 +76,12 @@ const NavGlassSearch = forwardRef(function NavGlassSearch({ index, top, onPick }
         empty="مفيش نتايج"
         layers={layers}
         limit={8}
-        className="w-full"
+        className="min-w-0 flex-1"
         onAction={(item) => onPick(byValue.get(item.value))}
       />
+      <button type="button" className="qz-glass-search-close" aria-label="إغلاق البحث" onClick={onClose}>
+        <X className="size-[18px]" aria-hidden="true" />
+      </button>
     </div>
   )
 })

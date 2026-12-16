@@ -416,32 +416,76 @@ export default function SiteNav() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [anchor, setAnchor] = useState({ top: 0, center: 0 })
 
-  // بحث الزجاج: بيظهر تحت النافبار
+  // بحث الزجاج: النافبار بيختفي وشريط البحث بيظهر مكانه بالظبط
   const [searchExpanded, setSearchExpanded] = useState(false)
-  const [searchTop, setSearchTop] = useState(80)
+  const [searchBox, setSearchBox] = useState({ top: 6, width: 576 })
+  // النافبار مبيختفيش غير لما شريط البحث يبقى جاهز فعلاً (مفيش لحظة فاضية)
+  const [searchReady, setSearchReady] = useState(false)
   const searchIndex = useMemo(buildSearchIndex, [])
+  const glassRef = useRef(null)
+  const hoverQuietUntil = useRef(0)
+
+  // نفس حركة وصول شريط البحث (من ضباب، أكبر سنة، بارتداد خفيف)
+  const playNavArrive = useCallback(() => {
+    const el = glassRef.current
+    if (!el?.animate) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el.animate(
+      reduce
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, scale: 1.08, filter: 'blur(4px)' },
+            { opacity: 1, scale: 1, filter: 'blur(0px)' },
+          ],
+      { duration: reduce ? 150 : 200, easing: 'cubic-bezier(.2,.9,.3,1.12)' },
+    )
+  }, [])
 
   const openInlineSearch = useCallback(() => {
     setOpen(null)
     setMobileOpen(false)
-    const r = rowRef.current?.getBoundingClientRect()
-    setSearchTop(Math.round((r?.bottom ?? 68) + 12))
+    // الشريط fixed جوه الـ header (اللي عليه translate)، فالمكان بيتحسب منه
+    const g = glassRef.current?.getBoundingClientRect()
+    const h = headerRef.current?.querySelector('.qz-island')?.getBoundingClientRect()
+    const vw = window.innerWidth
+    setSearchBox({
+      top: Math.round(g && h ? g.top - h.top + (g.height - 48) / 2 : 6),
+      width: Math.round(Math.min(vw - 24, Math.max(g?.width ?? 0, Math.min(560, vw - 24)), 640)),
+    })
     setSearchExpanded(true)
     playGlassMorph(true)
   }, [])
 
   const closeInlineSearch = useCallback(() => {
+    hoverQuietUntil.current = performance.now() + 600
     setSearchExpanded(false)
+    setSearchReady(false)
     playGlassMorph(false)
-  }, [])
+    playNavArrive()
+  }, [playNavArrive])
+
+  // النافبار نفسه بيدخل بنفس الحركة أول ما الصفحة تفتح، وملف البحث بيتحمّل
+  // في الخلفية بعدها بشوية عشان مايبقاش فيه لحظة فاضية أول ما تدوس بحث
+  useEffect(() => {
+    playNavArrive()
+    const load = () => import('./NavGlassSearch.jsx')
+    const id = window.requestIdleCallback
+      ? window.requestIdleCallback(load, { timeout: 4000 })
+      : window.setTimeout(load, 2500)
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id))
+  }, [playNavArrive])
 
   // أي تنقل بيقفل القوائم والبحث المدمج
   useEffect(() => {
     setOpen(null)
     setHover(null)
     setMobileOpen(false)
-    setSearchExpanded(false)
-  }, [pathname])
+    setSearchReady(false)
+    setSearchExpanded((was) => {
+      if (was) window.requestAnimationFrame(playNavArrive)
+      return false
+    })
+  }, [pathname, playNavArrive])
 
   // إغلاق قائمة الموبايل تلقائياً عند تكبير الشاشة للديسكتوب
   useEffect(() => {
@@ -549,6 +593,8 @@ export default function SiteNav() {
 
   const openMenu = (key, immediate = false) => {
     if (searchExpanded) return
+    // الماوس بيبقى فوق قسم لما البحث يقفل: متفتحش قايمته لوحدها
+    if (!immediate && performance.now() < hoverQuietUntil.current) return
     window.clearTimeout(closeTimer.current)
     window.clearTimeout(openTimer.current)
     const go = () =>
@@ -591,6 +637,7 @@ export default function SiteNav() {
         data-nav-theme={navTheme}
         data-nav-tone={navTone}
         data-compact={compact ? 'true' : undefined}
+        data-search={searchExpanded && searchReady ? 'true' : undefined}
         data-at-top={navTheme === 'stories' && storiesTop ? 'true' : undefined}
         data-autohide={
           navTheme === 'stories' && storiesHidden && !open && !mobileOpen && !searchExpanded
@@ -599,7 +646,11 @@ export default function SiteNav() {
         }
         dir="rtl"
       >
-        <div className="qz-island-glass">
+        <div
+          ref={glassRef}
+          className="qz-island-glass"
+          inert={searchExpanded && searchReady ? true : undefined}
+        >
           <div ref={rowRef} className="qz-island-row">
             {/* الشعار + فقاعة قاسم الافتراضي (AI) */}
             <div className="flex flex-none items-center gap-1.5">
@@ -813,14 +864,17 @@ export default function SiteNav() {
           </div>
         </div>
 
-        {/* بحث الزجاج تحت النافبار */}
+        {/* بحث الزجاج مكان النافبار */}
         {searchExpanded && (
           <Suspense fallback={null}>
             <NavGlassSearch
               ref={searchDropRef}
               index={searchIndex}
-              top={searchTop}
+              top={searchBox.top}
+              width={searchBox.width}
               onPick={pickSearchResult}
+              onClose={closeInlineSearch}
+              onReady={() => setSearchReady(true)}
             />
           </Suspense>
         )}
