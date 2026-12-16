@@ -43,3 +43,6 @@ backups/
 
 # TypeScript
 *.tsbuildinfo
+
+# Wrangler (local dev state)
+.wrangler/
