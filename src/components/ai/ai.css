@@ -1,4 +1,4 @@
-/* ══ قاسم الافتراضي 3D + الأنمي — src/components/ai ═══════════════════
+/* ══ قاسم الافتراضي (الكرتوني بقبعة القش) — src/components/ai ═══════════════════
    متكامل بصرياً وحركياً مع النافبار العلوي ويتكيّف تلقائياً مع لغة
    تصميم كل قسم (الحكايات / المقالات / قاع الأفكار / الفِردِكت / عن أحمد). */
 
@@ -264,34 +264,31 @@
     rgb(var(--qz-mint-rgb) / 0.04);
 }
 
-/* ── الشخصية الأنمي الاحتياطية ── */
-.qz-anime {
-  --lx: 0;
-  --ly: 0;
+/* ── قاسم الكرتوني بقبعة القش (CartoonHost) ──
+   الإطار كله بمقاس رسمة الـ SVG (462 × 819): الوش بيبدأ عند 14.408% من فوق
+   (المسافة اللي فوقه للقبعة) وطوله 85.592%. */
+.qz-toon {
   position: absolute;
   inset: 0;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding-top: 3%;
   pointer-events: none;
   user-select: none;
 }
-.qz-anime-body {
+.qz-toon-body {
   position: relative;
   flex: 0 0 auto;
-  height: 122%;
-  aspect-ratio: 462 / 701;
-  transform-origin: 50% 85%;
-  transform: translate(calc(var(--lx) * 7px), calc(var(--ly) * 4px))
-    rotate(calc(var(--lx) * -1.6deg));
-  transition:
-    transform 0.55s var(--qz-ease),
-    scale 0.42s var(--qz-ease);
-  animation: qz-anime-breathe 4s ease-in-out infinite;
+  /* الإطار بيبدأ من أعلى القبعة وبيخلص تحت الدقن على طول */
+  height: 145%;
+  top: -13%;
+  aspect-ratio: 462 / 819;
+  transform-origin: 50% 78%;
+  animation: qz-toon-breathe 4s ease-in-out infinite;
   filter: drop-shadow(0 16px 26px rgb(0 0 0 / 0.32));
+  will-change: transform;
 }
-@keyframes qz-anime-breathe {
+@keyframes qz-toon-breathe {
   0%,
   100% {
     translate: 0 0;
@@ -300,51 +297,62 @@
     translate: 0 -3px;
   }
 }
-.qz-anime img {
+.qz-toon img {
   position: absolute;
   display: block;
   -webkit-user-drag: none;
 }
-.qz-anime-base,
-.qz-anime-full {
-  inset: 0;
+.qz-toon-face,
+.qz-toon-grin {
+  left: 0;
+  top: 14.408%;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
-.qz-anime-base,
-.qz-anime-full {
+.qz-toon-grin {
+  opacity: 0;
   transition: opacity 0.22s ease;
 }
-.qz-anime-patch {
+.qz-toon-blink {
+  left: 16.515%;
+  top: 45.758%;
+  width: 68.333%;
   height: auto;
   opacity: 0;
 }
-.qz-anime-full {
-  opacity: 0;
+.qz-toon-rig {
+  position: absolute;
+  inset: 0;
 }
-.qz-anime[data-mouth='aa'] .qz-anime-aa,
-.qz-anime[data-mouth='oo'] .qz-anime-oo,
-.qz-anime[data-blink='true'] .qz-anime-blink {
+.qz-toon-rig svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.qz-rig-mouth {
+  transition: opacity 0.18s ease;
+}
+.qz-toon[data-blink='true'] .qz-toon-blink {
   opacity: 1;
 }
-.qz-anime[data-mood] .qz-anime-base,
-.qz-anime[data-mood] .qz-anime-patch {
-  opacity: 0;
-}
-.qz-anime[data-mood='excited'] .qz-anime-grin,
-.qz-anime[data-mood='thinking'] .qz-anime-cap {
+.qz-toon[data-mood='excited'] .qz-toon-grin {
   opacity: 1;
 }
-.qz-anime[data-mood='excited'] .qz-anime-body {
+.qz-toon[data-mood='excited'] .qz-rig-mouth,
+.qz-toon[data-mood='excited'] .qz-toon-blink {
+  opacity: 0;
+}
+.qz-toon[data-mood='excited'] .qz-toon-body {
   scale: 1.03;
 }
-.qz-anime[data-speaking='true'] .qz-anime-body {
-  animation-duration: 2.4s;
+.qz-toon[data-mood='thinking'] .qz-toon-body {
+  rotate: -3deg;
 }
-.qz-anime-think {
+.qz-toon-think {
   position: absolute;
-  top: 14%;
-  inset-inline-end: 12%;
+  top: 12%;
+  inset-inline-end: 10%;
   display: flex;
   gap: 5px;
   padding: 8px 11px;
@@ -356,20 +364,20 @@
     opacity 0.2s ease,
     scale 0.32s var(--qz-ease);
 }
-.qz-anime-think i {
+.qz-toon-think i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--qz-ink);
-  animation: qz-anime-dot 1s ease-in-out infinite;
+  animation: qz-toon-dot 1s ease-in-out infinite;
 }
-.qz-anime-think i:nth-child(2) {
+.qz-toon-think i:nth-child(2) {
   animation-delay: 0.15s;
 }
-.qz-anime-think i:nth-child(3) {
+.qz-toon-think i:nth-child(3) {
   animation-delay: 0.3s;
 }
-@keyframes qz-anime-dot {
+@keyframes qz-toon-dot {
   0%,
   100% {
     translate: 0 0;
@@ -380,36 +388,22 @@
     opacity: 1;
   }
 }
-.qz-anime[data-mood='thinking'] .qz-anime-think {
+.qz-toon[data-mood='thinking'] .qz-toon-think {
   opacity: 1;
   scale: 1;
 }
 
-/* ── قاسم 3D ── */
-.qz-avatar3d {
-  position: absolute;
-  inset: 0;
-}
-.qz-avatar3d-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: 0;
-  transform: translateY(8px) scale(0.985);
-  transition:
-    opacity 0.55s ease,
-    transform 0.72s var(--qz-ease);
-}
-.qz-avatar3d[data-mode='ready'] .qz-avatar3d-canvas {
+/* فقاعة النافبار وهي بتقول «أهلاً! دوس عليّا نتكلم» بصوت أحمد */
+.qz-host-bubble[data-talking='true'] .qz-host-bubble-grin {
   opacity: 1;
-  transform: none;
 }
-.qz-avatar3d-fallback {
-  position: absolute;
-  inset: 0;
-  transition: opacity 0.35s ease;
+.qz-host-bubble[data-talking='true'] img {
+  animation: qz-host-talk 0.34s ease-in-out infinite alternate;
+}
+@keyframes qz-host-talk {
+  to {
+    transform: scale(1.06) rotate(-2deg);
+  }
 }
 
 /* ── نص الرد والاقتراحات والإدخال ── */
@@ -675,10 +669,9 @@
   .qz-host-bubble,
   .qz-host-bubble img,
   .qz-host-bubble-ring,
-  .qz-anime-body,
-  .qz-anime-think i,
-  .qz-host-w,
-  .qz-avatar3d-canvas {
+  .qz-toon-body,
+  .qz-toon-think i,
+  .qz-host-w {
     animation: none !important;
     transition: none !important;
   }

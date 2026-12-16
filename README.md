@@ -134,7 +134,8 @@
 <div dir="rtl">
 
 - مدمج مباشرة بجانب الشعار في النافبار عبر [`NavHost.jsx`](src/components/ai/NavHost.jsx) ويتكيّف لوحه تلقائياً مع تصميم الصفحة الحالية.
-- يعرض نموذج **Avaturn 3D** (`public/avatar/qassim-3d.glb`) عبر [`Avatar3D.jsx`](src/components/ai/Avatar3D.jsx) مع بديل أنمي متزامن الشفاه ([`AnimeAvatar.jsx`](src/components/ai/AnimeAvatar.jsx)).
+- شخصية قاسم الكرتونية بقبعة القش ([`CartoonHost.jsx`](src/components/ai/CartoonHost.jsx)): الوش متكبّر بـ Real-ESRGAN لحد 4K، والبُق والقبعة رسم SVG ([`cartoonRig.js`](src/components/ai/cartoonRig.js)).
+- بتتكلم بتسجيلات صوت أحمد (`public/avatar/voice`)، والبُق بيتحرك من تحليل الصوت لحظة بلحظة ([`voice.js`](src/components/ai/voice.js))، والكلام بيظهر على الشاشة على توقيت كل كلمة.
 - يعمل فوراً بوضع **محلي ذكي** يجيب من بيانات المنصة الحقيقية مع روابط مباشرة، ويمكن ربطه بخادم ذكاء اصطناعي خارجي عبر متغير البيئة الاختياري `VITE_QZ_AI_ENDPOINT`.
 
 </div>
@@ -153,16 +154,15 @@ QassimChannel/
 ├── public/
 │   ├── about-ahmed/                # أصول تجربة «عن أحمد» (WebGL + Rive + GSAP)
 │   ├── admin/                      # لوحة إدارة المحتوى
-│   ├── avatar/                     # نموذج قاسم 3D (qassim-3d.glb) ورسوم الأنمي
+│   ├── avatar/                     # قاسم الكرتوني (cartoon/ لحد 4K) وتسجيلات صوته (voice/)
 │   ├── fonts/                      # عائلات خط ثمانية الثلاث (Display / Text / Sans)
 │   ├── fractal/optimized/          # الخلفيات الفراكتالية
 │   ├── images/                     # الشعار، بورتريه أحمد، ولوحات معرض الحكايات الزيتية
-│   ├── sounds/                     # موسيقى أون إير
-│   └── vendor/                     # Three.js + GLTFLoader المحلي
+│   └── sounds/                     # موسيقى أون إير
 │
 ├── src/
 │   ├── components/
-│   │   ├── ai/                     # قاسم الافتراضي (Avatar3D, AnimeAvatar, AiHost, NavHost, brain, speech)
+│   │   ├── ai/                     # قاسم الافتراضي (CartoonHost, cartoonRig, voice, AiHost, NavHost, brain, speech)
 │   │   ├── brand/                  # شعار قاسمز
 │   │   ├── cards/                  # بطاقات المراجعات والفيديوهات
 │   │   ├── glass/                  # بطاقات وفلاتر الزجاج

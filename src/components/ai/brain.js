@@ -14,12 +14,51 @@ import { books } from '../../data/books.js'
 
 export const AI_ENDPOINT = import.meta.env.VITE_QZ_AI_ENDPOINT || ''
 
+/* تسجيلات أحمد بصوته (public/avatar/voice). times = بداية كل كلمة في التسجيل
+   بالثانية (متاخدة من تفريغ التسجيل)، عشان الكلام يظهر على الشاشة مع الصوت. */
+export const VOICES = {
+  bubble: { name: 'qassim-01-bubble', times: [0.0, 1.45, 1.8, 2.0] },
+  welcome: {
+    name: 'qassim-02-welcome',
+    times: [
+      0.0, 0.95, 1.4, 2.0, 2.4, 3.0, 3.85, 4.2, 4.4, 5.3, 5.75, 5.9, 6.2, 6.5, 6.65, 7.3, 7.85, 8.1,
+      8.3, 8.6, 8.8, 9.25, 9.9, 10.25, 10.7, 11.5, 11.8,
+    ],
+  },
+  about: {
+    name: 'qassim-03-about',
+    times: [
+      0.0, 0.5, 0.85, 1.4, 1.95, 2.45, 2.8, 3.25, 3.8, 4.55, 5.0, 5.1, 5.6, 6.2, 6.7, 7.2, 7.6,
+      8.25, 8.45, 8.9, 9.4,
+    ],
+  },
+  ideas: {
+    name: 'qassim-04-ideafloor',
+    times: [
+      0.0, 0.5, 1.15, 1.95, 2.4, 3.15, 3.8, 4.4, 5.1, 5.2, 5.65, 6.25, 7.3, 7.75, 8.4, 9.2, 9.65,
+      10.15,
+    ],
+  },
+  onair: {
+    name: 'qassim-05-onair',
+    times: [0.0, 0.55, 0.9, 1.25, 1.8, 2.3, 2.95, 3.45, 4.05, 4.5, 5.15, 5.5, 5.8, 6.0],
+  },
+  fallback: {
+    name: 'qassim-06-fallback',
+    times: [
+      0.0, 0.6, 1.1, 1.35, 1.9, 2.4, 3.3, 3.6, 3.75, 4.4, 5.15, 5.3, 5.6, 6.2, 7.0, 7.55, 8.25,
+      8.55, 8.75,
+    ],
+  },
+}
+
 const longVideos = videos.filter((v) => v.type !== 'short')
 const shorts = videos.filter((v) => v.type === 'short')
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
 export const GREETING = {
   text: 'أهلاً! أنا قاسم — النسخة الافتراضية. أقدر أرشّحلك حلقة، أقولك آخر حُكم في الفِردِكت، أو أفتحلك فصل من معرض الحكايات وقاع الأفكار. تحب تبدأ بإيه؟',
+  voice: VOICES.welcome,
 }
 
 export const SUGGESTIONS = [
@@ -54,11 +93,13 @@ export function localReply(intent) {
       return {
         text: 'أنا أحمد قاسم، صانع محتوى بيحب الصورة والحكاية. في صفحة «عن أحمد» هتلاقي تجربة تفاعلية كاملة بتعرّفك على العالم البصري للقناة.',
         link: { to: '/masaha/ahmed', label: 'افتح قسم عن أحمد' },
+        voice: VOICES.about,
       }
     case 'ideas':
       return {
         text: 'قاع الأفكار هو دفتر المسودات والتجارب البصرية قبل ما تتحوّل لحلقات — تقدر تتصفّح الدفاتر وتضيف شرارة فكرتك بنفسك.',
         link: { to: '/ideas', label: 'ادخل قاع الأفكار' },
+        voice: VOICES.ideas,
       }
     case 'video': {
       const v = longVideos[0]
@@ -99,7 +140,10 @@ export function localReply(intent) {
             text: `اقرا في الجريدة المصوّرة: «${a.title}». ${a.excerpt}`,
             link: { to: `/articles/${a.slug}`, label: 'افتح المقال' },
           }
-        : { text: 'المقالات المصوّرة كلها في قسم المقالات.', link: { to: '/articles', label: 'المقالات' } }
+        : {
+            text: 'المقالات المصوّرة كلها في قسم المقالات.',
+            link: { to: '/articles', label: 'المقالات' },
+          }
     }
     case 'story': {
       const s = pick(stories)
@@ -115,16 +159,21 @@ export function localReply(intent) {
             text: `من رف المكتبة: «${b.title}» لـ ${b.author}. ${b.excerpt}`,
             link: { to: '/masaha/books', label: 'الكتب والقصص' },
           }
-        : { text: 'مكتبة الكتب والقصص في قسم مساحة.', link: { to: '/masaha/books', label: 'الكتب والقصص' } }
+        : {
+            text: 'مكتبة الكتب والقصص في قسم مساحة.',
+            link: { to: '/masaha/books', label: 'الكتب والقصص' },
+          }
     }
     case 'onair':
       return {
         text: 'أون إير هو مساحة البث والموسيقى الهادئة والتحديثات الحية. تعالى نسمع إيه شغّال دلوقتي.',
         link: { to: '/masaha/on-air', label: 'افتح أون إير' },
+        voice: VOICES.onair,
       }
     default:
       return {
         text: 'جرّب تسألني عن حلقة جديدة، حُكم فيلم في الفِردِكت، فصل من معرض الحكايات، قاع الأفكار، أو قسم عن أحمد.',
+        voice: VOICES.fallback,
       }
   }
 }
