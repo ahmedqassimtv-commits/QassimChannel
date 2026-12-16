@@ -67,6 +67,13 @@ export const ROUTE_META = {
   },
 }
 
+// صفحة التجربة: مخفية عن جوجل ومش في الـ sitemap
+ROUTE_META['/lab'] = {
+  title: page('مختبر الزجاج'),
+  description: 'صفحة تجربة لمكوّنات Liquid Glass UI.',
+  noindex: true,
+}
+
 export const NOT_FOUND_META = {
   title: page('الصفحة مش موجودة'),
   description: DEFAULT_DESCRIPTION,
@@ -89,7 +96,7 @@ export function metaForPath(rawPath) {
   const known = ROUTE_META[path]
   if (known) {
     if (known.same) return { ...ROUTE_META[known.same], canonical: known.same }
-    return { ...known, canonical: path }
+    return known.noindex ? known : { ...known, canonical: path }
   }
   const m = path.match(/^\/articles\/([^/]+)$/)
   if (m) {

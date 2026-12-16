@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
@@ -27,6 +27,10 @@ import AboutAhmed from './pages/AboutAhmed.jsx'
 import Books from './pages/Books.jsx'
 import IdeasCastle from './pages/IdeasCastle.jsx'
 import NotFound from './pages/NotFound.jsx'
+
+// صفحة تجربة مكتبة Liquid Glass: بتتحمّل لوحدها بس لما حد يفتحها، فمش بتزوّد
+// حجم باقي الموقع ولا بتأثر على سرعة التنقّل.
+const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
 
 /* ══ الانتقال بين الصفحات ═════════════════════════════════════════════
    انتقال فوري وسلس بدون أي شاشة تحميل عند الدخول لقسم جديد:
@@ -95,6 +99,14 @@ function AnimatedRoutes() {
           <Route path="/on-air" element={<Navigate to="/masaha/on-air" replace />} />
           <Route path="/about" element={<Navigate to="/masaha/ahmed" replace />} />
           <Route path="/ahmed" element={<Navigate to="/masaha/ahmed" replace />} />
+          <Route
+            path="/lab"
+            element={
+              <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+                <LiquidLab />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.div>
@@ -107,6 +119,7 @@ function AppShell({ lenisRef }) {
   const isImmersive =
     pathname === '/masaha/ahmed' ||
     pathname === '/masaha/on-air' ||
+    pathname === '/lab' ||
     pathname.startsWith('/verdict') ||
     pathname.startsWith('/stories') ||
     pathname.startsWith('/ideas') ||
