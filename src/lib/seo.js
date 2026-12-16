@@ -68,6 +68,11 @@ export const ROUTE_META = {
 }
 
 // صفحة التجربة: مخفية عن جوجل ومش في الـ sitemap
+ROUTE_META['/lab/motion'] = {
+  title: page('تجربة الحركات'),
+  description: 'صفحة تجربة لحركات الرئيسية والنافبار الجديد.',
+  noindex: true,
+}
 ROUTE_META['/lab'] = {
   title: page('مختبر الزجاج'),
   description: 'صفحة تجربة لمكوّنات Liquid Glass UI.',

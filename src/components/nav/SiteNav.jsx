@@ -83,7 +83,7 @@ const normalizeAr = (s = '') =>
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ي')
 
-function buildSearchIndex() {
+export function buildSearchIndex() {
   const sections = NAV.flatMap((n) => (n.children ? n.children : [n])).map((n) => ({
     group: 'الأقسام',
     title: n.label,

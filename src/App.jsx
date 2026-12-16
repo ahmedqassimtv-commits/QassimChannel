@@ -31,6 +31,7 @@ import NotFound from './pages/NotFound.jsx'
 // صفحة تجربة مكتبة Liquid Glass: بتتحمّل لوحدها بس لما حد يفتحها، فمش بتزوّد
 // حجم باقي الموقع ولا بتأثر على سرعة التنقّل.
 const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
+const MotionLab = lazy(() => import('./pages/MotionLab.jsx'))
 
 /* ══ الانتقال بين الصفحات ═════════════════════════════════════════════
    انتقال فوري وسلس بدون أي شاشة تحميل عند الدخول لقسم جديد:
@@ -107,6 +108,14 @@ function AnimatedRoutes() {
               </Suspense>
             }
           />
+          <Route
+            path="/lab/motion"
+            element={
+              <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+                <MotionLab />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.div>
@@ -119,7 +128,7 @@ function AppShell({ lenisRef }) {
   const isImmersive =
     pathname === '/masaha/ahmed' ||
     pathname === '/masaha/on-air' ||
-    pathname === '/lab' ||
+    pathname.startsWith('/lab') ||
     pathname.startsWith('/verdict') ||
     pathname.startsWith('/stories') ||
     pathname.startsWith('/ideas') ||
@@ -135,7 +144,7 @@ function AppShell({ lenisRef }) {
       </a>
       <LiquidGlassFilters />
       <GlassBackground />
-      <SiteNav />
+      {pathname !== '/lab/motion' && <SiteNav />}
       <main
         id="main"
         className={
