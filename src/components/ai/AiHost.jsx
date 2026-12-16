@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpLeft, Send, X } from 'lucide-react'
-import Avatar3D from './Avatar3D.jsx'
+import CartoonHost from './CartoonHost.jsx'
 import { speak } from './speech.js'
+import { playVoice } from './voice.js'
 import { AI_ENDPOINT, ask, GREETING, localReply, SUGGESTIONS } from './brain.js'
 import { SPRING } from '../motion/Motion.jsx'
 import { playGlassTap } from '../../utils/glassSound.js'
@@ -12,7 +13,9 @@ import { playGlassTap } from '../../utils/glassSound.js'
    لوح تفاعلي منسدل مباشرة تحت أيقونة قاسم في النافبار:
    - يتكيّف شكله ومادته وألوانه مع القسم الحالي (الحكايات / المقالات /
      قاع الأفكار / الفِردِكت / عن أحمد / الزجاج السائل).
-   - نموذج ثلاثي الأبعاد (مع بديل أنمي سلس) يتتبع المؤشر ويتكلم ويلوّح. */
+   - قاسم الكرتوني (صورة نصفية بالكتفين): بيتكلم بصوت أحمد المسجّل والبُق ماشي مع الصوت
+     نفسه، والكلام بيظهر على الشاشة مع كل كلمة. الردود اللي مالهاش تسجيل
+     بتظهر كتابة والبُق بيتحرك مع كل كلمة. */
 
 const MUTE_KEY = 'qz-host-muted'
 
@@ -63,18 +66,47 @@ export default function AiHost({
       setReply(r)
       const words = r.text.split(/\s+/)
       setShown(reduce ? words.length : 0)
-      stopRef.current = speak(r.text, {
-        muted,
+      const textOnly = () =>
+        speak(r.text, {
+          muted,
+          onStart: () => headRef.current?.setSpeaking(true),
+          onWord: (i) => {
+            headRef.current?.pulse()
+            setShown((s) => Math.max(s, i + 1))
+          },
+          onEnd: () => {
+            headRef.current?.setSpeaking(false)
+            setShown(words.length)
+          },
+        })
+
+      if (!r.voice || muted) {
+        stopRef.current = textOnly()
+        return
+      }
+
+      // بصوت أحمد: البُق من الصوت نفسه، والكلمات بتظهر على توقيت التسجيل
+      let stopCurrent = null
+      const times = r.voice.times || []
+      stopCurrent = playVoice(r.voice.name, {
         onStart: () => headRef.current?.setSpeaking(true),
-        onWord: (i) => {
-          headRef.current?.pulse()
-          setShown((s) => Math.max(s, i + 1))
+        onFrame: ({ level, round, wide, t }) => {
+          headRef.current?.setVoice({ level, round, wide })
+          let said = 0
+          while (said < times.length && times[said] <= t + 0.05) said++
+          const n = times.length ? Math.round((said * words.length) / times.length) : 0
+          setShown((s) => Math.max(s, Math.min(words.length, n)))
         },
         onEnd: () => {
           headRef.current?.setSpeaking(false)
           setShown(words.length)
         },
+        // المتصفح منع الصوت أو الملف مااتحمّلش: نكمّل كتابة
+        onError: () => {
+          stopCurrent = textOnly()
+        },
       })
+      stopRef.current = () => stopCurrent?.()
     },
     [muted, reduce],
   )
@@ -181,7 +213,7 @@ export default function AiHost({
       </div>
 
       <div className="qz-host-stage" ref={stageRef}>
-        <Avatar3D ref={headRef} reduceMotion={reduce} />
+        <CartoonHost ref={headRef} reduceMotion={reduce} />
       </div>
 
       <p className="qz-host-sub" aria-live="polite">

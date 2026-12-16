@@ -5,14 +5,27 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { assetUrl } from '../../utils/assets.js'
 import { playGlassDropdown } from '../../utils/glassSound.js'
 import { SPRING } from '../motion/Motion.jsx'
+import { playVoice, preloadVoice, unlockVoice } from './voice.js'
 
 const AiHost = lazy(() => import('./AiHost.jsx'))
 
 /* ══ فقاعة قاسم الافتراضي المدمجة في النافبار ═══════════════════════════
    زر دائري أنيق بجانب الشعار يتقلّص ويتكيّف تلقائياً مع حالة النافبار
-   ولغة تصميم كل قسم، ويفتح لوح قاسم الافتراضي ثلاثي الأبعاد تحته مباشرة. */
+   ولغة تصميم كل قسم، ويفتح لوح قاسم الافتراضي (الكرتوني) تحته مباشرة.
+   فقاعة «أهلاً! دوس عليّا نتكلم» بتتقال بصوت أحمد، بس لو الزائر اتعامل مع الصفحة
+   قبلها (مفيش صوت بيطلع لوحده أول ما الموقع يفتح)، وأي ضغطة بتفتح الصوت للجلسة. */
 
 const HELLO_KEY = 'qz-host-greeted-v2'
+const MUTE_KEY = 'qz-host-muted'
+
+function mayTalk() {
+  try {
+    if (localStorage.getItem(MUTE_KEY) === '1') return false
+  } catch {
+    /* ignore */
+  }
+  return Boolean(navigator.userActivation?.hasBeenActive)
+}
 const PANEL_W = 380
 
 export default function NavHost({
@@ -29,6 +42,7 @@ export default function NavHost({
 
   const [open, setOpen] = useState(false)
   const [hello, setHello] = useState(false)
+  const [talking, setTalking] = useState(false)
   const [anchor, setAnchor] = useState(null)
 
   useEffect(() => {
@@ -52,7 +66,17 @@ export default function NavHost({
     } catch {
       /* ignore */
     }
-    const show = window.setTimeout(() => setHello(true), 2400)
+    let stopVoice = null
+    const show = window.setTimeout(() => {
+      setHello(true)
+      if (mayTalk()) {
+        stopVoice = playVoice('qassim-01-bubble', {
+          onStart: () => setTalking(true),
+          onEnd: () => setTalking(false),
+          onError: () => setTalking(false),
+        })
+      }
+    }, 2400)
     const hide = window.setTimeout(() => {
       setHello(false)
       try {
@@ -64,6 +88,7 @@ export default function NavHost({
     return () => {
       window.clearTimeout(show)
       window.clearTimeout(hide)
+      stopVoice?.()
     }
   }, [reduce])
 
@@ -120,6 +145,9 @@ export default function NavHost({
   }, [open])
 
   const toggle = () => {
+    // الضغطة دي بتفتح الصوت على الموبايل وسفاري، والترحيب بيتحمّل بدري
+    unlockVoice()
+    preloadVoice('qassim-02-welcome')
     setHello(false)
     try {
       sessionStorage.setItem(HELLO_KEY, '1')
@@ -140,6 +168,7 @@ export default function NavHost({
         type="button"
         className="qz-host-bubble"
         data-open={open ? 'true' : undefined}
+        data-talking={talking ? 'true' : undefined}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={open ? 'إغلاق قاسم الافتراضي' : 'تحدث مع قاسم الافتراضي (AI)'}
@@ -148,13 +177,13 @@ export default function NavHost({
       >
         <span className="qz-host-bubble-ring" aria-hidden="true" />
         <img
-          src={assetUrl('/avatar/anime/bubble.webp')}
+          src={assetUrl('/avatar/cartoon/bubble.webp')}
           alt=""
           data-no-tint="true"
           draggable="false"
         />
         <img
-          src={assetUrl('/avatar/anime/bubble-grin.webp')}
+          src={assetUrl('/avatar/cartoon/bubble-grin.webp')}
           alt=""
           data-no-tint="true"
           draggable="false"
