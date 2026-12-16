@@ -37,6 +37,18 @@ import NotFound from './pages/NotFound.jsx'
 // حجم باقي الموقع ولا بتأثر على سرعة التنقّل.
 const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
 const LabNav = lazy(() => import('./pages/LabNav.jsx'))
+const HomeLab = lazy(() => import('./pages/HomeLab.jsx'))
+
+// الرئيسية: في وضع التجربة بتبقى الجديدة
+function HomeRoute() {
+  const lab = useLabNav()
+  if (!lab) return <Home />
+  return (
+    <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+      <HomeLab />
+    </Suspense>
+  )
+}
 
 class RouteErrorBoundary extends Component {
   constructor(props) {
@@ -127,7 +139,7 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait" initial={false} onExitComplete={settleScroll}>
       <motion.div key={pageKey} variants={variants} initial="initial" animate="enter" exit="exit">
         <Routes location={location}>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<HomeRoute />} />
           <Route path="/videos" element={<Videos />} />
           <Route path="/videos/shorts" element={<Videos shorts />} />
           <Route path="/verdict/movies" element={<Reviews defaultTab="فيلم" />} />
