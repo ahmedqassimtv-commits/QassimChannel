@@ -1,9 +1,13 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import GlassBackground from './components/glass/GlassBackground.jsx'
 import GlassNav from './components/nav/GlassNav.jsx'
+import LiquidNav from './components/liquid/LiquidNav.jsx'
+import LabBadge from './components/liquid/LabBadge.jsx'
+import { useLabNav } from './components/liquid/labMode.js'
+import { buildSearchIndex } from './components/nav/searchIndex.js'
 import FloatingHost from './components/ai/FloatingHost.jsx'
 import Footer from './components/layout/Footer.jsx'
 import BackToTop from './components/ui/BackToTop.jsx'
@@ -32,6 +36,19 @@ import NotFound from './pages/NotFound.jsx'
 // صفحة تجربة مكتبة Liquid Glass: بتتحمّل لوحدها بس لما حد يفتحها، فمش بتزوّد
 // حجم باقي الموقع ولا بتأثر على سرعة التنقّل.
 const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
+const LabNav = lazy(() => import('./pages/LabNav.jsx'))
+const HomeLab = lazy(() => import('./pages/HomeLab.jsx'))
+
+// الرئيسية: في وضع التجربة بتبقى الجديدة
+function HomeRoute() {
+  const lab = useLabNav()
+  if (!lab) return <Home />
+  return (
+    <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+      <HomeLab />
+    </Suspense>
+  )
+}
 
 class RouteErrorBoundary extends Component {
   constructor(props) {
@@ -122,7 +139,7 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait" initial={false} onExitComplete={settleScroll}>
       <motion.div key={pageKey} variants={variants} initial="initial" animate="enter" exit="exit">
         <Routes location={location}>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<HomeRoute />} />
           <Route path="/videos" element={<Videos />} />
           <Route path="/videos/shorts" element={<Videos shorts />} />
           <Route path="/verdict/movies" element={<Reviews defaultTab="فيلم" />} />
@@ -148,6 +165,14 @@ function AnimatedRoutes() {
               </Suspense>
             }
           />
+          <Route
+            path="/lab/nav"
+            element={
+              <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+                <LabNav />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.div>
@@ -159,6 +184,9 @@ function AppShell({ lenisRef }) {
   const { pathname } = useLocation()
   // الرئيسية بعرض الشاشة كله (شاشة الفيديو بتكبر لحد الحواف)، والأقسام جواها ليها عرضها
   const isHome = pathname === '/'
+  // وضع التجربة (/lab/nav): النافبار السائل المكتوب من الصفر على الموقع كله
+  const labNav = useLabNav()
+  const searchIndex = useMemo(buildSearchIndex, [])
   const isImmersive =
     pathname === '/masaha/ahmed' ||
     pathname === '/masaha/on-air' ||
@@ -178,7 +206,14 @@ function AppShell({ lenisRef }) {
       </a>
       <LiquidGlassFilters />
       <GlassBackground />
-      <GlassNav />
+      {labNav ? (
+        <>
+          <LiquidNav searchIndex={searchIndex} />
+          <LabBadge />
+        </>
+      ) : (
+        <GlassNav />
+      )}
       <main
         id="main"
         className={
