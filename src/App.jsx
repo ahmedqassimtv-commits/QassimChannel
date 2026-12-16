@@ -1,9 +1,13 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import GlassBackground from './components/glass/GlassBackground.jsx'
 import GlassNav from './components/nav/GlassNav.jsx'
+import LiquidNav from './components/liquid/LiquidNav.jsx'
+import LabBadge from './components/liquid/LabBadge.jsx'
+import { useLabNav } from './components/liquid/labMode.js'
+import { buildSearchIndex } from './components/nav/searchIndex.js'
 import FloatingHost from './components/ai/FloatingHost.jsx'
 import Footer from './components/layout/Footer.jsx'
 import BackToTop from './components/ui/BackToTop.jsx'
@@ -32,6 +36,7 @@ import NotFound from './pages/NotFound.jsx'
 // صفحة تجربة مكتبة Liquid Glass: بتتحمّل لوحدها بس لما حد يفتحها، فمش بتزوّد
 // حجم باقي الموقع ولا بتأثر على سرعة التنقّل.
 const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
+const LabNav = lazy(() => import('./pages/LabNav.jsx'))
 
 /* ══ الانتقال بين الصفحات ═════════════════════════════════════════════
    انتقال فوري وسلس بدون أي شاشة تحميل عند الدخول لقسم جديد:
@@ -108,6 +113,14 @@ function AnimatedRoutes() {
               </Suspense>
             }
           />
+          <Route
+            path="/lab/nav"
+            element={
+              <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+                <LabNav />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.div>
@@ -119,6 +132,9 @@ function AppShell({ lenisRef }) {
   const { pathname } = useLocation()
   // الرئيسية بعرض الشاشة كله (شاشة الفيديو بتكبر لحد الحواف)، والأقسام جواها ليها عرضها
   const isHome = pathname === '/'
+  // وضع التجربة (/lab/nav): النافبار السائل المكتوب من الصفر على الموقع كله
+  const labNav = useLabNav()
+  const searchIndex = useMemo(buildSearchIndex, [])
   const isImmersive =
     pathname === '/masaha/ahmed' ||
     pathname === '/masaha/on-air' ||
@@ -138,7 +154,14 @@ function AppShell({ lenisRef }) {
       </a>
       <LiquidGlassFilters />
       <GlassBackground />
-      <GlassNav />
+      {labNav ? (
+        <>
+          <LiquidNav searchIndex={searchIndex} />
+          <LabBadge />
+        </>
+      ) : (
+        <GlassNav />
+      )}
       <main
         id="main"
         className={

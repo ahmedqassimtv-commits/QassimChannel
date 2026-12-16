@@ -1,0 +1,605 @@
+/* ══ النافبار السائل (src/components/liquid/LiquidNav.jsx) ══════════════════
+   الأشكال كلها absolute جوه .lq-stage؛ الحركة بتتكتب من الـ JS كل فريم.
+   ألوان الزجاج من متغيرات الثيم (أخضر / أحمر / دهبي). */
+
+.lq-nav {
+  position: fixed;
+  z-index: 70;
+  top: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+.lq-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.lq-goo-fill {
+  flood-color: rgb(var(--qz-ink-rgb));
+  flood-opacity: 0.58;
+}
+.lq-goo-rim {
+  flood-color: #fff;
+  flood-opacity: 0.16;
+}
+
+.lq-stage {
+  position: relative;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+/* الزجاج تحت الجسم: تمويه وتشبّع للي ورا */
+.lq-glass-bg,
+.lq-menu-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(0.92);
+  backdrop-filter: blur(16px) saturate(185%) brightness(0.92);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+.lq-glass-bg {
+  box-shadow:
+    0 18px 44px -14px rgb(0 0 0 / 0.55),
+    0 4px 14px -2px rgb(0 0 0 / 0.25);
+}
+.lq-menu-bg {
+  opacity: 0;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+}
+
+/* الأشكال السايلة (الجسم والقايمة والنقط) جوه فلتر goo */
+.lq-goo {
+  position: absolute;
+  inset: -40px -60px -480px;
+  filter: url('#lq-goo');
+  pointer-events: none;
+}
+.lq-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #fff;
+  transform-origin: 50% 50%;
+}
+.lq-blob-menu,
+.lq-drop {
+  top: 40px;
+  left: 60px;
+  opacity: 0;
+  transform-origin: 0 0;
+}
+.lq-drop {
+  border-radius: 999px;
+}
+
+/* نور الماوس جوه الجسم */
+.lq-light {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+
+/* الجسم نفسه: المحتوى بس، والشكل من الطبقات اللي تحته */
+.lq-bar {
+  position: relative;
+  display: block;
+  height: 56px;
+  border-radius: 999px;
+  overflow: hidden;
+  color: #fff;
+  touch-action: manipulation;
+}
+/* لمعة الحافة اللي فوق وظل خفيف تحت: بتتحرك مع الجسم */
+.lq-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding-inline: 8px;
+  transform-origin: 50% 50%;
+}
+.lq-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.09), transparent 45%, rgb(0 0 0 / 0.08));
+  pointer-events: none;
+}
+.lq-brand {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding-inline: 12px;
+  border-radius: 999px;
+}
+.lq-brand svg {
+  height: 26px;
+  width: auto;
+}
+.lq-sep {
+  position: relative;
+  z-index: 2;
+  width: 1px;
+  height: 22px;
+  margin-inline: 4px;
+  background: rgb(255 255 255 / 0.14);
+}
+.lq-items {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.lq-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.72);
+  transition: color 0.2s ease;
+}
+.lq-item:hover {
+  color: #fff;
+}
+.lq-item[data-picked='true'] {
+  color: transparent; /* الكلام بلون الاختيار جاي من طبقة العدسة */
+}
+.lq-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.lq-chev {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+}
+.lq-item:focus-visible,
+.lq-brand:focus-visible,
+.lq-search-btn:focus-visible,
+.lq-menu-item:focus-visible,
+.lq-drop-btn:focus-visible {
+  outline: 2px solid var(--qz-accent);
+  outline-offset: 2px;
+}
+
+/* العدسة: هايلايت مصمت وهي واقفة، زجاج شفاف بحافة لامعة وهي ماشية (--clear) */
+.lq-lens {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--qz-mint) calc((1 - var(--clear, 0)) * 100%),
+    rgb(255 255 255 / 0.1)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(0.25 + var(--clear, 0) * 0.35)),
+    inset 0 -1px 1px rgb(0 0 0 / calc(var(--clear, 0) * 0.3)),
+    inset 0 0 0 1px rgb(255 255 255 / calc(var(--clear, 0) * 0.22)),
+    0 calc(var(--clear, 0) * 10px) calc(var(--clear, 0) * 22px) rgb(0 0 0 / calc(var(--clear, 0) * 0.35));
+  pointer-events: none;
+}
+/* نسخة من الكلام فوق العدسة: بلون الاختيار، ومقصوصة على شكلها */
+.lq-mag {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 8px;
+  pointer-events: none;
+}
+.lq-mag .lq-item {
+  color: color-mix(in srgb, var(--qz-ink) calc((1 - var(--clear, 0)) * 100%), #fff);
+}
+.lq-ghost {
+  visibility: hidden;
+}
+.lq-mob {
+  display: none;
+}
+
+/* زرار البحث */
+.lq-search-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.78);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.lq-search-btn:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+.lq-search-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* نور الضغطة */
+.lq-flash {
+  position: absolute;
+  z-index: 4;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.12) 55%, transparent);
+  pointer-events: none;
+}
+
+/* خانة البحث جوه الجسم */
+.lq-field {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(560px, calc(100vw - 24px));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px 8px;
+  animation: lq-field-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes lq-field-in {
+  from {
+    opacity: 0;
+    filter: blur(5.5px);
+    transform: scale(1.04);
+  }
+}
+.lq-field-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 0.7;
+}
+.lq-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.lq-field input::placeholder {
+  color: rgb(255 255 255 / 0.5);
+}
+.lq-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.lq-field-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.8);
+  background: rgb(255 255 255 / 0.08);
+  transition: background 0.2s ease;
+}
+.lq-field-close:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+.lq-field-close svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* النقط: أزرار فوق أشكالها السايلة */
+.lq-drop-row {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lq-drop-row[data-out='true'] .lq-drop-btn {
+  pointer-events: auto;
+}
+.lq-drop-btn {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  opacity: 0;
+}
+.lq-drop-btn svg {
+  width: 17px;
+  height: 17px;
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.6);
+  transition:
+    opacity 0.25s ease,
+    filter 0.3s ease,
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.lq-drop-row[data-out='true'] .lq-drop-btn svg {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.lq-drop-row[data-out='true'] .lq-drop-btn:nth-child(2) svg {
+  transition-delay: 60ms;
+}
+.lq-drop-row[data-out='true'] .lq-drop-btn:nth-child(3) svg {
+  transition-delay: 100ms;
+}
+.lq-drop-row[data-out='true'] .lq-drop-btn:nth-child(4) svg {
+  transition-delay: 140ms;
+}
+.lq-drop-btn:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* القايمة / النتايج: المحتوى فوق الشكل اللي بينتفخ */
+.lq-menu {
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  visibility: hidden;
+}
+.lq-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  text-align: right;
+  color: #fff;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(6px) scale(0.98);
+  transition:
+    opacity 0.22s ease,
+    filter 0.22s ease,
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1),
+    background 0.15s ease;
+}
+.lq-menu[data-shown='true'] .lq-menu-item {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition-delay: calc(var(--i) * 60ms), calc(var(--i) * 60ms), calc(var(--i) * 60ms), 0s;
+}
+.lq-menu-item:hover,
+.lq-menu-item:focus-visible {
+  background: rgb(255 255 255 / 0.09);
+}
+.lq-menu-item svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--qz-accent);
+}
+.lq-menu-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.lq-menu-text b {
+  font-size: 14.5px;
+}
+.lq-menu-text small {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(255 255 255 / 0.55);
+}
+
+/* شاشات أصغر */
+@media (max-width: 1180px) {
+  .lq-item .lq-ico {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .lq-items {
+    display: none;
+  }
+  .lq-mob {
+    display: inline-flex;
+  }
+  .lq-search-word {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-field,
+  .lq-menu-item,
+  .lq-drop-btn svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* شارة وضع التجربة */
+.lq-lab-badge {
+  position: fixed;
+  z-index: 66;
+  bottom: 22px;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  border: 1px dashed rgb(var(--qz-glow-rgb) / 0.6);
+  background: rgb(0 0 0 / 0.65);
+  padding: 6px 6px 6px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--qz-text);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.lq-lab-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--qz-accent);
+}
+.lq-lab-badge button {
+  border-radius: 999px;
+  background: var(--qz-mint);
+  padding: 4px 12px;
+  color: var(--qz-ink);
+}
+
+/* سويتش الألوان: جنب الجسم على الشمال، 8px بعيد عشان ميسيحش عليه */
+.lq-switch {
+  position: absolute;
+  top: 4px;
+  right: calc(100% + 10px);
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: rgb(var(--qz-ink-rgb) / 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 12px 30px -14px rgb(0 0 0 / 0.6);
+  transition:
+    opacity 0.25s ease,
+    filter 0.25s ease,
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+[dir='rtl'] .lq-switch {
+  right: auto;
+  left: calc(100% + 10px);
+}
+.lq-stage .lq-switch {
+  left: auto;
+  right: calc(100% + 10px);
+}
+.lq-switch[data-hidden='true'] {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.8);
+  pointer-events: none;
+}
+.lq-toast {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgb(var(--qz-ink-rgb) / 0.9);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--qz-text);
+  animation: lq-field-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.lq-toast i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+/* زجاج فاتح فوق الصفحات الفاتحة: كلام غامق */
+.lq-nav[data-tone='light'] .lq-goo-fill {
+  flood-color: #fff;
+  flood-opacity: 0.6;
+}
+.lq-nav[data-tone='light'] .lq-goo-rim {
+  flood-color: #000;
+  flood-opacity: 0.1;
+}
+.lq-nav[data-tone='light'] .lq-bar,
+.lq-nav[data-tone='light'] .lq-menu-item,
+.lq-nav[data-tone='light'] .lq-field input,
+.lq-nav[data-tone='light'] .lq-drop-btn {
+  color: #111;
+}
+.lq-nav[data-tone='light'] .lq-item {
+  color: rgb(0 0 0 / 0.62);
+}
+.lq-nav[data-tone='light'] .lq-item:hover {
+  color: #000;
+}
+.lq-nav[data-tone='light'] .lq-item[data-picked='true'] {
+  color: transparent;
+}
+.lq-nav[data-tone='light'] .lq-mag .lq-item {
+  color: color-mix(in srgb, var(--qz-ink) calc((1 - var(--clear, 0)) * 100%), #111);
+}
+.lq-nav[data-tone='light'] .lq-sep {
+  background: rgb(0 0 0 / 0.14);
+}
+.lq-nav[data-tone='light'] .lq-search-btn,
+.lq-nav[data-tone='light'] .lq-field-close {
+  color: rgb(0 0 0 / 0.7);
+}
+.lq-nav[data-tone='light'] .lq-field input::placeholder,
+.lq-nav[data-tone='light'] .lq-menu-text small {
+  color: rgb(0 0 0 / 0.5);
+}
+.lq-nav[data-tone='light'] .lq-glass-bg,
+.lq-nav[data-tone='light'] .lq-menu-bg {
+  -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(185%) brightness(1.06);
+}
+.lq-nav[data-tone='light'] .lq-brand svg {
+  filter: brightness(0.25);
+}
+.lq-nav[data-tone='light'] .lq-switch {
+  background: rgb(255 255 255 / 0.55);
+}
