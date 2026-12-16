@@ -43,7 +43,7 @@ import { SPRING, SPRING_NAV } from '../motion/Motion.jsx'
 /* ══ النافبار العلوي المتكيّف مع كل قسم ═══════════════════════════════
    يتحوّل شكل ومادة وألوان وحواف النافبار تلقائياً عند الدخول لكل قسم
    ليتلاءم مع هوية الصفحة (معرض الحكايات، جريدة المقالات، دفتر قاع الأفكار،
-   بكرة الفِردِكت، عن أحمد، والجزيرة الزجاجية). */
+   بكرة الفِردِكت، والجزيرة الزجاجية). */
 
 function getNavTheme(pathname) {
   if (pathname.startsWith('/stories')) return 'stories'
@@ -51,14 +51,7 @@ function getNavTheme(pathname) {
   if (pathname.startsWith('/articles')) return 'articles'
   if (pathname.startsWith('/ideas') || pathname.startsWith('/masaha/ideas')) return 'ideas'
   if (pathname.startsWith('/verdict') || pathname.startsWith('/review')) return 'verdict'
-  if (
-    pathname === '/masaha/ahmed' ||
-    pathname === '/ahmed' ||
-    pathname === '/about' ||
-    pathname === '/masaha/about'
-  ) {
-    return 'ahmed'
-  }
+  // «عن أحمد» بقت صفحة عادية بهوية قاسمز، فبتاخد النافبار الزجاجي العادي
   return 'glass'
 }
 

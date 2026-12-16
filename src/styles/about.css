@@ -1,31 +1,213 @@
-/* ══ صفحة «عن أحمد» — عرض كامل الشاشة للتجربة التفاعلية ═══════════════
-   الكومبوننت: src/pages/AboutAhmed.jsx */
+/* ══ صفحة «عن أحمد» — src/pages/AboutAhmed.jsx ═════════════════════════
+   صور أحمد مقصوصة من غير خلفية، فبتقعد على «مسرح» بإضاءة الثيم (أخضر/أحمر/دهبي). */
 
-.qz-ahmed-stage {
+.qz-about-hero {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .qz-about-hero {
+    grid-template-columns: 1.05fr 1fr;
+    gap: 3rem;
+    min-height: calc(100svh - 12rem);
+  }
+}
+
+/* المسرح: كارت بإضاءة من ورا والصورة واقفة على الحافة اللي تحت */
+.qz-about-stage {
   position: relative;
+  margin: 0;
+  aspect-ratio: 1 / 1;
   width: 100%;
-  height: 100dvh;
   overflow: hidden;
-  background-color: var(--qz-ink);
+  border-radius: 32px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background:
+    linear-gradient(180deg, rgb(var(--qz-moss-rgb) / 0.26), rgb(0 0 0 / 0.55)),
+    rgb(var(--qz-ink-rgb) / 0.7);
+  box-shadow:
+    0 40px 90px -30px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  isolation: isolate;
 }
-
-.qz-ahmed-frame {
-  display: block;
+.qz-about-stage-glow {
+  position: absolute;
+  inset: 12% 10% auto;
+  height: 70%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(var(--qz-glow-rgb) / 0.34), transparent);
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: -1;
+}
+.qz-about-stage-ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 78%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--qz-mint-rgb) / 0.12);
+  box-shadow: 0 0 0 28px rgb(var(--qz-mint-rgb) / 0.025);
+  pointer-events: none;
+  z-index: -1;
+}
+.qz-about-stage-img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
   width: 100%;
-  height: 100%;
-  border: 0;
-  background-color: var(--qz-ink);
-  opacity: 0;
-  transition: opacity 0.45s var(--qz-ease);
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.45));
+}
+.qz-about-tag {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(0 0 0 / 0.5);
+  padding: 6px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--qz-accent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
-.qz-ahmed-frame[data-loaded='true'] {
-  opacity: 1;
+.qz-about-link {
+  color: var(--qz-accent);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--qz-glow-rgb) / 0.35);
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s ease;
+}
+.qz-about-link:hover {
+  text-decoration-color: var(--qz-accent);
+}
+
+/* وشّين للكادر: كل بروفايل لازق في الحافة الخارجية لكارته (مكان القص) */
+.qz-about-side {
+  position: relative;
+  height: clamp(26rem, 62vw, 38rem);
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background:
+    radial-gradient(70% 60% at 50% 35%, rgb(var(--qz-glow-rgb) / 0.16), transparent 70%),
+    linear-gradient(180deg, rgb(var(--qz-moss-rgb) / 0.2), rgb(0 0 0 / 0.6));
+  isolation: isolate;
+}
+@media (min-width: 640px) {
+  .qz-about-side {
+    height: clamp(30rem, 52vw, 44rem);
+  }
+}
+.qz-about-side-img {
+  position: absolute;
+  bottom: 0;
+  height: 96%;
+  width: auto;
+  max-width: none;
+  transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qz-about-side--right .qz-about-side-img {
+  right: 0;
+  transform-origin: 100% 100%;
+}
+.qz-about-side--left .qz-about-side-img {
+  left: 0;
+  transform-origin: 0% 100%;
+}
+.qz-about-side:hover .qz-about-side-img {
+  scale: 1.03;
+}
+.qz-about-side-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.85), transparent 42%);
+  pointer-events: none;
+}
+.qz-about-side-cap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 1.5rem 1.75rem;
+}
+/* الكلام في الناحية الفاضية قدّام الوش */
+.qz-about-side--right .qz-about-side-cap {
+  text-align: left;
+}
+.qz-about-side--left .qz-about-side-cap {
+  text-align: right;
+}
+
+.qz-about-card {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 14px;
+  border-radius: 22px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+  padding: 18px;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qz-about-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(var(--qz-glow-rgb) / 0.3);
+  background: rgb(255 255 255 / 0.06);
+}
+.qz-about-card:focus-visible,
+.qz-about-side:focus-within {
+  outline: 2px solid var(--qz-accent);
+  outline-offset: 3px;
+}
+
+/* الختام: الصورة طالعة من الحافة اللي تحت */
+.qz-about-closing {
+  position: relative;
+  margin-top: 6rem;
+  overflow: hidden;
+  border-radius: 32px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background:
+    linear-gradient(180deg, rgb(var(--qz-moss-rgb) / 0.22), rgb(0 0 0 / 0.6)),
+    rgb(var(--qz-ink-rgb) / 0.7);
+  isolation: isolate;
+}
+@media (min-width: 1024px) {
+  .qz-about-closing {
+    margin-top: 8rem;
+  }
+}
+.qz-about-closing .qz-about-stage-glow {
+  inset: auto 20% 0;
+  height: 60%;
+}
+.qz-about-closing-img {
+  position: relative;
+  display: block;
+  width: min(620px, 92%);
+  height: auto;
+  margin: 2.5rem auto 0;
+  filter: drop-shadow(0 -10px 40px rgb(0 0 0 / 0.35));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .qz-ahmed-frame {
-    opacity: 1;
+  .qz-about-side-img,
+  .qz-about-card {
     transition: none;
+  }
+  .qz-about-side:hover .qz-about-side-img {
+    scale: 1;
   }
 }
