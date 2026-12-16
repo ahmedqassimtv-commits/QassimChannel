@@ -143,7 +143,10 @@ function setCanonical(href) {
 export function applyMeta(meta) {
   const title = meta.title || DEFAULT_TITLE
   const description = meta.description || DEFAULT_DESCRIPTION
-  const image = meta.image || DEFAULT_IMAGE
+  const rawImage = meta.image || DEFAULT_IMAGE
+  const image = /^https?:\/\//i.test(rawImage)
+    ? rawImage
+    : `${SITE_URL}${rawImage.startsWith('/') ? rawImage : `/${rawImage}`}`
   const url = meta.canonical ? `${SITE_URL}${meta.canonical === '/' ? '/' : meta.canonical}` : null
 
   document.title = title

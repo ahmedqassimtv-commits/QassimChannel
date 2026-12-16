@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { assetUrl } from '../utils/assets.js'
+import { lockScroll, unlockScroll } from '../lib/scroll.js'
 import { getTheme, useTheme } from '../utils/theme.js'
 
 /* ══ عن أحمد ═══════════════════════════════════════════════════════════
@@ -7,6 +9,7 @@ import { getTheme, useTheme } from '../utils/theme.js'
    معزول بكامل الشاشة، مع مزامنة حية لثيمات قاسمز الثلاثة (green / red / gold)
    بدون إعادة تحميل الصفحة عند التبديل. */
 export default function AboutAhmed() {
+  const navigate = useNavigate()
   const theme = useTheme()
   const frameRef = useRef(null)
   const initialThemeRef = useRef(getTheme())
@@ -29,15 +32,29 @@ export default function AboutAhmed() {
     }
   }, [theme])
 
-  // إيقاف تمرير صفحة الأب أثناء التفاعل مع التجربة ذات التمرير المستقل
+  // استقبال روابط التنقّل الداخلية من الـ iframe وتوجيهها عبر React Router
   useEffect(() => {
-    const lenis = window.__qzLenis
-    const prevOverflow = document.documentElement.style.overflow
-    document.documentElement.style.overflow = 'hidden'
-    lenis?.stop?.()
+    const onMessage = (event) => {
+      if (event.origin !== window.location.origin) return
+      const data = event.data
+      if (
+        data?.type === 'qz-navigate' &&
+        typeof data.to === 'string' &&
+        data.to.startsWith('/') &&
+        !data.to.startsWith('//')
+      ) {
+        navigate(data.to)
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [navigate])
+
+  // إيقاف تمرير صفحة الأب عبر القفل الموحّد أثناء التفاعل مع التجربة ذات التمرير المستقل
+  useEffect(() => {
+    lockScroll()
     return () => {
-      document.documentElement.style.overflow = prevOverflow
-      lenis?.start?.()
+      unlockScroll()
     }
   }, [])
 

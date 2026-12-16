@@ -28,7 +28,7 @@ We take security seriously. If you discover a security vulnerability in this pro
 
 ### Scope
 
-This is a static front-end application deployed on GitHub Pages. The scope includes:
+This is a static front-end application deployed on Cloudflare Workers Static Assets (`qassimz.com`). The scope includes:
 
 - Cross-site scripting (XSS) vulnerabilities
 - Dependency vulnerabilities in npm packages
@@ -37,9 +37,9 @@ This is a static front-end application deployed on GitHub Pages. The scope inclu
 
 ### Out of Scope
 
-- Vulnerabilities in third-party services (YouTube, GitHub Pages infrastructure)
+- Vulnerabilities in third-party services (YouTube, Cloudflare infrastructure)
 - Social engineering attacks
-- Denial of service attacks against GitHub Pages
+- Denial of service attacks against Cloudflare infrastructure
 
 ## Security Best Practices
 

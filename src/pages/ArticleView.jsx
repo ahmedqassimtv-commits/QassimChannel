@@ -152,10 +152,10 @@ export default function ArticleView() {
               // الصور المرفوعة من صفحة الكتابة مكتوبة /uploads/... فلازم تعدّي على مسار الموقع
               img: ({ src = '', alt = '' }) => <img src={src.startsWith('/') ? assetUrl(src) : src} alt={alt} loading="lazy" />,
               a: ({ href, children }) =>
-                href?.startsWith('/') ? (
+                href?.startsWith('/') && !href.startsWith('//') ? (
                   <Link to={href}>{children}</Link>
                 ) : (
-                  <a href={href} target="_blank" rel="noreferrer">
+                  <a href={href} target="_blank" rel="noopener noreferrer">
                     {children}
                   </a>
                 ),

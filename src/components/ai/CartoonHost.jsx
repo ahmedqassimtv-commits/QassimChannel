@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef } from 'react'
 import { assetUrl } from '../../utils/assets.js'
 import { applyMouth, mouthShape, rigSvg } from './cartoonRig.js'
 
@@ -16,12 +16,11 @@ const IMG = (n) => assetUrl(`/avatar/cartoon/${n}`)
 const srcSet = (n) =>
   `${IMG(`${n}-1200.webp`)} 1200w, ${IMG(`${n}-2400.webp`)} 2400w, ${IMG(`${n}-3840.webp`)} 3840w`
 
-let rigId = 0
-
 const CartoonHost = forwardRef(function CartoonHost({ reduceMotion = false, className = '' }, ref) {
   const rootRef = useRef(null)
   const svgHost = useRef(null)
-  const idRef = useRef(`qzr${++rigId}`)
+  const rawId = useId()
+  const rigId = `qzr${rawId.replace(/[^a-zA-Z0-9]/g, '')}`
   const st = useRef({
     speaking: false,
     mood: 'idle',
@@ -77,8 +76,8 @@ const CartoonHost = forwardRef(function CartoonHost({ reduceMotion = false, clas
 
   // الرسم: SVG البُق
   useEffect(() => {
-    if (svgHost.current) svgHost.current.innerHTML = rigSvg(idRef.current)
-  }, [])
+    if (svgHost.current) svgHost.current.innerHTML = rigSvg(rigId)
+  }, [rigId])
 
   // لوب الحركة: تنعيم البُق، هزّة الراس مع الكلام، ومتابعة المؤشر
   useEffect(() => {
@@ -119,31 +118,35 @@ const CartoonHost = forwardRef(function CartoonHost({ reduceMotion = false, clas
   // رمش طبيعي: كل 2.5-6 ثواني، وأحياناً رمشتين ورا بعض
   useEffect(() => {
     let alive = true
-    let t
+    const timers = new Set()
+    const schedule = (fn, ms) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id)
+        if (alive) fn()
+      }, ms)
+      timers.add(id)
+    }
     const blink = (after) => {
       setData('blink', 'true')
-      window.setTimeout(() => {
+      schedule(() => {
         setData('blink', '')
         after?.()
       }, 120)
     }
     const loop = () => {
-      t = window.setTimeout(
-        () => {
-          if (!alive) return
-          if (st.current.mood === 'idle') {
-            if (Math.random() < 0.22) blink(() => window.setTimeout(() => blink(), 150))
-            else blink()
-          }
-          loop()
-        },
-        2500 + Math.random() * 3500,
-      )
+      schedule(() => {
+        if (st.current.mood === 'idle') {
+          if (Math.random() < 0.22) blink(() => schedule(() => blink(), 150))
+          else blink()
+        }
+        loop()
+      }, 2500 + Math.random() * 3500)
     }
     loop()
     return () => {
       alive = false
-      window.clearTimeout(t)
+      timers.forEach((id) => window.clearTimeout(id))
+      timers.clear()
     }
   }, [])
 

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
@@ -38,6 +38,39 @@ import NotFound from './pages/NotFound.jsx'
 const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
 const LabNav = lazy(() => import('./pages/LabNav.jsx'))
 
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false })
+    }
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <section className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 text-center" dir="rtl">
+          <p className="qz-eyebrow">تنبيه</p>
+          <h1 className="qz-h2 mt-3">حدث خطأ غير متوقع أثناء عرض الصفحة</h1>
+          <button
+            type="button"
+            className="qz-btn mt-6"
+            onClick={() => window.location.reload()}
+          >
+            إعادة تحميل الصفحة
+          </button>
+        </section>
+      )
+    }
+    return this.props.children
+  }
+}
+
 /* ══ الانتقال بين الصفحات ═════════════════════════════════════════════
    انتقال فوري وسلس بدون أي شاشة تحميل عند الدخول لقسم جديد:
    الصفحة القديمة تنسحب بخفة، التمرير يُضبط قبل ظهور الجديدة، والمشهد
@@ -56,7 +89,14 @@ function AnimatedRoutes() {
 
   const settleScroll = useCallback(() => {
     const hash = pendingHash.current
-    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+    let target = null
+    if (hash) {
+      try {
+        target = document.getElementById(decodeURIComponent(hash.slice(1)))
+      } catch {
+        target = document.getElementById(hash.slice(1))
+      }
+    }
     const lenis = window.__qzLenis
     if (target) {
       if (lenis) lenis.scrollTo(target, { immediate: true, force: true, offset: -100 })
@@ -172,7 +212,9 @@ function AppShell({ lenisRef }) {
               : 'qz-main relative z-10 mx-auto min-h-[80vh] w-full max-w-[1320px] px-[var(--qz-page-x)] pb-20 pt-28 lg:pt-32'
         }
       >
-        <AnimatedRoutes />
+        <RouteErrorBoundary resetKey={pathname}>
+          <AnimatedRoutes />
+        </RouteErrorBoundary>
       </main>
       {!isImmersive && <Footer />}
       <FloatingHost />
@@ -212,7 +254,7 @@ export default function App() {
   // المؤثر الصوتي الزجاجي على أزرار المحتوى
   useEffect(() => {
     const handleGlobalClick = (e) => {
-      const btn = e.target.closest('main button, main [role="button"]')
+      const btn = e.target instanceof Element ? e.target.closest('main button, main [role="button"]') : null
       if (btn && !btn.closest('[data-qz-silent]')) playGlassTap()
     }
     document.addEventListener('click', handleGlobalClick)

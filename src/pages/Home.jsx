@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   AnimatePresence,
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -88,18 +89,25 @@ function HeroScreen() {
   const scale = useTransform(p, [0, 0.85], [0.62, 1])
   // الشاشة بتبدأ تحت آخر الكلام بالظبط (أياً كان طول الشاشة)، وبتطلع لحد فوق
   const textRef = useRef(null)
-  const startY = useRef(560)
+  const startY = useMotionValue(560)
   useLayoutEffect(() => {
     const measure = () => {
       const el = textRef.current
       if (!el) return
-      startY.current = Math.round(el.offsetTop + el.offsetHeight + 36)
+      startY.set(Math.round(el.offsetTop + el.offsetHeight + 36))
     }
     measure()
+    // الخطوط بتتحمّل بعد الأول والزراير ممكن تنزل سطر: نقيس تاني مع أي تغيير في المقاس
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    if (ro && textRef.current) ro.observe(textRef.current)
+    document.fonts?.ready?.then(measure)
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [])
-  const screenY = useTransform(p, (v) => startY.current * (1 - Math.min(1, v / 0.85)))
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [startY])
+  const screenY = useTransform([p, startY], ([v, s]) => s * (1 - Math.min(1, v / 0.85)))
   const radius = useTransform(p, [0, 0.85], [36, 0])
   const textY = useTransform(p, [0, 0.5], [0, -90])
   const textO = useTransform(p, [0, 0.42], [1, 0])
@@ -150,8 +158,10 @@ function HeroScreen() {
           <motion.div
             className="qz-home-screen"
             style={reduce ? undefined : { scale, y: screenY, borderRadius: radius }}
-            initial={reduce ? false : { opacity: 0, y: 60 }}
-            animate={{ opacity: 1, y: 0 }}
+            // الدخول بالشفافية والضباب بس: الـ y بتاع الشاشة ملك السكرول لوحده
+            // (لو اتحرك هنا كمان، الشاشة كانت بتقعد فوق العنوان لحد أول سكرول)
+            initial={reduce ? false : { opacity: 0, filter: 'blur(14px)' }}
+            animate={{ opacity: 1, filter: 'blur(0px)' }}
             transition={{ duration: 1.2, delay: 0.3, ease: EASE }}
           >
             <img src={yt(featured.youtubeId)} onLoad={ytFallback} alt="" className="qz-home-screen-img" />

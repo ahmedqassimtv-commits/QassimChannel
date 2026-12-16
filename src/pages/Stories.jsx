@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AnimatePresence,
@@ -12,6 +12,7 @@ import {
 import { ArrowDown, X } from 'lucide-react'
 import { stories } from '../data/stories.js'
 import { assetUrl } from '../utils/assets.js'
+import { lockScroll, unlockScroll } from '../lib/scroll.js'
 import ClothRibbon from '../components/stories/ClothRibbon.jsx'
 
 /* ══ قسم الحكايات — على إيقاع Structured (structured.money) ══════════════
@@ -75,13 +76,13 @@ const VIGNETTES = [
 ]
 
 /* ── زرار أسود بأطراف سداسية ── */
-function HexButton({ children, onClick, light = false }) {
+const HexButton = forwardRef(function HexButton({ children, onClick, light = false }, ref) {
   return (
-    <button type="button" onClick={onClick} className={`qz-sx-hexbtn ${light ? 'is-light' : ''}`}>
+    <button ref={ref} type="button" onClick={onClick} className={`qz-sx-hexbtn ${light ? 'is-light' : ''}`}>
       {children}
     </button>
   )
-}
+})
 
 function scrollTo(el) {
   if (!el) return
@@ -470,9 +471,7 @@ function Reader({ index, onClose, onMove }) {
   const s = stories[index]
   const closeRef = useRef(null)
   useEffect(() => {
-    const lenis = window.__qzLenis
-    lenis?.stop?.()
-    document.documentElement.style.overflow = 'hidden'
+    lockScroll()
     const prev = document.activeElement
     closeRef.current?.focus()
     const onKey = (e) => {
@@ -482,8 +481,7 @@ function Reader({ index, onClose, onMove }) {
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      lenis?.start?.()
-      document.documentElement.style.overflow = ''
+      unlockScroll()
       window.removeEventListener('keydown', onKey)
       prev?.focus?.()
     }
@@ -504,7 +502,7 @@ function Reader({ index, onClose, onMove }) {
         transition={{ duration: 0.7, ease: EASE }}
       >
         <div className="qz-sx-reader-close">
-          <HexButton onClick={onClose}>
+          <HexButton ref={closeRef} onClick={onClose}>
             <X className="size-3.5" aria-hidden="true" /> إغلاق
           </HexButton>
         </div>
@@ -544,8 +542,8 @@ function Reader({ index, onClose, onMove }) {
 
 export default function Stories() {
   const [reader, setReader] = useState(null)
-  const close = useRef(() => setReader(null)).current
-  const move = useRef((d) => setReader((i) => (i === null ? i : (i + d + stories.length) % stories.length))).current
+  const close = useCallback(() => setReader(null), [])
+  const move = useCallback((d) => setReader((i) => (i === null ? i : (i + d + stories.length) % stories.length)), [])
 
   return (
     <div className="qz-sx" dir="rtl">

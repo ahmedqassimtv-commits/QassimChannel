@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 112" fill="none" aria-label="توقيع أحمد">
+  <!-- الألف (أ) -->
+  <path d="M244 26C241 42 238 58 235 76" stroke="#D2FF00" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- الهمزة (ء) فوق الألف -->
+  <path d="M250 10C243 8 236 11 237 16C238 20 246 19 252 18C245 20 237 22 231 23" stroke="#D2FF00" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- حـمـد: حاء انسيابية + ميم وسطية + دال قصيرة واضحة -->
+  <path d="M186 45C195 37 210 38 216 44C220 49 203 59 182 65C172 68 164 68 158 65C150 61 143 66 144 72C145 78 156 79 161 73C164 69 160 63 152 64C140 66 126 70 114 69C107 68 103 60 102 48C105 56 106 66 101 71C95 76 80 76 66 72" stroke="#D2FF00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- ذيل التوقيع السفلي الانسيابي -->
+  <path d="M246 90C194 83 128 84 56 95" stroke="#D2FF00" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M214 97C174 93 124 95 86 102" stroke="#D2FF00" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+</svg>

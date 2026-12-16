@@ -210,9 +210,9 @@ export function catalog() {
 export async function ask(text, history = [], page = {}) {
   const intent = intentOf(text)
   if (!AI_ENDPOINT) return localReply(intent)
+  const ctrl = new AbortController()
+  const timer = window.setTimeout(() => ctrl.abort(), 20000)
   try {
-    const ctrl = new AbortController()
-    const timer = window.setTimeout(() => ctrl.abort(), 20000)
     const res = await fetch(AI_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -223,12 +223,17 @@ export async function ask(text, history = [], page = {}) {
       }),
       signal: ctrl.signal,
     })
-    window.clearTimeout(timer)
     const data = await res.json().catch(() => null)
-    if (res.status === 429 && data?.reply) return { text: data.reply }
-    if (!res.ok || !data?.reply) throw new Error(String(res.status))
+    if (res.status === 429 && typeof data?.reply === 'string' && data.reply.trim()) {
+      return { text: data.reply }
+    }
+    if (!res.ok || typeof data?.reply !== 'string' || !data.reply.trim()) {
+      throw new Error(String(res.status))
+    }
     return { text: data.reply, actions: Array.isArray(data.actions) ? data.actions : [] }
   } catch {
     return { ...localReply(intent), offline: true }
+  } finally {
+    window.clearTimeout(timer)
   }
 }

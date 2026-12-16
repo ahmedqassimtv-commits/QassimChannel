@@ -34,6 +34,8 @@
         COLOR_CURSOR_FOREGROUND: '#8ef0d2',
       },
       carouselScene: {
+        TEXT_TOP: 'QASSIMZ STUDIO AHMED QASSIM',
+        TEXT_BOTTOM: 'A SPACE FOR THE IMAGE AND THE STORY BEHIND IT',
         COLOR_TOP: '#8ef0d2',
         COLOR_BOTTOM: '#daf1de',
       },
@@ -63,6 +65,8 @@
         COLOR_CURSOR_FOREGROUND: '#ffa046',
       },
       carouselScene: {
+        TEXT_TOP: 'QASSIMZ STUDIO AHMED QASSIM',
+        TEXT_BOTTOM: 'A SPACE FOR THE IMAGE AND THE STORY BEHIND IT',
         COLOR_TOP: '#ffa046',
         COLOR_BOTTOM: '#ffe7c2',
       },
@@ -92,6 +96,8 @@
         COLOR_CURSOR_FOREGROUND: '#e8c96a',
       },
       carouselScene: {
+        TEXT_TOP: 'QASSIMZ STUDIO AHMED QASSIM',
+        TEXT_BOTTOM: 'A SPACE FOR THE IMAGE AND THE STORY BEHIND IT',
         COLOR_TOP: '#e8c96a',
         COLOR_BOTTOM: '#f5e6c0',
       },
@@ -146,7 +152,7 @@
     }
   }
 
-  // تهيئة فورية قبل تحميل lando.gold-v3.js حتى تبدأ مشاهد WebGL بالثيم الصحيح
+  // تهيئة فورية قبل تحميل محرك WebGL حتى تبدأ المشاهد بالثيم الصحيح
   applyTheme(currentTheme, false)
 
   // استقبال تغييرات الثيم الحية من تطبيق قاسمز الأب
@@ -165,7 +171,7 @@
     }
   })
 
-  // منع الروابط الداخلية غير الموجودة في نسخة لاندو من كسر الـ iframe
+  // توجيه الروابط الداخلية لقاسمز عبر تطبيق الأب بدل كسر الـ iframe
   document.addEventListener(
     'click',
     function (event) {
@@ -176,18 +182,13 @@
       if (href.charAt(0) === '/' && href.indexOf('//') !== 0) {
         event.preventDefault()
         event.stopPropagation()
-        var target = null
-        if (href.indexOf('on-track') !== -1 || href.indexOf('off-track') !== -1) {
-          target = document.querySelector('.s.is-otot-home')
-        } else if (href.indexOf('calendar') !== -1) {
-          target = document.querySelector('.s.home-helmets')
-        } else if (href === '/') {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-          return
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({ type: 'qz-navigate', to: href }, window.location.origin)
+            return
+          } catch (_) {}
         }
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' })
-        }
+        window.location.href = href
       }
     },
     true,

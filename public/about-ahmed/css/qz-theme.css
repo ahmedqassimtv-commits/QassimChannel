@@ -1,17 +1,14 @@
 /* ══════════════════════════════════════════════════════════════════════
    QASSIMZ THEME ADAPTER — صفحة «عن أحمد»
-   يستبدل ألوان الأخضر/اللايم الأصلية بهوية قاسمز عبر الثيمات الثلاثة:
-   - green (الزمردي الافتراضي)
-   - red   (الجمري)
-   - gold  (الذهبي)
-   مع الحفاظ الكامل على كل الحركات ومشاهد WebGL و Rive و GSAP.
+   - يطبّق ثيمات قاسمز الثلاثة (green | red | gold)
+   - يعتمد خطوط ثمانية الثلاثة (Display / Text / Sans) بكل أوزانها وبأبعاد عربية دقيقة
+   - يمنع تماماً أي تمطيط (stretch) في الصور أو النصوص
    ══════════════════════════════════════════════════════════════════════ */
 
 :root,
 html[data-qz-theme='green'] {
   color-scheme: dark;
 
-  /* سطح وخلفيات قاسمز — الثيم الزمردي */
   --qz-ink: #051f20;
   --qz-deep: #0b2b26;
   --qz-forest: #163832;
@@ -22,7 +19,6 @@ html[data-qz-theme='green'] {
   --qz-accent: #8ef0d2;
   --qz-accent-soft: #5ec9a8;
 
-  /* تحويل متغيرات صفحة لاندو بالكامل لألوان قاسمز */
   --color--black: #031415;
   --color--dark-green: #051f20;
   --color--dark-green-tint-1: #0b2b26;
@@ -40,7 +36,6 @@ html[data-qz-theme='green'] {
   --color--grey-on-track: #8eb69b;
   --color--orange: #8ef0d2;
 
-  /* تدوير لون عناصر Rive والـ SVG الثابتة من اللايم (#D2FF00 ≈ 71°) إلى الزمردي (#8EF0D2 ≈ 162°) */
   --qz-rive-accent-filter: hue-rotate(92deg) saturate(0.86) brightness(1.06);
   --qz-rive-muted-filter: hue-rotate(84deg) saturate(0.55) brightness(1.04);
 }
@@ -48,7 +43,6 @@ html[data-qz-theme='green'] {
 html[data-qz-theme='red'] {
   color-scheme: dark;
 
-  /* سطح وخلفيات قاسمز — الثيم الجمري */
   --qz-ink: #1a0a07;
   --qz-deep: #261009;
   --qz-forest: #3b160c;
@@ -76,7 +70,6 @@ html[data-qz-theme='red'] {
   --color--grey-on-track: #e2ac72;
   --color--orange: #f2672b;
 
-  /* تدوير من اللايم (71°) إلى الجمري الدافئ (~25°) */
   --qz-rive-accent-filter: hue-rotate(-46deg) saturate(1.18) brightness(1.02);
   --qz-rive-muted-filter: hue-rotate(-42deg) saturate(0.95) brightness(1.02);
 }
@@ -84,7 +77,6 @@ html[data-qz-theme='red'] {
 html[data-qz-theme='gold'] {
   color-scheme: dark;
 
-  /* سطح وخلفيات قاسمز — الثيم الذهبي */
   --qz-ink: #1a1408;
   --qz-deep: #2a1f0e;
   --qz-forest: #3d2e14;
@@ -112,14 +104,120 @@ html[data-qz-theme='gold'] {
   --color--grey-on-track: #d4b76a;
   --color--orange: #c9a54e;
 
-  /* تدوير من اللايم (71°) إلى الذهبي الفاخر (~45°) */
   --qz-rive-accent-filter: hue-rotate(-26deg) saturate(0.76) brightness(0.98);
   --qz-rive-muted-filter: hue-rotate(-24deg) saturate(0.62) brightness(1);
 }
 
-/* خلفية الصفحة الأساسية بانتقال ناعم عند تبديل الثيم:
-   مهم جداً: يجب أن تبقى html شفافة (transparent) حتى يرث الجذر خلفية body
-   ويظل عنصر WebGL (.gl-wrap ذو z-index: -1) مرئياً فوق خلفية الصفحة تماماً كما في الملف الأصلي. */
+/* ── خطوط ثمانية الثلاثة بكل أوزانها (Display / Text / Sans) ── */
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* خلفية الصفحة الأساسية: تبقى html شفافة ليبقى WebGL (.gl-wrap) مرئياً */
 html {
   background-color: transparent !important;
 }
@@ -127,6 +225,11 @@ html {
 body {
   background-color: var(--color--dark-green);
   color: var(--color--white);
+  font-family: 'Thmanyah Sans', system-ui, -apple-system, sans-serif !important;
+  font-variation-settings: normal !important;
+  font-stretch: normal !important;
+  letter-spacing: 0 !important;
+  text-rendering: optimizeLegibility;
 }
 
 html.qz-theme-switching,
@@ -147,17 +250,192 @@ html.qz-theme-switching .scroll-indicator-bar {
   pointer-events: none !important;
 }
 
-/* شاشة التحميل المبدئية بهوية قاسمز الداكنة بدلاً من الأخضر الفاقع */
+/* شاشة التحميل والانتقال المبدئية بشعار قاسمز المتحرك وزر «أحمد قاسم» */
 .transition-w {
-  background-color: var(--color--dark-green) !important;
+  background-color: transparent !important;
+  overflow: hidden;
+}
+
+.qz-loader-curtain {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color--lime);
+  color: var(--color--dark-green);
+  clip-path: inset(0% 0% 0% 0%);
+  transition: clip-path 0.62s cubic-bezier(0.65, 0.05, 0, 1);
+  will-change: clip-path;
+}
+
+.transition-w.qz-tr-in .qz-loader-curtain {
+  clip-path: inset(0% 0% 100% 0%);
+}
+
+.transition-w.qz-tr-out .qz-loader-curtain {
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+.qz-loader-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(11rem, 24vw, 19rem);
+  transform: translateY(-2.2rem) scale(1);
+  opacity: 1;
+  transition:
+    transform 0.55s cubic-bezier(0.65, 0.05, 0, 1),
+    opacity 0.35s ease;
+  will-change: transform, opacity;
+}
+
+.transition-w.qz-tr-in .qz-loader-stage {
+  transform: translateY(-4.5rem) scale(1.12);
+  opacity: 0;
+}
+
+.qz-loader-logo {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.qz-loader-logo .qz-lp {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.transition-w.qz-tr-initial .qz-lp-qaf,
+.transition-w.qz-tr-out .qz-lp-qaf {
+  animation: qzLogoInRight 2.2s cubic-bezier(0.65, 0.05, 0, 1) infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-body,
+.transition-w.qz-tr-out .qz-lp-body {
+  animation: qzLogoInUp 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.1s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-bar,
+.transition-w.qz-tr-out .qz-lp-bar {
+  animation: qzLogoInLeft 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.18s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-zdot,
+.transition-w.qz-tr-out .qz-lp-zdot {
+  animation: qzLogoPop 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.24s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-qdots,
+.transition-w.qz-tr-out .qz-lp-qdots {
+  animation: qzLogoPop 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.3s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-qtop,
+.transition-w.qz-tr-out .qz-lp-qtop {
+  animation: qzLogoInRight 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.36s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-loader-sheen,
+.transition-w.qz-tr-out .qz-loader-sheen {
+  animation: qzLoaderSheenSweep 2.2s cubic-bezier(0.65, 0.05, 0, 1) infinite;
+}
+
+@keyframes qzLogoInRight {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translate(55px, -28px) scale(0.88);
+  }
+  26%,
+  74% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(-30px, 18px) scale(0.92);
+  }
+}
+
+@keyframes qzLogoInUp {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translate(0, 62px) scale(0.92);
+  }
+  28%,
+  74% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(0, -34px) scale(0.94);
+  }
+}
+
+@keyframes qzLogoInLeft {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translate(-65px, 24px) scale(0.86);
+  }
+  28%,
+  74% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(40px, -14px) scale(0.9);
+  }
+}
+
+@keyframes qzLogoPop {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate(0, -45px) scale(0.5);
+  }
+  28%,
+  74% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 26px) scale(0.65);
+  }
+}
+
+@keyframes qzLoaderSheenSweep {
+  0%,
+  36% {
+    transform: translateX(0) skewX(-18deg);
+  }
+  68%,
+  100% {
+    transform: translateX(2250px) skewX(-18deg);
+  }
 }
 
 .transition-w .btn-w[data-theme='lime'] {
-  background-color: var(--color--lime);
-  color: var(--color--black);
+  background-color: color-mix(in srgb, var(--color--dark-green) 14%, var(--color--lime));
+  color: var(--color--dark-green);
+  border: 1px solid color-mix(in srgb, var(--color--dark-green) 18%, transparent);
 }
 
-/* تباين نصوص بطاقة الزاوية فوق المشهد الداكن في الهيرو */
+.transition-w .btn-w[data-theme='lime']:hover {
+  background-color: color-mix(in srgb, var(--color--dark-green) 22%, var(--color--lime));
+}
+
 .home-hero-next-race-w {
   color: var(--color--green-off-white-2);
 }
@@ -166,22 +444,410 @@ html.qz-theme-switching .scroll-indicator-bar {
   background-color: var(--color--dark-green-tint-2);
 }
 
-/* شريط مؤشر التمرير بلون تمييز الثيم */
 .scroll-indicator-bar {
   background-color: var(--color--lime);
 }
 
-/* إعادة تلوين عناصر Rive والـ SVG ذات اللون اللايم الثابت لتتبع الثيم النشط */
+/* ══════════════════════════════════════════════════════════════════════
+   ضبط أبعاد الخطوط العربية (الثلاثة إصدارات من ثمانية) بلا أي تمطيط أو قص
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* إلغاء أي ضغط/تمطيط أفقي أو تباعد حروف سالب موروث من الخطوط اللاتينية */
+h1,
+h2,
+h3,
+h4,
+p,
+span,
+a,
+div {
+  font-variation-settings: normal !important;
+  font-stretch: normal !important;
+  letter-spacing: 0 !important;
+}
+
+/* 1. ثمانية ديسبلاي (Thmanyah Display) — العناوين الكبرى والاقتباسات */
+.text-impact-lg-mona,
+.text-impact-lg-brier,
+.text-impact-reg-mona,
+.text-impact-reg-brier,
+.text-impact-sm-mona,
+.text-impact-sm-brier,
+.text-title-lg-mona,
+.text-title-lg-brier,
+.span-font-brier,
+.font-brier,
+.text-cta-short-intro,
+.horizontal-item-text {
+  font-family: 'Thmanyah Display', 'Thmanyah Text', serif !important;
+  text-transform: none !important;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+.text-impact-lg-mona {
+  font-weight: 900 !important;
+  font-size: clamp(2.4rem, 5.2vw, 5rem) !important;
+  line-height: 1.32 !important;
+}
+
+.text-impact-lg-mona.reduce,
+.text-impact-lg-brier {
+  font-weight: 900 !important;
+  font-size: clamp(2.2rem, 4.8vw, 4.6rem) !important;
+  line-height: 1.3 !important;
+}
+
+.text-impact-reg-mona,
+.text-impact-reg-brier {
+  font-weight: 700 !important;
+  font-size: clamp(1.9rem, 3.8vw, 3.6rem) !important;
+  line-height: 1.34 !important;
+}
+
+.text-impact-sm-mona,
+.text-impact-sm-brier {
+  font-weight: 700 !important;
+  font-size: clamp(1.65rem, 3.1vw, 3.1rem) !important;
+  line-height: 1.38 !important;
+}
+
+.text-title-lg-mona,
+.text-title-lg-brier {
+  font-weight: 700 !important;
+  font-size: clamp(2rem, 3.9vw, 3.9rem) !important;
+  line-height: 1.32 !important;
+}
+
+.text-cta-short-intro {
+  font-weight: 700 !important;
+  font-size: clamp(1.35rem, 2.2vw, 2rem) !important;
+  line-height: 1.45 !important;
+}
+
+.horizontal-item-text {
+  font-weight: 700 !important;
+  line-height: 1.38 !important;
+}
+
+/* 2. ثمانية تكست (Thmanyah Text) — الفقرات التحريرية والنصوص المقروءة */
+.text-body-reg-mona,
+.text-body-lg-mona,
+.text-body-lg-brier,
+.g-text-para-w p,
+.title-para-w p,
+.otot-home-p-w p {
+  font-family: 'Thmanyah Text', 'Thmanyah Sans', serif !important;
+  text-transform: none !important;
+  font-weight: 400 !important;
+}
+
+.text-body-reg-mona {
+  font-size: clamp(1.05rem, 1.25vw, 1.28rem) !important;
+  line-height: 1.78 !important;
+}
+
+.text-body-lg-mona,
+.text-body-lg-brier {
+  font-size: clamp(1.35rem, 2.1vw, 2rem) !important;
+  line-height: 1.58 !important;
+  font-weight: 500 !important;
+}
+
+/* 3. ثمانية سانس (Thmanyah Sans) — الأزرار والشارات والعناوين المصغّرة والتواريخ */
+.text-eyebrow,
+.btn-text,
+.text-title-small-label,
+.footer-legal-links-w,
+.footer-links-col a {
+  font-family: 'Thmanyah Sans', system-ui, sans-serif !important;
+  text-transform: none !important;
+}
+
+.text-eyebrow {
+  font-weight: 700 !important;
+  font-size: 0.78rem !important;
+  line-height: 1.4 !important;
+}
+
+.text-eyebrow.large {
+  font-weight: 700 !important;
+  font-size: 1.05rem !important;
+  line-height: 1.4 !important;
+}
+
+.btn-text {
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.text-title-small-label {
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+}
+
+.text-title-small-label.bold {
+  font-weight: 700 !important;
+}
+
+/* ضبط اتجاه RTL الصحيح لجميع الكتل العربية (بما فيها علامات الترقيم مثل النقطة في الفوتر) */
+.text-body-reg-mona,
+.text-body-lg-mona,
+.text-impact-lg-mona,
+.text-impact-reg-mona,
+.text-impact-sm-mona,
+.text-title-lg-mona,
+.text-cta-short-intro,
+.horizontal-item-text,
+.g-text-para-w,
+.title-para-w,
+.title-headline-w,
+.otot-home-p-w,
+.otot-home-layout,
+.footer-statement-w,
+.footer-statement-layout,
+.footer-links-col,
+.footer-legal-links-w,
+.callout-socials-layout,
+.helmet-grid-item-text-w,
+.home-hero-next-race-w {
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+/* منع قص الحروف العربية (الألف واللام والنقاط السفلية) أثناء حركات split-text */
+.callout-socials-layout h2.split-flex {
+  gap: 0.3em;
+  line-height: 1.48 !important;
+  overflow: visible !important;
+}
+
+.callout-socials-layout h2.split-flex > span,
+.callout-socials-layout .line,
+.callout-socials-layout .line > div,
+.footer-statement-layout .line,
+.title-headline-w .line {
+  padding-block: 0.14em;
+  overflow: visible !important;
+}
+
+.helmet-grid-item-text-w {
+  gap: 0.5rem;
+}
+
+.home-marquee .text-eyebrow {
+  color: var(--color--dark-green) !important;
+  opacity: 0.85;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   منع التمطيط (ZERO STRETCH) في جميع الصور الأصلية والتوقيع
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* صور البروفايل المتقابلة (4.png و 3.png بأبعادها الأصلية 940x2000 بدون أي قص أو تمطيط) */
+.otot-home-img-w.is-1,
+.otot-home-img-w.is-2 {
+  aspect-ratio: 940 / 2000 !important;
+  width: auto !important;
+}
+
+.otot-home-img {
+  object-fit: contain !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.otot-home-img-w.is-1 .otot-home-img {
+  object-position: left bottom !important;
+}
+
+.otot-home-img-w.is-2 .otot-home-img {
+  object-position: right bottom !important;
+}
+
+/* صورة الفوتر الأخيرة (1.png بدون كاب بأبعادها الأصلية 2000x1493 — مرفوعة للأعلى بدون أي تمطيط أو تداخل مع العنوان) */
+.footer-bg-img {
+  aspect-ratio: 2000 / 1493 !important;
+  width: auto !important;
+  height: 41rem !important;
+  max-width: min(94vw, 58rem) !important;
+  bottom: 0 !important;
+  object-fit: contain !important;
+  object-position: bottom center !important;
+}
+
+/* ضبط مسافة عنوان الفوتر بين التوقيع العلوي ورأس البورتريه بتوازن مريح */
+.footer-statement-w {
+  top: 9.75rem !important;
+}
+
+.footer-rive-w {
+  top: -6rem !important;
+}
+
+/* ضبط نص الحقوق المحفوظة بمقاس نظيف داخل الحافة السفلية بدون تداخل مع القصّة المائلة */
+.footer-legal-links-w {
+  align-items: center;
+  bottom: 0.15rem !important;
+  padding-inline: 0.25rem;
+}
+
+.footer-legal-links-w .text-title-small-label {
+  font-size: 0.68rem !important;
+  line-height: 1.25 !important;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 991px) {
+  .footer-statement-w {
+    top: 7.5rem !important;
+  }
+  .footer-rive-w {
+    top: -4.4rem !important;
+  }
+  .footer-bg-img {
+    height: 31rem !important;
+    bottom: 0 !important;
+  }
+  .footer-legal-links-w .text-title-small-label {
+    font-size: 0.78rem !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .footer-statement-w {
+    top: auto !important;
+  }
+  .footer-rive-w {
+    top: -4.2rem !important;
+  }
+  .footer-bg-img {
+    height: 24rem !important;
+    bottom: 0 !important;
+  }
+}
+
+/* توقيع «أحمد» في الفوتر والمشاهد الأخرى بدون تمطيط */
+.footer-rive-w img.is-footer-rive,
+img[src*='qz-signature.svg'] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  object-fit: contain !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: 4.8rem;
+  margin-inline: auto;
+}
+
+/* إخفاء رسوم Rive القديمة للعلامة السابقة */
+canvas[data-rive-artboard='phrase_on'],
+canvas[data-rive-artboard='collabs'],
+canvas[data-rive-artboard='off-icons'],
+canvas[data-rive-file='signature'],
+.otot-home-text-rive,
+.callout-socials-rive-w {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   بطاقات الأيقونات الجاهزة المؤقتة (لحين إرسال الصور الإضافية)
+   ══════════════════════════════════════════════════════════════════════ */
+.qz-icon-card {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color--dark-green-tint-1);
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--color--lime) 18%, transparent);
+  color: var(--color--lime);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.qz-icon-card svg {
+  width: clamp(2.5rem, 30%, 5.25rem);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
+.qz-icon-card.is-reveal {
+  background-color: var(--color--dark-green-tint-2);
+  color: var(--color--white);
+  border-color: color-mix(in srgb, var(--color--lime) 45%, transparent);
+}
+
+.qz-icon-card.is-banner {
+  min-height: 100%;
+  border-radius: 0;
+  border-inline: none;
+}
+
+.qz-icon-card.is-banner svg {
+  width: clamp(4rem, 12vw, 7rem);
+}
+
+.helmet-grid-item-reveal-img {
+  background-image: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   شريط العلامات المتحركة (Facebook, YouTube, X, Instagram) — لوجو + إنجليزي فقط
+   ══════════════════════════════════════════════════════════════════════ */
+.qz-social-badge {
+  direction: ltr;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 2.625rem;
+  width: auto !important;
+  padding-inline: 0.25rem;
+  color: var(--color--lime);
+  font-family: 'Thmanyah Sans', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+}
+
+.qz-social-badge svg {
+  width: 1.7rem !important;
+  height: 1.7rem !important;
+  flex: none;
+  display: block;
+}
+
+.home-collab-marquee-svg.qz-social-badge {
+  height: 3.2rem;
+  font-size: 1.25rem;
+  color: var(--color--dark-green);
+}
+
+.home-collab-marquee-svg.qz-social-badge svg {
+  width: 2.1rem !important;
+  height: 2.1rem !important;
+}
+
+.is-safari .footer-marquee-svg.qz-social-badge,
+.is-iphone .footer-marquee-svg.qz-social-badge,
+.is-safari .home-collab-marquee-svg.qz-social-badge,
+.is-iphone .home-collab-marquee-svg.qz-social-badge {
+  width: auto !important;
+}
+
+/* إعادة تلوين عناصر Rive والـ SVG الثابتة لتتبع الثيم النشط */
 canvas[data-rive-primary],
 canvas[data-rive-ln4],
-canvas[data-rive-file='signature'],
-canvas[data-rive-file='phrases'],
 canvas[data-rive-file='btn-ui'],
 .is-home-marquee-sig-img,
 .home-hero-tablet-text-w img,
-img[src*='signature2.svg'],
-img[src*='LN-logo-svg.svg'],
-img[src*='lando-norris-text-mobile.svg'],
+img[src*='qz-signature.svg'],
+img[src*='qz-mark.svg'],
+img[src*='qz-wordmark.svg'],
 img[src*='blobs_footer'] {
   filter: var(--qz-rive-accent-filter);
   transition: filter 0.45s ease;
@@ -203,13 +869,11 @@ canvas[data-rive-file='circuits'] {
   transition: filter 0.45s ease;
 }
 
-/* أزرار data-theme="lime" وتباينها مع كل الثيمات */
 [data-theme='lime'] {
   background-color: var(--color--lime);
   color: var(--color--black);
 }
 
-/* تدرج الفوتر السفلي بلون التمييز */
 .footer-bg-gradient {
   background-image: radial-gradient(
     circle farthest-corner at 50% -190%,
@@ -218,7 +882,6 @@ canvas[data-rive-file='circuits'] {
   );
 }
 
-/* احترام وضع التباين العالي في النظام (Forced Colors Mode) */
 @media (forced-colors: active) {
   .scroll-indicator-bar {
     background-color: Highlight;
@@ -232,12 +895,19 @@ canvas[data-rive-file='circuits'] {
   }
 }
 
-/* إزالة فلاتر التبديل الانتقالية عند تفضيل تقليل الحركة */
 @media (prefers-reduced-motion: reduce) {
   html.qz-theme-switching,
   html.qz-theme-switching body,
   html.qz-theme-switching .transition-w,
-  html.qz-theme-switching .scroll-indicator-bar {
-    transition-duration: 0.01ms;
+  html.qz-theme-switching .scroll-indicator-bar,
+  .qz-loader-curtain,
+  .qz-loader-stage {
+    transition-duration: 0.01ms !important;
+  }
+  .qz-loader-logo .qz-lp,
+  .qz-loader-sheen {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
