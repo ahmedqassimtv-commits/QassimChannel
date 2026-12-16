@@ -678,8 +678,13 @@ html.qz-vt-theme::view-transition-new(root) {
   text-align: start;
   transition: background-color 0.2s ease;
 }
-.qz-mob-item[data-active='true'] {
-  background: rgb(255 255 255 / 0.12);
+.qz-mob-hl {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* لون مصمت (مش شفاف): العدسة بتاخد اللون من غير الشفافية */
+  background: color-mix(in srgb, var(--qz-mint) 18%, var(--qz-ink));
+  pointer-events: none;
 }
 .qz-mob-item-label {
   display: flex;
@@ -1054,7 +1059,7 @@ html.qz-vt-theme::view-transition-new(root) {
 
 .qz-island[data-nav-theme='stories'][data-nav-tone='light'] .qz-inline-search-hl,
 .qz-island-menu[data-nav-theme='stories'][data-nav-tone='light'] .qz-island-menu-item:hover,
-.qz-mob-menu[data-nav-theme='stories'][data-nav-tone='light'] .qz-mob-item[data-active='true'] {
+.qz-mob-menu[data-nav-theme='stories'][data-nav-tone='light'] .qz-mob-hl {
   background: #c4c3b6;
   box-shadow: none;
 }
@@ -1277,8 +1282,8 @@ html.qz-vt-theme::view-transition-new(root) {
 
 .qz-island[data-nav-theme='articles'] .qz-inline-search-hl,
 .qz-island-menu[data-nav-theme='articles'] .qz-island-menu-item:hover,
-.qz-mob-menu[data-nav-theme='articles'] .qz-mob-item[data-active='true'] {
-  background: rgb(29 29 27 / 0.1);
+.qz-mob-menu[data-nav-theme='articles'] .qz-mob-hl {
+  background: color-mix(in srgb, #1d1d1b 10%, #cdc6be);
   box-shadow: none;
 }
 
@@ -1449,7 +1454,7 @@ html.qz-vt-theme::view-transition-new(root) {
 
 .qz-island[data-nav-theme='ideas'] .qz-inline-search-hl,
 .qz-island-menu[data-nav-theme='ideas'] .qz-island-menu-item:hover,
-.qz-mob-menu[data-nav-theme='ideas'] .qz-mob-item[data-active='true'] {
+.qz-mob-menu[data-nav-theme='ideas'] .qz-mob-hl {
   background: #f7efe9;
   box-shadow: inset 0 0 0 1.5px #171717;
 }
@@ -1843,4 +1848,84 @@ html[data-theme='gold'] {
 }
 .qz-island[data-nav-theme='onair'] .qz-island-logo {
   filter: brightness(0) invert(93%) sepia(14%) saturate(560%) hue-rotate(320deg);
+}
+
+
+/* ══ عدسة الزجاج المتنقلة (Liquid Glass UI · GlassLens) ═══════════════
+   الحاوية لازم relative + isolate. لون العدسة = لون كبسولة العنصر النشط
+   (background-color بتاعها)، فكل قسم بيلوّن العدسة بلونه. */
+.qz-island-tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.qz-island[data-nav-theme='ahmed'] .qz-island-tabs {
+  flex-direction: inherit;
+  align-items: stretch;
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .qz-island[data-nav-theme='ahmed'] .qz-island-tabs {
+    flex-direction: column;
+  }
+}
+/* نفس شكل الكبسولة القديمة بلون مصمت: العدسة بتاخد اللون من غير الشفافية،
+   فالأبيض الشفاف كان بيخليها تنزل بيضا وتغطي الكلمة. 17% من لون الثيم الفاتح فوق
+   الغامق = نفس اللي كان باين على الشاشة، وبيتغير لوحده مع الثيمات التلاتة */
+.qz-island-active {
+  background-color: color-mix(in srgb, var(--qz-mint) 17%, var(--qz-ink));
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 100%);
+}
+/* الألوان على الكلام من غير انتقال، عشان العدسة بتقصّ اللون على شكلها */
+.qz-island-tabs .qz-island-link {
+  transition: transform 0.2s var(--qz-ease);
+}
+/* وهي بتتحرك: الكلمة المختارة بترجع للونها العادي، والعدسة بتلوّنها لما تعدّي عليها */
+.qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'],
+.qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'] .qz-nicon {
+  color: var(--qz-text-2);
+}
+.qz-island[data-nav-theme='articles'] .qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'],
+.qz-island[data-nav-theme='articles'] .qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'] .qz-nicon {
+  color: rgb(29 29 27 / 0.78);
+}
+.qz-island[data-nav-theme='ideas'] .qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'],
+.qz-island[data-nav-theme='ideas'] .qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'] .qz-nicon {
+  color: #5b534b;
+}
+.qz-island[data-nav-theme='ahmed'] .qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'],
+.qz-island[data-nav-theme='ahmed'] .qz-island-tabs[data-glass-traveling] .qz-island-link[data-active='true'] .qz-nicon {
+  color: rgb(var(--qz-ah-accent-rgb) / 0.62);
+}
+
+/* قائمة الموبايل: نفس العدسة بالطول */
+.qz-mob-tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.qz-mob-item,
+.qz-mob-subitem {
+  position: relative;
+}
+.qz-mob-item > :not(.qz-mob-hl),
+.qz-mob-subitem > :not(.qz-mob-hl) {
+  position: relative;
+}
+
+/* ══ بحث الزجاج تحت النافبار (Liquid Glass UI · GlassSearch) ══════════ */
+.qz-glass-search-pop {
+  position: fixed;
+  left: 50%;
+  z-index: 69;
+  width: min(36rem, calc(100vw - 24px));
+  transform: translateX(-50%);
+}
+.qz-inline-search[data-active='true'] {
+  border-color: rgb(var(--qz-mint-rgb) / 0.28);
+  background: rgb(var(--qz-mint-rgb) / 0.12);
 }

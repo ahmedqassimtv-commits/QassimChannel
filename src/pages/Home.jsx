@@ -192,7 +192,7 @@ function HeroMarquee({ items }) {
   )
 }
 
-// عمق Igloo بالسكرول — مسار 280vh، لوحة لاصقة، مع بورتريه أحمد الشخصي وبوسترات «يُعرض الآن»
+// عمق Igloo بالسكرول — مسار 150vh (كان 280vh وكان السكرول بيعلّق)، لوحة لاصقة، مع بورتريه أحمد الشخصي وبوسترات «يُعرض الآن»
 function HeroHome() {
   const featured = videos[0]
   const second = reviews[0]
@@ -243,7 +243,7 @@ function HeroHome() {
   const posterScale = useTransform(smooth, [0, 1], [1, 1.07])
 
   return (
-    <section ref={trackRef} className="relative" style={{ height: depth ? '280vh' : undefined }}>
+    <section ref={trackRef} className="relative" style={{ height: depth ? '150vh' : undefined }}>
       <div className={depth ? 'sticky top-32 flex h-[calc(100svh-9.5rem)] items-center' : 'relative'}>
         <div
           className="relative flex w-full flex-col overflow-hidden rounded-[2rem] border border-white/[0.08] bg-gradient-to-br from-[rgb(var(--qz-moss-rgb)/0.18)] via-black/45 to-black/70 backdrop-blur-sm"
