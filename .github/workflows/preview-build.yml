@@ -20,7 +20,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build -- --base=/QassimChannel/
+      - run: npm run build
         env:
           VITE_QZ_AI_ENDPOINT: ${{ vars.QZ_AI_ENDPOINT }}
       - run: cp dist/index.html dist/404.html

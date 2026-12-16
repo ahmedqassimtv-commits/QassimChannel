@@ -244,7 +244,7 @@ function HeroHome() {
 
   return (
     <section ref={trackRef} className="relative" style={{ height: depth ? '280vh' : undefined }}>
-      <div className={depth ? 'sticky top-24 flex h-[calc(100svh-6rem)] items-center' : 'relative'}>
+      <div className={depth ? 'sticky top-32 flex h-[calc(100svh-9.5rem)] items-center' : 'relative'}>
         <div
           className="relative flex w-full flex-col overflow-hidden rounded-[2rem] border border-white/[0.08] bg-gradient-to-br from-[rgb(var(--qz-moss-rgb)/0.18)] via-black/45 to-black/70 backdrop-blur-sm"
           style={{ height: depth ? '100%' : undefined }}
@@ -366,7 +366,7 @@ function HeroHome() {
                 {/* ٢. بطاقة المراجعة المائلة */}
                 {second && (
                   <Link
-                    to="/reviews"
+                    to="/verdict/movies"
                     className="absolute right-0 top-3 z-0 w-[48%] rotate-6 overflow-hidden rounded-[24px] border border-white/10 bg-[color:var(--qz-ink)] shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition duration-500 hover:rotate-2"
                   >
                     <img
@@ -625,7 +625,7 @@ export default function Home() {
       </section>
 
       <section>
-        <SectionHeading eyebrow="على طاولة النقد" title="أحدث المراجعات" to="/reviews" />
+        <SectionHeading eyebrow="على طاولة النقد" title="أحدث المراجعات" to="/verdict/movies" />
         <div className="grid gap-5 md:grid-cols-2">
           {reviews.slice(0, 2).map((review, i) => (
             <ReviewCard key={review.id} review={review} index={i} />

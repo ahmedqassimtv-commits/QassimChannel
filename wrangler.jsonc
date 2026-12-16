@@ -1,0 +1,16 @@
+// إعدادات النشر على Cloudflare Workers (ملفات ثابتة فقط — مفيش كود سيرفر).
+// نفس إعدادات الـ Worker الحالي «qassimchannel» اللي شغال على qassimz.com و www.qassimz.com.
+// النشر: npm run deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "qassimchannel",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist",
+    // أي مسار مش ملف حقيقي بيرجع index.html، وReact Router بيعرض الصفحة المناسبة (أو صفحة 404)
+    "not_found_handling": "single-page-application"
+  },
+  // الموقع الأساسي على qassimz.com؛ نسخة workers.dev بتكرر المحتوى على جوجل فبتتقفل
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -11,8 +11,8 @@ backend:
     uploadMedia: 'رفع صورة: {{path}}'
     deleteMedia: 'حذف صورة: {{path}}'
 
-site_url: https://ahmedqassimtv-commits.github.io/QassimChannel/
-display_url: https://ahmedqassimtv-commits.github.io/QassimChannel/
+site_url: https://qassimz.com/
+display_url: https://qassimz.com/
 
 # الصور بتترفع في public/uploads وبتتكتب في المقال كـ /uploads/...
 media_folder: public/uploads
