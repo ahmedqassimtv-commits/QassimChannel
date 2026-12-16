@@ -83,3 +83,62 @@
     animation: none;
   }
 }
+
+/* ── بطاقات صور الواجهة (Bento): نفس الزاوية والحد والظل للكل ── */
+.qz-hero-tile {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--qz-ink);
+  box-shadow:
+    0 22px 50px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  isolation: isolate;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.3s ease;
+}
+.qz-hero-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgb(var(--qz-glow-rgb) / 0.35);
+}
+.qz-hero-tile:focus-visible {
+  outline: 2px solid var(--qz-accent);
+  outline-offset: 3px;
+}
+.qz-hero-tile-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qz-hero-tile:hover .qz-hero-tile-img {
+  transform: scale(1.04);
+}
+.qz-hero-tile-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.12) 48%, transparent 70%);
+  pointer-events: none;
+}
+.qz-hero-tile-cap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 14px 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qz-hero-tile,
+  .qz-hero-tile-img {
+    transition: none;
+  }
+  .qz-hero-tile:hover,
+  .qz-hero-tile:hover .qz-hero-tile-img {
+    transform: none;
+  }
+}

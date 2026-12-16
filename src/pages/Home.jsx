@@ -107,6 +107,22 @@ const rise = (delay) => ({
   transition: { ...entrySprings.editorial, delay },
 })
 
+// maxresdefault (16:9 من غير شرايط سودا). لو مش موجودة يوتيوب بيرجّع صورة رمادية
+// 120×90، فنرجع لـ hqdefault ونكبّرها شوية عشان الشرايط السودا تتقص.
+const ytThumbFallback = (e) => {
+  const img = e.currentTarget
+  if (img.naturalWidth > 120 || img.dataset.fallback) return
+  img.dataset.fallback = '1'
+  img.src = img.src.replace('maxresdefault', 'hqdefault')
+  img.style.scale = '1.34'
+}
+
+const heroCard = (delay) => ({
+  initial: { opacity: 0, y: 16, scale: 0.97 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  transition: { ...entrySprings.atmospheric, delay },
+})
+
 function HeroStat({ icon: Icon, value, label }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 backdrop-blur-sm transition duration-200 hover:bg-white/[0.06]">
@@ -238,9 +254,8 @@ function HeroHome() {
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] })
   const smooth = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 })
   const bgY = useTransform(smooth, [0, 1], [0, -40])
-  const textY = useTransform(smooth, [0, 1], [0, 50])
-  const posterY = useTransform(smooth, [0, 1], [0, 110])
-  const posterScale = useTransform(smooth, [0, 1], [1, 1.07])
+  const textY = useTransform(smooth, [0, 1], [0, 16])
+  const posterY = useTransform(smooth, [0, 1], [0, -16])
 
   return (
     <section ref={trackRef} className="relative" style={{ height: depth ? '150vh' : undefined }}>
@@ -259,10 +274,10 @@ function HeroHome() {
             <div className="absolute -bottom-24 right-1/3 size-72 rounded-full bg-[rgb(var(--qz-moss-rgb)/0.16)] blur-[110px]" />
           </motion.div>
 
-          <div className="relative grid flex-1 items-center gap-10 px-7 pb-10 pt-12 sm:px-12 lg:grid-cols-[1.12fr_1fr] lg:gap-10 lg:pt-14">
+          <div className="relative grid min-h-0 flex-1 items-center gap-10 px-6 pb-8 pt-10 sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:py-8 xl:px-12">
             {/* النص — الطبقة 2 (وسط المشهد) */}
             <motion.div style={{ y: depth ? textY : 0 }}>
-              <motion.div {...rise(0)} className="mb-6 flex flex-wrap items-center gap-3">
+              <motion.div {...rise(0)} className="mb-5 flex flex-wrap items-center gap-3">
                 <span className="qz-origin-eyebrow-pill text-xs text-[color:var(--qz-mint)]">
                   <span className="size-1.5 animate-pulse rounded-full bg-[color:var(--qz-accent)]" />
                   <span>حكايات تُروى بالصورة والصوت</span>
@@ -270,7 +285,7 @@ function HeroHome() {
                 <AwardLaurelBadge />
               </motion.div>
 
-              <h1 className="font-[family-name:var(--font-display)] text-4xl font-black leading-[1.28] tracking-tight text-white sm:text-6xl">
+              <h1 className="font-[family-name:var(--font-display)] text-4xl font-black leading-[1.28] tracking-tight text-white sm:text-6xl lg:text-[clamp(2.6rem,min(4.2vh+1rem,4.1vw),3.6rem)]">
                 <WordReveal text="مساحة للصورة،" delay={0.08} />
                 <br />
                 <span className="text-[color:var(--qz-accent)]">
@@ -280,12 +295,12 @@ function HeroHome() {
 
               <motion.p
                 {...rise(0.16)}
-                className="mt-6 max-w-xl font-[family-name:var(--font-text)] text-base leading-8 text-neutral-300 sm:text-lg"
+                className="mt-5 max-w-xl font-[family-name:var(--font-text)] text-base leading-8 text-neutral-300 sm:text-lg"
               >
                 أفلام ووثائقيات، مراجعات صادقة، ومقالات عن الأشياء التي تجعل المشاهدة تجربة لا تُنسى.
               </motion.p>
 
-              <motion.div {...rise(0.24)} className="mt-8 flex flex-wrap gap-3">
+              <motion.div {...rise(0.24)} className="mt-7 flex flex-wrap gap-3">
                 <Link
                   to="/videos"
                   className="group inline-flex items-center gap-2 rounded-full bg-[color:var(--qz-mint)] px-6 py-3 text-sm font-bold text-[color:var(--qz-ink)] transition duration-200 hover:bg-white"
@@ -308,116 +323,110 @@ function HeroHome() {
                 </Link>
               </motion.div>
 
-              <motion.div {...rise(0.32)} className="mt-10 grid max-w-xl grid-cols-3 gap-3">
+              <motion.div {...rise(0.32)} className="mt-8 grid max-w-xl grid-cols-3 gap-3">
                 <HeroStat icon={Clapperboard} value={videos.length} label="فيديو" />
                 <HeroStat icon={Star} value={reviews.length} label="مراجعة" />
                 <HeroStat icon={BookOpen} value={articles.length} label="مقال" />
               </motion.div>
             </motion.div>
 
-            {/* بورتريه أحمد الشخصي + بوسترات «يُعرض الآن» — الطبقة 3 (الأقرب) */}
+            {/* بورتريه أحمد + «يُعرض الآن» — شبكة مرتّبة (Bento): البورتريه عمود كامل
+                على الشمال، والمراجعة والفيديو فوق بعض على اليمين، بنفس المسافات والزوايا */}
             <motion.div
-              style={{ y: depth ? posterY : 0, scale: depth ? posterScale : 1 }}
+              style={{ y: depth ? posterY : 0 }}
               onPointerMove={handleStageMove}
               onPointerLeave={handleStageLeave}
-              className="relative mx-auto aspect-[4/3.55] w-full max-w-lg"
+              className="relative mx-auto h-[25rem] w-full max-w-xl sm:h-[29rem] lg:h-[min(30rem,calc(100svh-19.5rem))] lg:max-w-none"
             >
               <motion.div
-                initial={{ opacity: 0, scale: 0.94, rotate: -1.5 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                transition={{ ...entrySprings.atmospheric, delay: 0.18 }}
-                style={{
-                  rotateX: smoothTiltX,
-                  rotateY: smoothTiltY,
-                  transformPerspective: 1200,
-                }}
-                className="relative size-full"
+                style={{ rotateX: smoothTiltX, rotateY: smoothTiltY, transformPerspective: 1400 }}
+                className="grid size-full grid-cols-[1fr_1.08fr] grid-rows-[1.12fr_1fr] gap-3"
               >
-                {/* ١. بطاقة بورتريه أحمد الشخصي (Apple DESIGN 4 28px Exhibition Stage) */}
-                <Link
-                  to="/masaha/ahmed"
-                  className="group absolute left-3 top-0 z-10 w-[64%] overflow-hidden rounded-[28px] border border-white/15 bg-black shadow-[0_28px_70px_rgba(0,0,0,0.65)] transition duration-500 hover:-translate-y-1"
-                >
-                  <div className="relative aspect-[4/4.6] w-full overflow-hidden bg-gradient-to-b from-[rgb(var(--qz-moss-rgb)/0.32)] via-black to-black">
+                {/* ١. بورتريه أحمد — عمود كامل (على الشمال) */}
+                <motion.div {...heroCard(0.16)} className="col-start-2 row-span-2 row-start-1 min-h-0">
+                  <Link
+                    to="/masaha/ahmed"
+                    className="qz-hero-tile group"
+                  >
                     <img
                       src={AHMED_PORTRAIT_SRC}
                       alt="أحمد قاسم"
                       loading="eager"
                       fetchPriority="high"
-                      className="size-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                      className="qz-hero-tile-img object-[50%_18%]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
-                    <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-bold text-[color:var(--qz-accent)] backdrop-blur-md">
+                    <span className="qz-hero-tile-shade" />
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-bold text-[color:var(--qz-accent)] backdrop-blur-md">
                       <Sparkles className="size-3" aria-hidden="true" />
                       <span>أحمد قاسم</span>
                     </span>
-                    <span className="absolute inset-x-0 bottom-0 p-4">
+                    <span className="qz-hero-tile-cap">
                       <span className="block text-[10px] tracking-[0.2em] text-[color:var(--qz-accent)]">
                         PORTRAIT · وراء الكاميرا
                       </span>
-                      <span className="mt-1 flex items-center justify-between text-sm font-bold text-white">
+                      <span className="mt-1 flex items-center justify-between gap-2 text-sm font-bold text-white">
                         <span>رحلة الصورة والحكاية</span>
-                        <ArrowUpLeft className="size-4 text-[color:var(--qz-accent)]" />
-                      </span>
-                    </span>
-                  </div>
-                </Link>
-
-                {/* ٢. بطاقة المراجعة المائلة */}
-                {second && (
-                  <Link
-                    to="/verdict/movies"
-                    className="absolute right-0 top-3 z-0 w-[48%] rotate-6 overflow-hidden rounded-[24px] border border-white/10 bg-[color:var(--qz-ink)] shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition duration-500 hover:rotate-2"
-                  >
-                    <img
-                      src={`https://i.ytimg.com/vi/${second.youtubeId}/hqdefault.jpg`}
-                      alt=""
-                      loading="lazy"
-                      className="aspect-[3/3.6] w-full object-cover opacity-80"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3.5 pt-8">
-                      <span className="block text-[10px] tracking-[0.2em] text-[color:var(--qz-accent)]">
-                        مراجعة · {second.rating}/10
-                      </span>
-                      <span className="mt-0.5 block font-[family-name:var(--font-display)] text-lg font-bold leading-[1.3] text-white">
-                        {second.titleAr || second.title}
+                        <ArrowUpLeft className="size-4 shrink-0 text-[color:var(--qz-accent)] transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
                       </span>
                     </span>
                   </Link>
+                </motion.div>
+
+                {/* ٢. آخر مراجعة (فوق على اليمين) */}
+                {second && (
+                  <motion.div {...heroCard(0.24)} className="col-start-1 row-start-1 min-h-0">
+                    <Link to="/verdict/movies" className="qz-hero-tile group">
+                      <img
+                        src={`https://i.ytimg.com/vi/${second.youtubeId}/maxresdefault.jpg`}
+                        onLoad={ytThumbFallback}
+                        alt=""
+                        loading="lazy"
+                        className="qz-hero-tile-img"
+                      />
+                      <span className="qz-hero-tile-shade" />
+                      <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+                        <span className="qz-num">{second.rating}</span>/10
+                      </span>
+                      <span className="qz-hero-tile-cap">
+                        <span className="block text-[10px] tracking-[0.2em] text-[color:var(--qz-accent)]">
+                          آخر مراجعة
+                        </span>
+                        <span className="mt-0.5 line-clamp-1 block font-[family-name:var(--font-display)] text-base font-bold leading-[1.35] text-white">
+                          {second.titleAr || second.title}
+                        </span>
+                      </span>
+                    </Link>
+                  </motion.div>
                 )}
 
-                {/* ٣. بطاقة الفيديو الرئيسي «يُعرض الآن» */}
+                {/* ٣. الفيديو الرئيسي «يُعرض الآن» (تحت على اليمين) */}
                 {featured && (
-                  <Link
-                    to="/videos"
-                    className="group absolute bottom-0 right-1 z-20 w-[74%] rotate-2 overflow-hidden rounded-[28px] border border-white/15 bg-[color:var(--qz-ink)] shadow-[0_30px_70px_rgba(0,0,0,0.65)] transition duration-500 hover:rotate-0"
-                  >
-                    <img
-                      src={`https://i.ytimg.com/vi/${featured.youtubeId}/hqdefault.jpg`}
-                      alt=""
-                      loading="lazy"
-                      className="aspect-video w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute inset-0 grid place-items-center">
-                      <span className="grid size-13 place-items-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition duration-300 group-hover:scale-110">
-                        <Play className="size-5 translate-x-[-1px] fill-current" />
+                  <motion.div {...heroCard(0.32)} className="col-start-1 row-start-2 min-h-0">
+                    <Link to="/videos" className="qz-hero-tile group">
+                      <img
+                        src={`https://i.ytimg.com/vi/${featured.youtubeId}/maxresdefault.jpg`}
+                        onLoad={ytThumbFallback}
+                        alt=""
+                        loading="lazy"
+                        className="qz-hero-tile-img"
+                      />
+                      <span className="qz-hero-tile-shade" />
+                      <span className="absolute inset-0 grid place-items-center pb-8">
+                        <span className="grid size-12 place-items-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition duration-300 group-hover:scale-110">
+                          <Play className="size-5 translate-x-[-1px] fill-current" />
+                        </span>
                       </span>
-                    </span>
-                    <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/90 to-transparent p-4 pt-10">
-                      <span>
+                      <span className="qz-hero-tile-cap">
                         <span className="flex items-center gap-1.5 text-[10px] tracking-[0.2em] text-[color:var(--qz-accent)]">
                           <span className="size-1.5 animate-pulse rounded-full bg-[color:var(--qz-accent)]" />
                           <span>يُعرض الآن</span>
                         </span>
-                        <span className="mt-1 block font-[family-name:var(--font-display)] text-base font-bold text-white">
+                        <span className="mt-0.5 line-clamp-1 block font-[family-name:var(--font-display)] text-base font-bold leading-[1.35] text-white">
                           {featured.title}
                         </span>
                       </span>
-                      <span className="shrink-0 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[10px] text-neutral-300">
-                        {featured.category}
-                      </span>
-                    </span>
-                  </Link>
+                    </Link>
+                  </motion.div>
                 )}
               </motion.div>
             </motion.div>
