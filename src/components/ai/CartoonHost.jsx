@@ -2,8 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { assetUrl } from '../../utils/assets.js'
 import { applyMouth, mouthShape, rigSvg } from './cartoonRig.js'
 
-/* ══ قاسم الكرتوني (بقبعة القش) ══════════════════════════════════════
-   الوش صورة متكبّرة 4x بـ Real-ESRGAN (لحد 4K)، والبُق والقبعة رسم SVG
+/* ══ قاسم الكرتوني  ══════════════════════════════════════
+   الوش صورة متكبّرة 4x بـ Real-ESRGAN (لحد 4K)، والبُق رسم SVG
    فوقها، فالشخصية حادّة على أي شاشة.
    البُق بيتحرك من قيم الصوت نفسه (setVoice: level/round/wide كل فريم)،
    ولو مفيش صوت، pulse() مع كل كلمة بتعمل حركة كلام طبيعية.
@@ -14,7 +14,7 @@ import { applyMouth, mouthShape, rigSvg } from './cartoonRig.js'
 
 const IMG = (n) => assetUrl(`/avatar/cartoon/${n}`)
 const srcSet = (n) =>
-  `${IMG(`${n}-900.webp`)} 900w, ${IMG(`${n}-1848.webp`)} 1848w, ${IMG(`${n}-4k.webp`)} 2531w`
+  `${IMG(`${n}-1200.webp`)} 1200w, ${IMG(`${n}-2400.webp`)} 2400w, ${IMG(`${n}-3840.webp`)} 3840w`
 
 let rigId = 0
 
@@ -75,7 +75,7 @@ const CartoonHost = forwardRef(function CartoonHost({ reduceMotion = false, clas
     [reduceMotion],
   )
 
-  // الرسم: SVG البُق والقبعة
+  // الرسم: SVG البُق
   useEffect(() => {
     if (svgHost.current) svgHost.current.innerHTML = rigSvg(idRef.current)
   }, [])
@@ -157,18 +157,18 @@ const CartoonHost = forwardRef(function CartoonHost({ reduceMotion = false, clas
       <div className="qz-toon-body">
         <img
           className="qz-toon-face"
-          src={IMG('face-900.webp')}
+          src={IMG('face-1200.webp')}
           srcSet={srcSet('face')}
-          sizes="260px"
+          sizes="340px"
           alt=""
           data-no-tint="true"
           draggable="false"
         />
         <img
           className="qz-toon-grin"
-          src={IMG('grin-900.webp')}
+          src={IMG('grin-1200.webp')}
           srcSet={srcSet('grin')}
-          sizes="260px"
+          sizes="340px"
           alt=""
           data-no-tint="true"
           draggable="false"

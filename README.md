@@ -134,7 +134,7 @@
 <div dir="rtl">
 
 - مدمج مباشرة بجانب الشعار في النافبار عبر [`NavHost.jsx`](src/components/ai/NavHost.jsx) ويتكيّف لوحه تلقائياً مع تصميم الصفحة الحالية.
-- شخصية قاسم الكرتونية بقبعة القش ([`CartoonHost.jsx`](src/components/ai/CartoonHost.jsx)): الوش متكبّر بـ Real-ESRGAN لحد 4K، والبُق والقبعة رسم SVG ([`cartoonRig.js`](src/components/ai/cartoonRig.js)).
+- شخصية قاسم الكرتونية (صورة نصفية بالكتفين) ([`CartoonHost.jsx`](src/components/ai/CartoonHost.jsx)): الوش متكبّر بـ Real-ESRGAN لحد 4K، والبُق رسم SVG ([`cartoonRig.js`](src/components/ai/cartoonRig.js)).
 - بتتكلم بتسجيلات صوت أحمد (`public/avatar/voice`)، والبُق بيتحرك من تحليل الصوت لحظة بلحظة ([`voice.js`](src/components/ai/voice.js))، والكلام بيظهر على الشاشة على توقيت كل كلمة.
 - يعمل فوراً بوضع **محلي ذكي** يجيب من بيانات المنصة الحقيقية مع روابط مباشرة، ويمكن ربطه بخادم ذكاء اصطناعي خارجي عبر متغير البيئة الاختياري `VITE_QZ_AI_ENDPOINT`.
 

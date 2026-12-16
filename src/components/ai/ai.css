@@ -1,4 +1,4 @@
-/* ══ قاسم الافتراضي (الكرتوني بقبعة القش) — src/components/ai ═══════════════════
+/* ══ قاسم الافتراضي (الكرتوني) — src/components/ai ═══════════════════
    متكامل بصرياً وحركياً مع النافبار العلوي ويتكيّف تلقائياً مع لغة
    تصميم كل قسم (الحكايات / المقالات / قاع الأفكار / الفِردِكت / عن أحمد). */
 
@@ -264,9 +264,9 @@
     rgb(var(--qz-mint-rgb) / 0.04);
 }
 
-/* ── قاسم الكرتوني بقبعة القش (CartoonHost) ──
-   الإطار كله بمقاس رسمة الـ SVG (462 × 819): الوش بيبدأ عند 14.408% من فوق
-   (المسافة اللي فوقه للقبعة) وطوله 85.592%. */
+/* ── قاسم الكرتوني (CartoonHost): صورة نصفية بالكتفين ──
+   الإطار بمقاس رسمة الـ SVG (862 × 701): الكتفين متكمّلين على الجنبين
+   وبينزلوا تحت حافة اللوح، فالشكل بيبان طبيعي من غير قطع. */
 .qz-toon {
   position: absolute;
   inset: 0;
@@ -279,11 +279,10 @@
 .qz-toon-body {
   position: relative;
   flex: 0 0 auto;
-  /* الإطار بيبدأ من أعلى القبعة وبيخلص تحت الدقن على طول */
-  height: 145%;
-  top: -13%;
-  aspect-ratio: 462 / 819;
-  transform-origin: 50% 78%;
+  height: 100%;
+  top: 4%;
+  aspect-ratio: 862 / 701;
+  transform-origin: 50% 80%;
   animation: qz-toon-breathe 4s ease-in-out infinite;
   filter: drop-shadow(0 16px 26px rgb(0 0 0 / 0.32));
   will-change: transform;
@@ -305,7 +304,7 @@
 .qz-toon-face,
 .qz-toon-grin {
   left: 0;
-  top: 14.408%;
+  top: 0;
   width: 100%;
   height: auto;
 }
@@ -314,9 +313,9 @@
   transition: opacity 0.22s ease;
 }
 .qz-toon-blink {
-  left: 16.515%;
-  top: 45.758%;
-  width: 68.333%;
+  left: 32.053%;
+  top: 36.631%;
+  width: 36.624%;
   height: auto;
   opacity: 0;
 }
