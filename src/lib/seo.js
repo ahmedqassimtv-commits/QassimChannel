@@ -73,6 +73,11 @@ ROUTE_META['/lab/nav'] = {
   description: 'صفحة تجربة للنافبار السائل.',
   noindex: true,
 }
+ROUTE_META['/v3'] = {
+  title: page('قاسمز الجديد — تجربة'),
+  description: 'صفحة تجربة للموقع الجديد.',
+  noindex: true,
+}
 ROUTE_META['/lab'] = {
   title: page('مختبر الزجاج'),
   description: 'صفحة تجربة لمكوّنات Liquid Glass UI.',

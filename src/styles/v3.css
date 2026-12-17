@@ -1,0 +1,196 @@
+/* ══ قاسمز — الموقع الجديد (v3) ══════════════════════════════════════════════
+   كل حاجة هنا تحت .qz3 عشان متلمسش الموقع الحالي. */
+
+html[data-theme] .qz3,
+.qz3 {
+  --qz-accent: #8ef0d2;
+  --qz-accent-soft: #5ec9a8;
+  --qz-outline: #8eb69b;
+  --qz-cursor-bg: #daf1de;
+  --qz-cut: 14px; /* زاوية القطع المايلة — من قطعات اللوجو */
+  --qz-ease: cubic-bezier(0.65, 0.05, 0, 1);
+  position: relative;
+  min-height: 100dvh;
+  color: var(--qz-x7);
+  font-family: 'Thmanyah Text', 'Thmanyah Sans', system-ui, sans-serif;
+  letter-spacing: 0;
+  font-stretch: normal;
+  font-variation-settings: normal;
+}
+html[data-theme='red'] .qz3 {
+  --qz-accent: #ffa046;
+  --qz-accent-soft: #f2672b;
+  --qz-outline: #d9a773;
+  --qz-cursor-bg: #ffe7c2;
+}
+html[data-theme='gold'] .qz3 {
+  --qz-accent: #e8c96a;
+  --qz-accent-soft: #c9a54e;
+  --qz-outline: #c9a54e;
+  --qz-cursor-bg: #f5e6c0;
+}
+
+html.qz3-root,
+html.qz3-root body {
+  background: var(--qz-ink);
+}
+
+/* اللوحة الواحدة */
+.qz-gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  display: block;
+}
+.qz-gl-canvas[data-failed='true'] {
+  display: none;
+}
+
+.qz3 h1,
+.qz3 h2,
+.qz3 h3 {
+  font-family: 'Thmanyah Display', 'Thmanyah Text', serif;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: inherit;
+  line-height: 1.15;
+  padding-block: 0.14em;
+  overflow: visible;
+}
+
+.qz3-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* القطعة المايلة: كل كارت وزرار بزاوية مقطوعة زي حروف اللوجو */
+.qz-cut {
+  clip-path: polygon(
+    var(--qz-cut) 0,
+    100% 0,
+    100% calc(100% - var(--qz-cut)),
+    calc(100% - var(--qz-cut)) 100%,
+    0 100%,
+    0 var(--qz-cut)
+  );
+}
+
+/* الأقسام */
+.qz3-section {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 18vh 6vw;
+  transition: color 0.6s ease;
+}
+.qz3-section[data-section-theme='light'] {
+  color: var(--qz-ink);
+}
+
+.qz3-hero {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 12vh 6vw;
+}
+.qz3-hero-logo {
+  width: min(72vw, 760px);
+  height: auto;
+  color: var(--qz-x7);
+  filter: drop-shadow(0 18px 50px rgb(0 0 0 / 0.35));
+}
+.qz3-kicker {
+  font-family: 'Thmanyah Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--qz-accent);
+  margin-top: 2rem;
+}
+.qz3-lead {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1.9;
+  max-width: 38ch;
+  margin-inline: auto;
+  opacity: 0.85;
+}
+.qz3-big {
+  font-size: clamp(2.4rem, 7vw, 6.5rem);
+  font-weight: 700;
+  max-width: 14ch;
+}
+.qz3-card {
+  background: rgb(var(--qz-ink-rgb) / 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 2.4rem 2.6rem;
+  max-width: 560px;
+}
+.qz3-section[data-section-theme='light'] .qz3-card {
+  background: rgb(255 255 255 / 0.5);
+}
+
+/* لوحة التحكم في الثيم (للتجربة) */
+.qz3-dock {
+  position: fixed;
+  z-index: 30;
+  inset-inline-start: 50%;
+  bottom: 22px;
+  translate: 50% 0;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: rgb(var(--qz-ink-rgb) / 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  --qz-cut: 10px;
+}
+.qz3-dock button {
+  font-family: 'Thmanyah Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--qz-x7);
+  padding: 0.55rem 1.1rem;
+  background: transparent;
+  transition: background 0.3s var(--qz-ease), color 0.3s var(--qz-ease);
+  --qz-cut: 8px;
+}
+.qz3-dock button[aria-pressed='true'] {
+  background: var(--qz-accent);
+  color: var(--qz-ink);
+}
+
+/* زرار الموبايل: تثبيت الصفحة للرسم في السائل */
+.qz-fluid-toggle {
+  position: fixed;
+  z-index: 31;
+  inset-inline-end: 16px;
+  bottom: 84px;
+  font-family: 'Thmanyah Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.6rem 1rem;
+  background: var(--qz-accent);
+  color: var(--qz-ink);
+  --qz-cut: 9px;
+}
+.qz-fluid-catcher {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  touch-action: none;
+}
+html.qz-fluid-pinned,
+html.qz-fluid-pinned body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qz3 * {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -38,6 +38,9 @@ import NotFound from './pages/NotFound.jsx'
 const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
 const LabNav = lazy(() => import('./pages/LabNav.jsx'))
 const HomeLab = lazy(() => import('./pages/HomeLab.jsx'))
+const V3Root = lazy(() => import('./pages/v3/V3Root.jsx'))
+// الموقع الجديد (تجربة): له شِل خاص بيه وسكرول خاص بيه
+const isV3Path = () => window.location.pathname.startsWith('/v3')
 
 // الرئيسية: في وضع التجربة بتبقى الجديدة
 function HomeRoute() {
@@ -180,6 +183,16 @@ function AnimatedRoutes() {
   )
 }
 
+function V3Shell() {
+  const { pathname } = useLocation()
+  useRouteMeta(pathname)
+  return (
+    <Routes>
+      <Route path="/v3/*" element={<V3Root />} />
+    </Routes>
+  )
+}
+
 function AppShell({ lenisRef }) {
   const { pathname } = useLocation()
   // الرئيسية بعرض الشاشة كله (شاشة الفيديو بتكبر لحد الحواف)، والأقسام جواها ليها عرضها
@@ -244,6 +257,7 @@ export default function App() {
 
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (isV3Path()) return undefined
     const lenis = new Lenis({ duration: 1.05, smoothWheel: true })
     lenisRef.current = lenis
     window.__qzLenis = lenis
@@ -276,7 +290,13 @@ export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <CinemaProvider>
-        <AppShell lenisRef={lenisRef} />
+        {isV3Path() ? (
+          <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+            <V3Shell />
+          </Suspense>
+        ) : (
+          <AppShell lenisRef={lenisRef} />
+        )}
       </CinemaProvider>
     </BrowserRouter>
   )
