@@ -250,7 +250,7 @@ html.qz-theme-switching .scroll-indicator-bar {
   pointer-events: none !important;
 }
 
-/* شاشة التحميل والانتقال المبدئية بشعار قاسمز المتحرك وزر «أحمد قاسم» */
+/* شاشة التحميل والانتقال المبدئية بشعار قاسمز المتحرك (60fps GPU Zoom-Through بدون وميض أبيض) */
 .transition-w {
   background-color: transparent !important;
   overflow: hidden;
@@ -264,34 +264,39 @@ html.qz-theme-switching .scroll-indicator-bar {
   justify-content: center;
   background-color: var(--color--lime);
   color: var(--color--dark-green);
-  clip-path: inset(0% 0% 0% 0%);
-  transition: clip-path 0.62s cubic-bezier(0.65, 0.05, 0, 1);
-  will-change: clip-path;
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+  transition:
+    opacity 0.56s cubic-bezier(0.76, 0, 0.24, 1) 0.14s,
+    transform 0.78s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform, opacity;
 }
 
 .transition-w.qz-tr-in .qz-loader-curtain {
-  clip-path: inset(0% 0% 100% 0%);
+  transform: scale(1.12) translateZ(0);
+  opacity: 0;
 }
 
 .transition-w.qz-tr-out .qz-loader-curtain {
-  clip-path: inset(0% 0% 0% 0%);
+  transform: scale(1) translateZ(0);
+  opacity: 1;
 }
 
 .qz-loader-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: clamp(11rem, 24vw, 19rem);
-  transform: translateY(-2.2rem) scale(1);
+  width: clamp(11.5rem, 25vw, 19.5rem);
+  transform: translate3d(0, -1.8rem, 0) scale(1);
   opacity: 1;
   transition:
-    transform 0.55s cubic-bezier(0.65, 0.05, 0, 1),
-    opacity 0.35s ease;
+    transform 0.76s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.42s cubic-bezier(0.65, 0.05, 0, 1) 0.22s;
   will-change: transform, opacity;
 }
 
 .transition-w.qz-tr-in .qz-loader-stage {
-  transform: translateY(-4.5rem) scale(1.12);
+  transform: translate3d(0, -1.8rem, 0) scale(14);
   opacity: 0;
 }
 
@@ -302,6 +307,11 @@ html.qz-theme-switching .scroll-indicator-bar {
   display: block;
 }
 
+.transition-w.qz-tr-initial .qz-loader-logo {
+  animation: qzLogoBreathe 1.8s cubic-bezier(0.45, 0, 0.55, 1) 0.75s infinite;
+  will-change: transform;
+}
+
 .qz-loader-logo .qz-lp {
   transform-box: fill-box;
   transform-origin: center;
@@ -310,119 +320,85 @@ html.qz-theme-switching .scroll-indicator-bar {
 
 .transition-w.qz-tr-initial .qz-lp-qaf,
 .transition-w.qz-tr-out .qz-lp-qaf {
-  animation: qzLogoInRight 2.2s cubic-bezier(0.65, 0.05, 0, 1) infinite;
+  animation: qzPieceEnterRight 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .transition-w.qz-tr-initial .qz-lp-body,
 .transition-w.qz-tr-out .qz-lp-body {
-  animation: qzLogoInUp 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.1s infinite;
+  animation: qzPieceEnterUp 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 .transition-w.qz-tr-initial .qz-lp-bar,
 .transition-w.qz-tr-out .qz-lp-bar {
-  animation: qzLogoInLeft 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.18s infinite;
+  animation: qzPieceEnterLeft 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
 
 .transition-w.qz-tr-initial .qz-lp-zdot,
 .transition-w.qz-tr-out .qz-lp-zdot {
-  animation: qzLogoPop 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.24s infinite;
+  animation: qzPiecePop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
 }
 
 .transition-w.qz-tr-initial .qz-lp-qdots,
 .transition-w.qz-tr-out .qz-lp-qdots {
-  animation: qzLogoPop 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.3s infinite;
+  animation: qzPiecePop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
 }
 
 .transition-w.qz-tr-initial .qz-lp-qtop,
 .transition-w.qz-tr-out .qz-lp-qtop {
-  animation: qzLogoInRight 2.2s cubic-bezier(0.65, 0.05, 0, 1) 0.36s infinite;
+  animation: qzPieceEnterRight 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
 }
 
-.transition-w.qz-tr-initial .qz-loader-sheen,
-.transition-w.qz-tr-out .qz-loader-sheen {
-  animation: qzLoaderSheenSweep 2.2s cubic-bezier(0.65, 0.05, 0, 1) infinite;
-}
-
-@keyframes qzLogoInRight {
-  0%,
-  6% {
+@keyframes qzPieceEnterRight {
+  from {
     opacity: 0;
-    transform: translate(55px, -28px) scale(0.88);
+    transform: translate3d(42px, -18px, 0) scale(0.9);
   }
-  26%,
-  74% {
+  to {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  92%,
-  100% {
-    opacity: 0;
-    transform: translate(-30px, 18px) scale(0.92);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes qzLogoInUp {
-  0%,
-  6% {
+@keyframes qzPieceEnterUp {
+  from {
     opacity: 0;
-    transform: translate(0, 62px) scale(0.92);
+    transform: translate3d(0, 48px, 0) scale(0.92);
   }
-  28%,
-  74% {
+  to {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  92%,
-  100% {
-    opacity: 0;
-    transform: translate(0, -34px) scale(0.94);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes qzLogoInLeft {
-  0%,
-  6% {
+@keyframes qzPieceEnterLeft {
+  from {
     opacity: 0;
-    transform: translate(-65px, 24px) scale(0.86);
+    transform: translate3d(-48px, 16px, 0) scale(0.9);
   }
-  28%,
-  74% {
+  to {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  92%,
-  100% {
-    opacity: 0;
-    transform: translate(40px, -14px) scale(0.9);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes qzLogoPop {
-  0%,
-  8% {
+@keyframes qzPiecePop {
+  from {
     opacity: 0;
-    transform: translate(0, -45px) scale(0.5);
+    transform: translate3d(0, -32px, 0) scale(0.55);
   }
-  28%,
-  74% {
+  to {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  92%,
-  100% {
-    opacity: 0;
-    transform: translate(0, 26px) scale(0.65);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes qzLoaderSheenSweep {
+@keyframes qzLogoBreathe {
   0%,
-  36% {
-    transform: translateX(0) skewX(-18deg);
-  }
-  68%,
   100% {
-    transform: translateX(2250px) skewX(-18deg);
+    transform: scale(1) translateZ(0);
+  }
+  50% {
+    transform: scale(1.038) translateZ(0);
   }
 }
 
@@ -726,7 +702,15 @@ div {
   }
 }
 
-/* توقيع «أحمد» المتحرك مع السكرول وفي الفوتر بدون تمطيط */
+/* توقيع «أحمد» المتحرك مع السكرول (في منتصف الصورة تماماً وبحجم أوضح) وفي الفوتر */
+.marquee-gl-rive-target .marquee-gl-rive-w {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  height: 100%;
+}
+
 .footer-rive-w {
   display: flex;
   align-items: center;
@@ -748,10 +732,10 @@ div {
 }
 
 .qz-sig-draw.is-scroll-sig {
-  width: min(84vw, 34rem);
-  max-height: 14rem;
+  width: min(86vw, 48rem) !important;
+  max-height: 22rem !important;
   margin-inline: auto;
-  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.38));
 }
 
 .footer-rive-w img.is-footer-rive,

@@ -2141,7 +2141,7 @@ blockquote {
   display: flex;
 }
 
-.c.is-lando-exe {
+.c.is-qz-showcase {
   z-index: 1;
   padding-left: 11rem;
   padding-right: 11rem;
@@ -2276,7 +2276,7 @@ blockquote {
   position: relative;
 }
 
-.s.is-lando-exe {
+.s.is-qz-showcase {
   color: var(--color--dark-green);
   position: relative;
 }
@@ -7453,7 +7453,7 @@ blockquote {
     align-items: flex-start;
   }
 
-  .c.is-lando-exe {
+  .c.is-qz-showcase {
     padding-right: var(--gap);
     padding-left: var(--gap);
   }

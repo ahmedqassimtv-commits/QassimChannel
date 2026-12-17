@@ -15,6 +15,13 @@
     }
   } catch (_) {}
 
+  if (
+    'ontouchstart' in window ||
+    (window.DocumentTouch && document instanceof window.DocumentTouch)
+  ) {
+    document.documentElement.classList.add('qz-touch')
+  }
+
   var STORAGE_KEY = 'qassimz:theme'
   var VALID_THEMES = { green: true, red: true, gold: true }
 
@@ -157,8 +164,8 @@
     window.__qzPalette = pal
     window.__qzGLColors = pal.glMap
 
-    if (window.landoGL && typeof window.landoGL.applyPalette === 'function') {
-      window.landoGL.applyPalette(pal)
+    if (window.qassimzGL && typeof window.qassimzGL.applyPalette === 'function') {
+      window.qassimzGL.applyPalette(pal)
     }
   }
 
@@ -268,25 +275,28 @@
 
     if (scrollSigs.length && !reduced) {
       var heroTrack = document.querySelector('[data-gl-track="head"]')
-      var ticking = false
-      var updateScrollSigs = function () {
-        ticking = false
+      var currentProg = 0
+      var targetProg = 0
+      var rafId = 0
+
+      var calcTarget = function () {
         var vh = window.innerHeight || 900
-        var progress = 0
         if (heroTrack) {
           var rect = heroTrack.getBoundingClientRect()
-          var start = vh * 0.15
-          var span = Math.max(vh * 0.95, 1)
-          progress = Math.max(0, Math.min(1, (-rect.top - start) / span))
+          var start = vh * 0.2
+          var span = Math.max(vh * 0.85, 1)
+          targetProg = Math.max(0, Math.min(1, (-rect.top - start) / span))
         } else {
-          progress = Math.max(0, Math.min(1, window.scrollY / Math.max(vh, 1)))
+          targetProg = Math.max(0, Math.min(1, window.scrollY / Math.max(vh, 1)))
         }
+      }
 
+      var applyProg = function (p) {
         scrollSigs.forEach(function (entry) {
           var total = entry.meta.reduce(function (acc, m) {
             return acc + m.len
           }, 0)
-          var drawn = progress * total
+          var drawn = p * total
           var cursor = 0
           entry.meta.forEach(function (m) {
             var local = Math.max(0, Math.min(m.len, drawn - cursor))
@@ -296,15 +306,28 @@
         })
       }
 
-      var onScroll = function () {
-        if (!ticking) {
-          ticking = true
-          window.requestAnimationFrame(updateScrollSigs)
+      var step = function () {
+        rafId = 0
+        var diff = targetProg - currentProg
+        if (Math.abs(diff) < 0.0008) {
+          currentProg = targetProg
+          applyProg(currentProg)
+          return
         }
+        currentProg += diff * 0.14
+        applyProg(currentProg)
+        rafId = window.requestAnimationFrame(step)
+      }
+
+      var onScroll = function () {
+        calcTarget()
+        if (!rafId) rafId = window.requestAnimationFrame(step)
       }
       window.addEventListener('scroll', onScroll, { passive: true })
       window.addEventListener('resize', onScroll, { passive: true })
-      updateScrollSigs()
+      calcTarget()
+      currentProg = targetProg
+      applyProg(currentProg)
     }
   }
 
@@ -329,6 +352,9 @@
   }
 
   function bootCustomMotion() {
+    if (document.body && document.body.hasAttribute('data-edit')) {
+      document.body.removeAttribute('data-edit')
+    }
     initArabicHoverLinks()
     initSignatureAnimations()
   }
