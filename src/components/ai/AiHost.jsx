@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpLeft, Check, Send, Volume2, VolumeX, X } from 'lucide-react'
 import CartoonHost from './CartoonHost.jsx'
 import { speak } from './speech.js'
+import { speakSynced } from '../../engine/VoiceSync.js'
 import { playVoice } from './voice.js'
 import { AI_ENDPOINT, ask, GREETING, localReply, SUGGESTIONS } from './brain.js'
 import { runActions } from './actions.js'
@@ -34,9 +35,12 @@ export default function AiHost({
   navTone = 'dark',
   onClose,
   panelRef,
+  tts = false, // الموقع الجديد: قاسم بيتكلم بصوت المتصفح والبُق مع كل كلمة
+  go = null, // التنقل (الموقع الجديد بيحوّل المسارات لصفحاته)
 }) {
   const reduce = useReducedMotion()
-  const navigate = useNavigate()
+  const routerNavigate = useNavigate()
+  const navigate = go ?? routerNavigate
   const { pathname } = useLocation()
   const cinema = useCinema()
   const [done, setDone] = useState([])
@@ -87,8 +91,9 @@ export default function AiHost({
       const words = r.text.split(/\s+/)
       setShown(reduce ? words.length : 0)
       const textOnly = () =>
-        speak(r.text, {
+        (tts ? speakSynced : speak)(r.text, {
           muted,
+          onViseme: (v) => headRef.current?.setVoice(v),
           onStart: () => headRef.current?.setSpeaking(true),
           onWord: (i) => {
             headRef.current?.pulse()
@@ -100,7 +105,7 @@ export default function AiHost({
           },
         })
 
-      if (!r.voice || muted) {
+      if (!r.voice || muted || tts) {
         stopRef.current = textOnly()
         return
       }
@@ -128,7 +133,7 @@ export default function AiHost({
       })
       stopRef.current = () => stopCurrent?.()
     },
-    [muted, reduce],
+    [muted, reduce, tts],
   )
 
   // تلويحة الترحيب أول ما يفتح اللوح

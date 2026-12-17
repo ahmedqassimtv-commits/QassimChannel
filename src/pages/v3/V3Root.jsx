@@ -1,78 +1,91 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import StageCanvas from '../../components/stage/StageCanvas.jsx'
 import FluidTouchToggle from '../../components/stage/FluidTouchToggle.jsx'
-import HeroLogo from '../../components/v3/HeroLogo.jsx'
 import Preloader from '../../components/v3/Preloader.jsx'
+import V3Nav from '../../components/v3/V3Nav.jsx'
+import FloatingHost from '../../components/ai/FloatingHost.jsx'
 import QassimzStage from '../../engine/QassimzStage.js'
-import { THEMES, setTheme, useTheme } from '../../utils/theme.js'
-
-const NAMES = { green: 'أخضر', red: 'أحمر', gold: 'ذهبي' }
+import { getLenis } from '../../engine/SmoothScroll.js'
+import V3Home from './V3Home.jsx'
 import '../../styles/v3.css'
 
-/* ══ /v3 — الموقع الجديد (مرحلة ١: المسرح + السكرول + الخلفية + الماوس) ══
-   صفحة تجربة مخفية عن جوجل. */
+const V3Videos = lazy(() => import('./V3Videos.jsx'))
+
+// مسارات قاسم الافتراضي: الصفحات الجديدة جوه /v3، والباقي للصفحات الحالية
+const V3_MAP = { '/': '/v3', '/videos': '/v3/videos', '/videos/shorts': '/v3/videos/shorts' }
+
+/* ══ /v3 — الموقع الجديد (تجربة مخفية عن جوجل) ══════════════════════════
+   الشِل: شاشة البداية + لوحة الرسم الواحدة + النافبار + الصفحات.
+   «عن أحمد» و«الفِردِكت» و«قاع الأفكار» بيفضلوا الصفحات الحالية زي ما هي. */
 export default function V3Root() {
-  const theme = useTheme()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const curtainRef = useRef(null)
+  const go = (to) => {
+    const [path, query = ''] = String(to).split('?')
+    if (V3_MAP[path]) navigate(V3_MAP[path] + (query ? `?${query}` : ''))
+    else window.location.assign(to)
+  }
+  const first = useRef(true)
 
   useEffect(() => {
     const root = document.documentElement
     root.classList.add('qz3-root')
+    return () => root.classList.remove('qz3-root')
+  }, [])
+
+  // مع كل صفحة: لفوق، ستارة مايلة بتنسحب، والأقسام والخلفية بتتسجل من جديد
+  useEffect(() => {
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
+    else window.scrollTo(0, 0)
     let off = () => {}
-    // الأقسام بتتسجل بعد أول رسم
     const id = requestAnimationFrame(() => {
-      off = QassimzStage.get().observeSections(document.querySelector('.qz3'))
+      const stage = QassimzStage.get()
+      off = stage.observeSections(document.querySelector('.qz3-content'))
+      ScrollTrigger.refresh()
     })
+    if (!first.current && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      const c = curtainRef.current
+      gsap.fromTo(
+        c,
+        { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', visibility: 'visible' },
+        {
+          clipPath: 'polygon(0% 0%, 0% 0%, -12% 100%, 0% 100%)',
+          duration: 0.9,
+          ease: 'power4.inOut',
+          onComplete: () => gsap.set(c, { visibility: 'hidden' }),
+        },
+      )
+    }
+    first.current = false
     return () => {
       cancelAnimationFrame(id)
       off()
-      root.classList.remove('qz3-root')
     }
-  }, [])
+  }, [pathname])
 
   return (
     <div className="qz3" data-qz-silent>
       <Preloader />
       <StageCanvas />
-      <div className="qz3-content">
-        <HeroLogo />
-
-        <section className="qz3-section" data-section-theme="dark" data-gl-bg="movies">
-          <div className="qz3-card qz-cut">
-            <h2 className="qz3-big">خلفية الأفلام</h2>
-            <p className="qz3-lead">كل قسم ليه صورته زي الموقع الحالي. لما القسم يوصل نص الشاشة، الصورة الجديدة بتدوب فوق القديمة.</p>
-          </div>
-        </section>
-
-        <section className="qz3-section" data-section-theme="dark" data-gl-bg="series">
-          <div className="qz3-card qz-cut">
-            <h2 className="qz3-big">خلفية المسلسلات</h2>
-            <p className="qz3-lead">كل شريحة زجاج عدسة بتكسر الصورة اللي وراها، وعلى حرفها لمعة رفيعة وظل.</p>
-          </div>
-        </section>
-
-        <section className="qz3-section" data-section-theme="dark" data-gl-bg="stories">
-          <div className="qz3-card qz-cut">
-            <h2 className="qz3-big">جرّب الثيمات</h2>
-            <p className="qz3-lead">من الشريط تحت: أخضر، أحمر، ذهبي. الصبغة بتتحرك لبعض في أقل من نص ثانية.</p>
-          </div>
-        </section>
-
-        <section className="qz3-section" data-section-theme="dark" data-gl-bg="home">
-          <div className="qz3-card qz-cut">
-            <h2 className="qz3-big">الجاي</h2>
-            <p className="qz3-lead">صورة أحمد بعمق حقيقي، والكاب اللي بيظهر بأثر الماوس، وشاشة البداية باللوجو.</p>
-          </div>
-        </section>
-      </div>
-
-      <div className="qz3-dock qz-cut" role="group" aria-label="الثيم">
-        {THEMES.map((t) => (
-          <button key={t} type="button" className="qz-cut" aria-pressed={theme === t} onClick={() => setTheme(t)}>
-            {NAMES[t] ?? t}
-          </button>
-        ))}
-      </div>
+      <V3Nav />
+      <main className="qz3-content" id="main">
+        <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
+          <Routes>
+            <Route path="/v3" element={<V3Home />} />
+            <Route path="/v3/videos" element={<V3Videos />} />
+            <Route path="/v3/videos/shorts" element={<V3Videos shorts />} />
+            <Route path="*" element={<V3Home />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <div ref={curtainRef} className="qz3-curtain" aria-hidden="true" />
       <FluidTouchToggle />
+      <FloatingHost tts go={go} />
     </div>
   )
 }

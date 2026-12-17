@@ -188,7 +188,7 @@ function V3Shell() {
   useRouteMeta(pathname)
   return (
     <Routes>
-      <Route path="/v3/*" element={<V3Root />} />
+      <Route path="*" element={<V3Root />} />
     </Routes>
   )
 }

@@ -28,7 +28,7 @@ function mayTalk() {
   return Boolean(navigator.userActivation?.hasBeenActive)
 }
 
-export default function FloatingHost() {
+export default function FloatingHost({ tts = false, go = null } = {}) {
   const reduce = useReducedMotion()
   const btnRef = useRef(null)
   const panelRef = useRef(null)
@@ -48,7 +48,7 @@ export default function FloatingHost() {
     let stopVoice = null
     const show = window.setTimeout(() => {
       setHello(true)
-      if (mayTalk()) {
+      if (mayTalk() && !tts) {
         stopVoice = playVoice('qassim-01-bubble', {
           onStart: () => setTalking(true),
           onEnd: () => setTalking(false),
@@ -153,7 +153,7 @@ export default function FloatingHost() {
       <AnimatePresence>
         {open && (
           <Suspense key="qz-ai-host" fallback={null}>
-            <AiHost floating panelRef={panelRef} onClose={() => setOpen(false)} />
+            <AiHost floating panelRef={panelRef} onClose={() => setOpen(false)} tts={tts} go={go} />
           </Suspense>
         )}
       </AnimatePresence>

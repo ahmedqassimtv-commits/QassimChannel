@@ -42,11 +42,13 @@ export function splitLines(el) {
     wrap.className = 'qz-line-wrap'
     const inner = document.createElement('span')
     inner.className = 'qz-line'
-    inner.textContent = ws.map((w) => w.textContent).join('')
+    inner.textContent = ws.map((w) => w.textContent).join('').trim()
     const bar = document.createElement('span')
     bar.className = 'qz-wipe-bar'
     bar.setAttribute('aria-hidden', 'true')
     wrap.append(inner, bar)
+    // مسافة بين السطور: لو العرض كبر والسطرين اتجمعوا، الكلمات متلزقش
+    if (el.childNodes.length) el.appendChild(document.createTextNode(' '))
     el.appendChild(wrap)
     return wrap
   })

@@ -78,6 +78,8 @@ ROUTE_META['/v3'] = {
   description: 'صفحة تجربة للموقع الجديد.',
   noindex: true,
 }
+ROUTE_META['/v3/videos'] = { title: page('الفيديوهات — تجربة'), description: 'صفحة تجربة للموقع الجديد.', noindex: true }
+ROUTE_META['/v3/videos/shorts'] = ROUTE_META['/v3/videos']
 ROUTE_META['/lab'] = {
   title: page('مختبر الزجاج'),
   description: 'صفحة تجربة لمكوّنات Liquid Glass UI.',

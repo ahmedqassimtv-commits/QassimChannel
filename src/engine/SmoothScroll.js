@@ -1,6 +1,7 @@
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { setLenis } from '../lib/scroll.js'
 
 /* ══ السكرول الناعم المتزامن: Lenis + GSAP ScrollTrigger على نفس الساعة ══
    - Lenis واحد للموقع كله، ماشي على gsap.ticker (مش RAF منفصل)، فالسكرول
@@ -39,6 +40,7 @@ export function startSmoothScroll() {
       listeners.forEach((fn) => fn(l))
     })
     window.__qzLenis = state.lenis
+    setLenis(state.lenis) // مشغّل السينما والبحث بيوقفوا السكرول من هنا
   }
   gsap.ticker.add(tick)
   gsap.ticker.lagSmoothing(0)
@@ -51,6 +53,7 @@ export function stopSmoothScroll() {
   gsap.ticker.remove(tick)
   state.lenis?.destroy()
   state.lenis = null
+  setLenis(null)
   if (window.__qzLenis) window.__qzLenis = null
 }
 
