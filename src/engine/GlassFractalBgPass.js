@@ -44,6 +44,14 @@ const FRAG = /* glsl */ `
   uniform vec3 uLight;
   uniform vec3 uCursorBg;
   uniform vec3 uOutline;
+  uniform vec4 uCard;      // صندوق الهيرو (x, y, w, h) px من فوق شمال
+  uniform float uCardCut;  // قطع زوايا الصندوق px
+  uniform float uCardOn;
+  uniform float uFilter;   // برا الصندوق: 0 ألوان، 1 رمادي مصبوغ
+
+  vec3 hardLight(vec3 b, vec3 s) {
+    return mix(2.0 * b * s, 1.0 - 2.0 * (1.0 - b) * (1.0 - s), step(0.5, s));
+  }
 
   // object-fit: cover + حركة الانسياب + الزحزحة عكس الماوس
   vec2 coverUv(vec2 uv, vec2 size) {
@@ -130,6 +138,25 @@ const FRAG = /* glsl */ `
     vec2 dg = (vUv - vec2(0.74, -0.05)) * vec2(1.0, 1.3);
     col += uMoss * exp(-dot(dg, dg) * 3.0) * (0.12 + 0.05 * sin(uTime * 0.39)) * uDark;
 
+    // صندوق الهيرو: جوه ألوان زاهية، وبرا بيروح لرمادي مصبوغ بلون الثيم
+    if (uCardOn > 0.0) {
+      vec2 q = vec2(px.x, uRes.y - px.y) - uCard.xy;      // من فوق شمال
+      vec2 sz = uCard.zw;
+      float dBox = min(min(q.x, sz.x - q.x), min(q.y, sz.y - q.y));
+      float dCut1 = ((sz.x - q.x) + q.y - uCardCut) * 0.7071;           // فوق يمين
+      float dCut2 = (q.x + (sz.y - q.y) - uCardCut) * 0.7071;           // تحت شمال
+      float dist = min(dBox, min(dCut1, dCut2));
+      float inside = clamp(dist + 0.5, 0.0, 1.0);
+      float lum0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      vec3 filtered = hardLight(vec3(lum0 * 1.4), mix(uOutline, uMoss, 0.4)) * 0.62;
+      vec3 outside = mix(col, filtered, uFilter);
+      vec3 inner = col * (1.0 + 0.22 * uFilter) + uMoss * 0.06 * uFilter;
+      col = mix(outside, inner, inside * uCardOn + (1.0 - uCardOn));
+      // خط حافة رفيع 1px بلون الثيم
+      float rim = (1.0 - smoothstep(0.0, 1.2, abs(dist))) * uFilter;
+      col = mix(col, uAccent, rim * 0.55);
+    }
+
     // التعتيم الفحمي + الإطار البيضاوي
     col = mix(col, uInk, uDarkness * uDark);
     float vig = smoothstep(0.35, 1.0, length((vUv - 0.5) * vec2(1.0, 1.0)) * 1.42);
@@ -204,6 +231,10 @@ export default class GlassFractalBgPass {
         uLight: { value: c.x7 },
         uCursorBg: { value: c.cursorBg },
         uOutline: { value: c.outline },
+        uCard: { value: new THREE.Vector4(0, 0, 1, 1) },
+        uCardCut: { value: 0 },
+        uCardOn: { value: 0 },
+        uFilter: { value: 0 },
       },
     })
     this.quad.material = this.mat
@@ -298,6 +329,17 @@ export default class GlassFractalBgPass {
       u.uDarkness.value += (this.to.darkness - u.uDarkness.value) * k
     }
     u.uScroll.value = -stage.scrollY * 0.00004
+    // صندوق الهيرو (لو فيه): الإطار بيتبع عنصر الـ DOM بالظبط
+    const card = stage.card
+    if (card?.target?.isRendering) {
+      const r = card.target.rect
+      u.uCard.value.set(r.x, r.y, r.width, r.height)
+      u.uCardCut.value = card.cut
+      u.uFilter.value = card.filter
+      u.uCardOn.value = 1
+    } else {
+      u.uCardOn.value = 0
+    }
     u.uVelocity.value = stage.fluid?.velocityTexture ?? stage.blackTexture
     u.uMask.value = stage.fluid?.maskTexture ?? stage.blackTexture
     stage.renderer.setRenderTarget(null)

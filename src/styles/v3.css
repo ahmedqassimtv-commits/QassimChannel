@@ -224,25 +224,18 @@ html.qz-fluid-pinned body {
   will-change: transform;
   filter: drop-shadow(0 24px 60px rgb(0 0 0 / 0.4));
 }
-.qz3-hero2-card {
+.qz3-hero2-box {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(84vw, 620px);
-  height: min(56vh, 440px);
-  margin: calc(min(56vh, 440px) / -2) 0 0 calc(min(84vw, 620px) / -2);
-  --qz-cut: 34px;
-  background: linear-gradient(160deg, rgb(var(--qz-ink-rgb) / 0.55), rgb(var(--qz-deep-rgb) / 0.35));
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  opacity: 0;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
 }
-.qz3-hero2-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.07) 45%, transparent 60%);
+/* من غير WebGL: الكارت بيترسم بالـ CSS */
+.qz-gl-canvas[data-failed='true'] ~ .qz3-content .qz3-hero2-box {
+  background: rgb(var(--qz-ink-rgb) / calc(var(--qz-hero-p) * 0.5));
+  outline: 1px solid rgb(var(--qz-glow-rgb) / calc(var(--qz-hero-p) * 0.5));
 }
 .qz3-ribbon {
   position: absolute;
@@ -257,7 +250,6 @@ html.qz-fluid-pinned body {
   padding-block: 0.14em;
   color: var(--qz-x7);
   opacity: calc(var(--qz-hero-p) * 1.6 - 0.25);
-  direction: rtl;
 }
 .qz3-ribbon-a {
   top: 6vh;
@@ -266,24 +258,6 @@ html.qz-fluid-pinned body {
   bottom: 6vh;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--qz-accent);
-}
-.qz3-ribbon-track {
-  display: inline-flex;
-  will-change: transform;
-}
-.qz3-ribbon-item {
-  flex: none;
-  padding-inline-end: 0.35em;
-}
-.qz3-signature {
-  position: absolute;
-  left: 50%;
-  bottom: calc(50% - min(28vh, 220px) + 1.2rem);
-  width: min(220px, 46vw);
-  translate: -50% 0;
-  color: var(--qz-accent);
-  pointer-events: none;
-  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.45));
 }
 .qz3-hero2-hint {
   position: absolute;
@@ -302,4 +276,101 @@ html.qz-fluid-pinned body {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ══ TextMotion ══ */
+.qz-wipe {
+  overflow: visible;
+}
+.qz-line-wrap {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.14em;
+  overflow: visible;
+  vertical-align: top;
+}
+.qz-line {
+  display: inline-block;
+}
+.qz-wipe-bar {
+  position: absolute;
+  inset: 0.1em -0.06em;
+  background: var(--qz-accent);
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.qz-slot {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+}
+.qz-slot-a,
+.qz-slot-b {
+  grid-area: 1 / 1;
+  transition: transform 0.44s var(--qz-ease), color 0.44s var(--qz-ease);
+  text-shadow: none;
+}
+.qz-slot-b {
+  transform: translateY(125%);
+  color: var(--qz-accent);
+}
+:is(a, button):hover > .qz-slot .qz-slot-a,
+:is(a, button):focus-visible > .qz-slot .qz-slot-a,
+.qz-slot:hover .qz-slot-a {
+  transform: translateY(-125%);
+}
+:is(a, button):hover > .qz-slot .qz-slot-b,
+:is(a, button):focus-visible > .qz-slot .qz-slot-b,
+.qz-slot:hover .qz-slot-b {
+  transform: translateY(0);
+}
+
+.qz-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  direction: rtl;
+  pointer-events: none;
+}
+.qz-marquee-track {
+  display: inline-flex;
+  will-change: transform;
+}
+.qz-marquee-item {
+  flex: none;
+  padding-inline-end: 0.35em;
+}
+
+/* ══ شاشة البداية ══ */
+.qz-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3rem;
+  background: var(--qz-accent);
+  color: var(--qz-ink);
+}
+.qz-preloader-logo {
+  width: min(62vw, 640px);
+  height: auto;
+  overflow: visible;
+}
+.qz-preloader-btn {
+  font-family: 'Thmanyah Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.8rem 1.8rem;
+  background: var(--qz-ink);
+  color: var(--qz-accent);
+  --qz-cut: 12px;
+  cursor: pointer;
+}
+html.qz-preloading,
+html.qz-preloading body {
+  overflow: hidden;
 }

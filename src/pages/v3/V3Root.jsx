@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import StageCanvas from '../../components/stage/StageCanvas.jsx'
 import FluidTouchToggle from '../../components/stage/FluidTouchToggle.jsx'
 import HeroLogo from '../../components/v3/HeroLogo.jsx'
+import Preloader from '../../components/v3/Preloader.jsx'
 import QassimzStage from '../../engine/QassimzStage.js'
 import { THEMES, setTheme, useTheme } from '../../utils/theme.js'
 
@@ -30,6 +31,7 @@ export default function V3Root() {
 
   return (
     <div className="qz3" data-qz-silent>
+      <Preloader />
       <StageCanvas />
       <div className="qz3-content">
         <HeroLogo />

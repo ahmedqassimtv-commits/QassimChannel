@@ -10,7 +10,9 @@ export default function StageCanvas({ section = 'home' }) {
   const ref = useRef(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
-    startSmoothScroll()
+    const lenis = startSmoothScroll()
+    // شاشة البداية لسه ظاهرة: السكرول واقف لحد ما تفتح
+    if (document.documentElement.classList.contains('qz-preloading')) lenis?.stop()
     const stage = QassimzStage.get().mount(ref.current, { theme: getTheme(), section })
     if (stage.failed) setFailed(true)
     const off = subscribeTheme((t) => stage.applyTheme(t))

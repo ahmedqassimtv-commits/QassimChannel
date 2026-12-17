@@ -1,18 +1,20 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { scrollState } from '../../engine/SmoothScroll.js'
+import Marquee from '../motion3/Marquee.jsx'
 import { LOGO_PIECES, LOGO_VIEWBOX } from '../brand/logoPieces.js'
-import Signature, { SIGNATURE_SPANS } from './Signature.jsx'
+import QassimzStage from '../../engine/QassimzStage.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
 /* ══ الهيرو: اللوجو هو البطل ═════════════════════════════════════════════
    - القسم 200vh وجواه شاشة لازقة 100vh.
    - قطع «قاسمز» الست بتتحرك مع الماوس كل واحدة بعمقها (الأقرب بيتحرك أكتر).
-   - مع السكرول: القطع بتتفرّق وتلف، وبعدين بترجع تتجمع أصغر جوه كارت
-     بزوايا مقطوعة (نفس قطعات اللوجو)، وتوقيع «أحمد» بيترسم تحتها.
-   - شريطين كلام ماشيين عكس بعض، سرعتهم من سرعة السكرول. */
+   - مع السكرول: الشاشة كلها (صندوق WebGL) بتصغر لكارت في النص بزوايا
+     مقطوعة زي قطعات اللوجو، وبرا الكارت الخلفية بتروح لرمادي مصبوغ بلون
+     الثيم (uFilter)، والقطع بتتفرّق وتلف وبعدين ترجع تتجمع جوه الكارت.
+   - شريطين كلام ماشيين عكس بعض، سرعتهم من سرعة السكرول.
+   - أول ما شاشة البداية تفتح، القطع بتيجي من بعيد وتتجمع. */
 
 const RIBBON_A = 'أحمد قاسم · صانع محتوى · حكايات بالصورة · '
 const RIBBON_B = 'قاسمز · أفلام · مسلسلات · فيديوهات · مقالات · '
@@ -33,17 +35,25 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
 export default function HeroLogo() {
   const sectionRef = useRef(null)
   const logoRef = useRef(null)
-  const cardRef = useRef(null)
-  const ribARef = useRef(null)
-  const ribBRef = useRef(null)
-  const sigRef = useRef(null)
+  const boxRef = useRef(null)
 
   useEffect(() => {
     const section = sectionRef.current
     const pieces = [...logoRef.current.querySelectorAll('[data-piece]')]
-    const paths = [...sigRef.current.querySelectorAll('path')]
+    const box = boxRef.current
+    const stage = QassimzStage.get()
+    let raf = 0
+    const attach = () => {
+      if (stage.failed) return
+      if (!stage.renderer) {
+        raf = requestAnimationFrame(attach)
+        return
+      }
+      stage.card = { target: stage.track(box), cut: 0, filter: 0 }
+    }
+    attach()
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    const st = { p: 0, sig: 0, ribA: 0, ribB: 0, mx: 0, my: 0, tx: 0, ty: 0 }
+    const st = { p: 0, mx: 0, my: 0, tx: 0, ty: 0, intro: 1 }
 
     const trigger = ScrollTrigger.create({
       trigger: section,
@@ -60,6 +70,12 @@ export default function HeroLogo() {
     }
     window.addEventListener('pointermove', onMove, { passive: true })
 
+    // بعد شاشة البداية: القطع بتيجي من بعيد وتتجمع لوجو
+    const intro = gsap.to(st, { intro: 0, duration: reduce ? 0 : 1.3, ease: 'power4.out', paused: true })
+    const onReveal = () => intro.play()
+    if (document.documentElement.dataset.qzRevealed === 'true') intro.progress(1)
+    else window.addEventListener('qz:revealed', onReveal, { once: true })
+
     const tick = (time, dtMs) => {
       const dt = Math.min(0.05, (dtMs || 16) / 1000)
       const p = st.p
@@ -70,7 +86,7 @@ export default function HeroLogo() {
       // ١) التفرّق (0→0.45) ثم التجمّع (0.45→0.85)
       const out = easeInOut(clamp01(p / 0.45))
       const back = easeInOut(clamp01((p - 0.45) / 0.4))
-      const spread = out * (1 - back)
+      const spread = Math.max(out * (1 - back), st.intro)
       const scale = 1 - 0.52 * back
       pieces.forEach((el) => {
         const id = el.dataset.piece
@@ -85,55 +101,46 @@ export default function HeroLogo() {
       })
       logoRef.current.style.transform = `translate3d(0, ${(-6 * back).toFixed(2)}vh, 0) scale(${scale.toFixed(4)})`
 
-      // ٢) الكارت بيظهر حوالين اللوجو وهو بيتجمع
-      const c = easeInOut(clamp01((p - 0.5) / 0.35))
-      cardRef.current.style.opacity = c.toFixed(3)
-      cardRef.current.style.transform = `scale(${(0.86 + 0.14 * c).toFixed(4)})`
+      // ٢) الصندوق: الشاشة كلها ← كارت في النص
+      const c = easeInOut(clamp01(p / 0.85))
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const ch = Math.min(vh * 0.56, 440)
+      const cw = Math.min(vw * 0.84, 620)
+      const bw = vw + (cw - vw) * c
+      const bh = vh + (ch - vh) * c
+      box.style.width = `${bw.toFixed(1)}px`
+      box.style.height = `${bh.toFixed(1)}px`
+      box.style.left = `${((vw - bw) / 2).toFixed(1)}px`
+      box.style.top = `${((vh - bh) / 2).toFixed(1)}px`
+      if (stage.card) {
+        stage.card.cut = 34 * c
+        stage.card.filter = clamp01((p - 0.1) / 0.6)
+      }
       section.style.setProperty('--qz-hero-p', p.toFixed(4))
 
-      // ٣) الشرايط
-      const v = reduce ? 0 : scrollState.velocity
-      const speed = 2.2 + Math.min(14, Math.abs(v) * 0.9)
-      const dir = scrollState.direction
-      // الشريط اتجاهه يمين لشمال، فالإزاحة الموجبة بتكشفه؛ النص بيتكرر كل 12.5%
-      const wrap = (v) => ((v % 50) + 50) % 50
-      st.ribA = wrap(st.ribA + speed * dt * dir * 0.35)
-      st.ribB = wrap(st.ribB - speed * dt * dir * 0.35)
-      ribARef.current.style.transform = `translate3d(${(st.ribA + 10).toFixed(3)}%,0,0)`
-      ribBRef.current.style.transform = `translate3d(${(st.ribB + 10).toFixed(3)}%,0,0)`
-
-      // ٤) التوقيع (lerp 0.14)
-      const target = clamp01((p - 0.62) / 0.3)
-      st.sig += (target - st.sig) * (reduce ? 1 : 0.14)
-      paths.forEach((el, i) => {
-        const [a, b] = SIGNATURE_SPANS[i]
-        el.style.strokeDashoffset = (1 - clamp01((st.sig - a) / (b - a))).toFixed(4)
-      })
     }
     gsap.ticker.add(tick)
 
     return () => {
+      cancelAnimationFrame(raf)
+      intro.kill()
+      window.removeEventListener('qz:revealed', onReveal)
       gsap.ticker.remove(tick)
       window.removeEventListener('pointermove', onMove)
+      if (stage.card) {
+        stage.untrack(stage.card.target)
+        stage.card = null
+      }
       trigger.kill()
     }
   }, [])
 
-  // ٨ نسخ كل واحدة لوحدها (نص واحد طويل جدًا بيتقطّع في الرسم)
-  const ribbon = (text) =>
-    Array.from({ length: 8 }, (_, i) => (
-      <span key={i} className="qz3-ribbon-item">
-        {text}
-      </span>
-    ))
-
   return (
     <section ref={sectionRef} className="qz3-hero2" data-section-theme="dark" data-gl-bg="home">
       <div className="qz3-hero2-sticky">
-        <div className="qz3-ribbon qz3-ribbon-a" aria-hidden="true">
-          <div ref={ribARef} className="qz3-ribbon-track">{ribbon(RIBBON_A)}</div>
-        </div>
-        <div ref={cardRef} className="qz3-hero2-card qz-cut" aria-hidden="true" />
+        <Marquee text={RIBBON_A} className="qz3-ribbon qz3-ribbon-a" />
+        <div ref={boxRef} className="qz3-hero2-box" data-gl-target aria-hidden="true" />
         <h1 className="qz3-hero2-title">
           <svg
             ref={logoRef}
@@ -156,10 +163,7 @@ export default function HeroLogo() {
             ))}
           </svg>
         </h1>
-        <div className="qz3-ribbon qz3-ribbon-b" aria-hidden="true">
-          <div ref={ribBRef} className="qz3-ribbon-track">{ribbon(RIBBON_B)}</div>
-        </div>
-        <Signature ref={sigRef} className="qz3-signature" />
+        <Marquee text={RIBBON_B} reverse className="qz3-ribbon qz3-ribbon-b" />
         <p className="qz3-hero2-hint" aria-hidden="true">
           انزل
         </p>
