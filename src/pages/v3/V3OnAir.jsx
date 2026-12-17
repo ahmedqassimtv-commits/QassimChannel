@@ -28,6 +28,7 @@ const band = (p, a, b, c, d) => clamp01((p - a) / (b - a)) * (1 - clamp01((p - c
 function Stage() {
   const ref = useRef(null)
   const reelRef = useRef(null)
+  const glowRef = useRef(null)
   useEffect(() => {
     const root = ref.current
     const pieces = [...reelRef.current.querySelectorAll('[data-piece]')]
@@ -42,7 +43,11 @@ function Stage() {
     })
     const onMove = (e) => (st.tx = (e.clientX / window.innerWidth) * 2 - 1)
     window.addEventListener('pointermove', onMove, { passive: true })
+    let visible = true
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    io.observe(root)
     const tick = (t, dtMs) => {
+      if (!visible) return
       const dt = Math.min(0.05, (dtMs || 16) / 1000)
       st.mx += (st.tx - st.mx) * (1 - Math.pow(0.02, dt))
       const p = reduce ? 0 : st.p
@@ -75,10 +80,11 @@ function Stage() {
       const s = (0.5 + 0.2 * orbit) * (1 - 0.25 * third)
       reelRef.current.style.opacity = (show * 0.9).toFixed(3)
       reelRef.current.style.transform = `translate(${x.toFixed(2)}vw, ${y.toFixed(2)}vh) scale(${s.toFixed(3)}) rotate(${(st.mx * 4).toFixed(2)}deg)`
-      root.style.setProperty('--qz-glow', clamp01((p - 0.85) / 0.1).toFixed(3))
+      glowRef.current.style.opacity = clamp01((p - 0.85) / 0.1).toFixed(3)
     }
     gsap.ticker.add(tick)
     return () => {
+      io.disconnect()
       gsap.ticker.remove(tick)
       window.removeEventListener('pointermove', onMove)
       trig.kill()
@@ -88,7 +94,7 @@ function Stage() {
   return (
     <section ref={ref} className="qz3-oz" data-gl-bg="series" data-section-theme="dark" aria-label="أون إير">
       <div className="qz3-oz-stage">
-        <span className="qz3-oz-glow" aria-hidden="true" />
+        <span ref={glowRef} className="qz3-oz-glow" aria-hidden="true" />
         <svg ref={reelRef} className="qz3-oz-reel" viewBox={`0 0 ${LOGO_VIEWBOX.w} ${LOGO_VIEWBOX.h}`} aria-hidden="true">
           {LOGO_PIECES.map((pc) => (
             <path key={pc.id} data-piece={pc.id} data-cx={pc.cx} data-cy={pc.cy} d={pc.d} fillRule="evenodd" fill="currentColor" />

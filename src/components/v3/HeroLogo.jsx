@@ -35,23 +35,16 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
 export default function HeroLogo() {
   const sectionRef = useRef(null)
   const logoRef = useRef(null)
-  const boxRef = useRef(null)
 
   useEffect(() => {
     const section = sectionRef.current
     const pieces = [...logoRef.current.querySelectorAll('[data-piece]')]
-    const box = boxRef.current
+    const ribbons = [...section.querySelectorAll('.qz3-ribbon')]
+    const hint = section.querySelector('.qz3-hero2-hint')
     const stage = QassimzStage.get()
-    let raf = 0
-    const attach = () => {
-      if (stage.failed) return
-      if (!stage.renderer) {
-        raf = requestAnimationFrame(attach)
-        return
-      }
-      stage.card = { target: stage.track(box), cut: 0, filter: 0 }
-    }
-    attach()
+    // الكارت بيتحسب هنا بالأرقام ويتبعت للخلفية (مفيش عنصر DOM بيتغير مقاسه كل فريم)
+    const card = { active: false, rect: { x: 0, y: 0, width: 0, height: 0 }, cut: 0, filter: 0 }
+    stage.card = card
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const st = { p: 0, mx: 0, my: 0, tx: 0, ty: 0, intro: 1 }
 
@@ -63,6 +56,7 @@ export default function HeroLogo() {
         st.p = self.progress
       },
     })
+    const scrollNow = () => (stage.renderer ? stage.scrollY : window.scrollY)
 
     const onMove = (e) => {
       st.tx = (e.clientX / window.innerWidth) * 2 - 1
@@ -78,6 +72,13 @@ export default function HeroLogo() {
 
     const tick = (time, dtMs) => {
       const dt = Math.min(0.05, (dtMs || 16) / 1000)
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      // مكان الشاشة اللازقة من غير قياس DOM: من حدود الـ ScrollTrigger والسكرول
+      const top = trigger.start - scrollNow()
+      const stageTop = top > 0 ? top : Math.min(0, trigger.end - scrollNow())
+      card.active = stageTop > -vh && stageTop < vh
+      if (!card.active) return // برا الشاشة: مفيش شغل
       const p = st.p
       const k = 1 - Math.pow(0.02, dt)
       st.mx += (st.tx - st.mx) * k
@@ -101,37 +102,32 @@ export default function HeroLogo() {
       })
       logoRef.current.style.transform = `translate3d(0, ${(-6 * back).toFixed(2)}vh, 0) scale(${scale.toFixed(4)})`
 
-      // ٢) الصندوق: الشاشة كلها ← كارت في النص
+      // ٢) الكارت: الشاشة كلها ← كارت في النص (أرقام بس، للخلفية)
       const c = easeInOut(clamp01(p / 0.85))
-      const vw = window.innerWidth
-      const vh = window.innerHeight
       const ch = Math.min(vh * 0.56, 440)
       const cw = Math.min(vw * 0.84, 620)
       const bw = vw + (cw - vw) * c
       const bh = vh + (ch - vh) * c
-      box.style.width = `${bw.toFixed(1)}px`
-      box.style.height = `${bh.toFixed(1)}px`
-      box.style.left = `${((vw - bw) / 2).toFixed(1)}px`
-      box.style.top = `${((vh - bh) / 2).toFixed(1)}px`
-      if (stage.card) {
-        stage.card.cut = 34 * c
-        stage.card.filter = clamp01((p - 0.1) / 0.6)
-      }
-      section.style.setProperty('--qz-hero-p', p.toFixed(4))
+      card.rect.x = (vw - bw) / 2
+      card.rect.y = stageTop + (vh - bh) / 2
+      card.rect.width = bw
+      card.rect.height = bh
+      card.cut = 34 * c
+      card.filter = clamp01((p - 0.1) / 0.6)
 
+      // ٣) الشرايط والتلميح: opacity مباشرة (مش متغيّر CSS بيتورّث)
+      const ro = String(clamp01(p * 1.6 - 0.25))
+      ribbons.forEach((el) => (el.style.opacity = ro))
+      if (hint) hint.style.opacity = String(clamp01(0.8 - p * 3))
     }
     gsap.ticker.add(tick)
 
     return () => {
-      cancelAnimationFrame(raf)
       intro.kill()
       window.removeEventListener('qz:revealed', onReveal)
       gsap.ticker.remove(tick)
       window.removeEventListener('pointermove', onMove)
-      if (stage.card) {
-        stage.untrack(stage.card.target)
-        stage.card = null
-      }
+      if (stage.card === card) stage.card = null
       trigger.kill()
     }
   }, [])
@@ -140,7 +136,6 @@ export default function HeroLogo() {
     <section ref={sectionRef} className="qz3-hero2" data-section-theme="dark" data-gl-bg="home">
       <div className="qz3-hero2-sticky">
         <Marquee text={RIBBON_A} className="qz3-ribbon qz3-ribbon-a" />
-        <div ref={boxRef} className="qz3-hero2-box" data-gl-target aria-hidden="true" />
         <h1 className="qz3-hero2-title">
           <svg
             ref={logoRef}

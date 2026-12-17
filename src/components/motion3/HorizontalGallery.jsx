@@ -23,23 +23,39 @@ export default function HorizontalGallery({ children, className = '', head = nul
       }
       size()
       const items = [...track.querySelectorAll('[data-parallax]')]
+      // القياس مرة واحدة (مع كل refresh)، وبعدين كتابة transform بس — مفيش قراية
+      // وكتابة متلخبطين في نفس الفريم
+      let centers = []
+      let D = 0
+      const measure = () => {
+        track.style.transform = ''
+        items.forEach((el) => (el.style.transform = ''))
+        D = dist()
+        centers = items.map((el) => {
+          const r = el.parentElement.getBoundingClientRect()
+          return r.left + r.width / 2
+        })
+      }
       const st = ScrollTrigger.create({
         trigger: outer,
         start: 'top top',
         end: () => `+=${dist()}`,
         invalidateOnRefresh: true,
-        onRefreshInit: size,
+        onRefreshInit: () => {
+          size()
+          measure()
+        },
         onUpdate: (self) => {
-          const x = self.progress * dist()
+          const x = self.progress * D
           track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)` // RTL: لليمين = لقدّام
           const vw = window.innerWidth
-          items.forEach((el) => {
-            const r = el.parentElement.getBoundingClientRect()
-            const c = (r.left + r.width / 2 - vw / 2) / vw
+          items.forEach((el, i) => {
+            const c = (centers[i] + x - vw / 2) / vw
             el.style.transform = `translate3d(${(c * -60).toFixed(1)}px,0,0) scale(1.15)`
           })
         },
       })
+      measure()
       const ro = new ResizeObserver(() => ScrollTrigger.refresh())
       ro.observe(track)
       return () => {

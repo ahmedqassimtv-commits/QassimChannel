@@ -9,6 +9,17 @@ html[data-theme] .qz3,
   --qz-cursor-bg: #daf1de;
   --qz-cut: 14px; /* زاوية القطع المايلة — من قطعات اللوجو */
   --qz-ease: cubic-bezier(0.65, 0.05, 0, 1);
+  /* سلّم طبقات ثابت (مفيش أرقام عشوائية) */
+  --z-content: 1;
+  --z-sticky: 30;
+  --z-catcher: 29;
+  --z-toggle: 31;
+  --z-menu: 55;
+  --z-nav: 60;
+  --z-dialog: 70;
+  --z-progress: 80;
+  --z-curtain: 150;
+  --z-preloader: 200;
   position: relative;
   min-height: 100dvh;
   color: var(--qz-x7);
@@ -81,9 +92,9 @@ html.qz3-root body {
 /* زرار الموبايل: تثبيت الصفحة للرسم في السائل */
 .qz-fluid-toggle {
   position: fixed;
-  z-index: 31;
-  inset-inline-end: 16px;
-  bottom: 84px;
+  z-index: var(--z-toggle);
+  inset-inline-end: calc(16px + env(safe-area-inset-left, 0px));
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   font-family: 'Thmanyah Sans', sans-serif;
   font-size: 0.85rem;
   font-weight: 500;
@@ -95,7 +106,7 @@ html.qz3-root body {
 .qz-fluid-catcher {
   position: fixed;
   inset: 0;
-  z-index: 29;
+  z-index: var(--z-catcher);
   touch-action: none;
 }
 html.qz-fluid-pinned,
@@ -114,12 +125,11 @@ html.qz-fluid-pinned body {
 .qz3-hero2 {
   position: relative;
   height: 200vh;
-  --qz-hero-p: 0;
 }
 .qz3-hero2-sticky {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100svh;
   overflow: hidden;
 }
 .qz3-hero2-title {
@@ -139,19 +149,6 @@ html.qz-fluid-pinned body {
   will-change: transform;
   filter: drop-shadow(0 24px 60px rgb(0 0 0 / 0.4));
 }
-.qz3-hero2-box {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-}
-/* من غير WebGL: الكارت بيترسم بالـ CSS */
-.qz-gl-canvas[data-failed='true'] ~ .qz3-content .qz3-hero2-box {
-  background: rgb(var(--qz-ink-rgb) / calc(var(--qz-hero-p) * 0.5));
-  outline: 1px solid rgb(var(--qz-glow-rgb) / calc(var(--qz-hero-p) * 0.5));
-}
 .qz3-ribbon {
   position: absolute;
   inset-inline: 0;
@@ -164,7 +161,7 @@ html.qz-fluid-pinned body {
   line-height: 1.25;
   padding-block: 0.14em;
   color: var(--qz-x7);
-  opacity: calc(var(--qz-hero-p) * 1.6 - 0.25);
+  opacity: 0;
 }
 .qz3-ribbon-a {
   top: 6vh;
@@ -182,7 +179,7 @@ html.qz-fluid-pinned body {
   font-family: 'Thmanyah Sans', sans-serif;
   font-size: 0.9rem;
   color: var(--qz-x7);
-  opacity: calc(0.8 - var(--qz-hero-p) * 3);
+  opacity: 0.8;
 }
 .sr-only {
   position: absolute;
@@ -262,7 +259,7 @@ html.qz-fluid-pinned body {
 .qz-preloader {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: var(--z-preloader);
   display: grid;
   place-items: center;
   align-content: center;
@@ -293,8 +290,8 @@ html.qz-preloading body {
 /* ══ النافبار ══ */
 .qz3-nav {
   position: fixed;
-  z-index: 60;
-  top: 16px;
+  z-index: var(--z-nav);
+  top: calc(16px + env(safe-area-inset-top, 0px));
   inset-inline: 0;
   display: flex;
   justify-content: center;
@@ -476,7 +473,7 @@ html.qz-preloading body {
 .qz3-menu {
   position: fixed;
   inset: 0;
-  z-index: 55;
+  z-index: var(--z-menu);
   background: var(--qz-accent);
   color: var(--qz-ink);
   overflow-y: auto;
@@ -625,7 +622,7 @@ html.qz3-menu-open body {
 .qz-hgal-sticky {
   position: sticky;
   top: 0;
-  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -733,7 +730,7 @@ html.qz3-menu-open body {
 .qz3-curtain {
   position: fixed;
   inset: 0;
-  z-index: 150;
+  z-index: var(--z-curtain);
   background: var(--qz-accent);
   visibility: hidden;
   pointer-events: none;
@@ -760,9 +757,8 @@ html.qz3-menu-open body {
   grid-template-rows: 1fr auto;
   width: min(460px, 82vw);
   height: min(62vh, 560px);
-  background: rgb(var(--qz-ink-rgb) / 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  /* من غير backdrop-filter: الكروت بتتحرك فوق خلفية بتترسم كل فريم */
+  background: rgb(var(--qz-ink-rgb) / 0.78);
   color: var(--qz-x7);
   overflow: hidden;
 }
@@ -1099,7 +1095,7 @@ html.qz3-menu-open body {
 .qz3-filters-bar {
   position: sticky;
   top: 92px;
-  z-index: 30;
+  z-index: var(--z-sticky);
   display: flex;
   justify-content: center;
   padding-block: 18px;
@@ -1372,7 +1368,7 @@ html.qz3-menu-open body {
 .qz3-reader {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: var(--z-dialog);
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   background: var(--qz-ink);
@@ -1535,7 +1531,7 @@ html.qz3-menu-open body {
   position: fixed;
   inset-inline: 0;
   top: 0;
-  z-index: 80;
+  z-index: 80; /* برا .qz3 (portal) */
   height: 3px;
   background: var(--qz-accent);
   transform: scaleX(0);
@@ -1598,9 +1594,7 @@ html.qz3-menu-open body {
   font-size: 1.18rem;
   line-height: 2.05;
   color: rgb(255 255 255 / 0.9);
-  background: rgb(var(--qz-ink-rgb) / 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgb(var(--qz-ink-rgb) / 0.86);
   padding: 40px 44px;
   clip-path: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px);
 }
@@ -1702,7 +1696,7 @@ html.qz3-menu-open body {
 .qz3-oz-stage {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100svh;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -1721,7 +1715,7 @@ html.qz3-menu-open body {
   position: absolute;
   inset: 14px;
   pointer-events: none;
-  opacity: var(--qz-glow, 0);
+  opacity: 0;
   clip-path: polygon(40px 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%, 0 40px);
   box-shadow: inset 0 0 0 2px var(--qz-accent), inset 0 0 80px rgb(var(--qz-glow-rgb) / 0.4);
 }
@@ -1934,4 +1928,60 @@ html.qz3-menu-open body {
 }
 .qz3-rating i[data-on='true'] {
   background: var(--qz-accent);
+}
+
+
+/* ══ أساسيات: تركيز ظاهر، توازن العناوين، أرقام ثابتة العرض ══ */
+.qz3 :focus-visible {
+  outline: 2px solid var(--qz-accent);
+  outline-offset: 3px;
+}
+.qz3 :is(h1, h2, h3),
+.qz3-title,
+.qz3-card3-title,
+.qz3-vcard-title,
+.qz3-acard-title,
+.qz3-tale-title {
+  text-wrap: balance;
+}
+.qz3 p,
+.qz3-vcard-sum,
+.qz3-tale-cap,
+.qz3-space-text {
+  text-wrap: pretty;
+}
+.qz3-card3-meta,
+.qz3-vcard-date,
+.qz3-eps-date,
+.qz3-eps-n,
+.qz3-space-n,
+.qz3-space-count,
+.qz3-stats,
+.qz3-article-meta,
+.qz3-lens-n {
+  font-variant-numeric: tabular-nums;
+}
+
+/* تقليل الحركة: أون إير بتبقى مشاهد ورا بعض من غير تثبيت */
+@media (prefers-reduced-motion: reduce) {
+  .qz3-oz {
+    height: auto;
+  }
+  .qz3-oz-stage {
+    position: relative;
+    height: auto;
+    display: grid;
+    gap: 18vh;
+    padding-block: 20vh;
+  }
+  .qz3-oz-scene {
+    position: relative;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+  .qz3-oz-reel,
+  .qz3-oz-glow {
+    display: none;
+  }
 }

@@ -331,8 +331,8 @@ export default class GlassFractalBgPass {
     u.uScroll.value = -stage.scrollY * 0.00004
     // صندوق الهيرو (لو فيه): الإطار بيتبع عنصر الـ DOM بالظبط
     const card = stage.card
-    if (card?.target?.isRendering) {
-      const r = card.target.rect
+    if (card?.active) {
+      const r = card.rect
       u.uCard.value.set(r.x, r.y, r.width, r.height)
       u.uCardCut.value = card.cut
       u.uFilter.value = card.filter

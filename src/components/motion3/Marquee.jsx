@@ -7,10 +7,15 @@ import { scrollState } from '../../engine/SmoothScroll.js'
 export default function Marquee({ text, reverse = false, className = '', base = 2.2, copies = 4 }) {
   const trackRef = useRef(null)
   useEffect(() => {
+    // برا الشاشة: الشريط بيقف (مفيش شغل كل فريم على حاجة مش باينة)
+    let visible = true
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    io.observe(trackRef.current.parentElement)
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let x = 0
     const span = 100 / copies // النص بيتكرر كل نسخة
     const tick = (t, dtMs) => {
+      if (!visible) return
       const dt = Math.min(0.05, (dtMs || 16) / 1000)
       const v = reduce ? 0 : scrollState.velocity
       const speed = (reduce ? 0 : base) + Math.min(14, Math.abs(v) * 0.9)
@@ -19,7 +24,10 @@ export default function Marquee({ text, reverse = false, className = '', base = 
       trackRef.current.style.transform = `translate3d(${(x + span * 0.4).toFixed(3)}%,0,0)`
     }
     gsap.ticker.add(tick)
-    return () => gsap.ticker.remove(tick)
+    return () => {
+      io.disconnect()
+      gsap.ticker.remove(tick)
+    }
   }, [reverse, base, copies])
   return (
     <div className={`qz-marquee ${className}`} aria-hidden="true">
