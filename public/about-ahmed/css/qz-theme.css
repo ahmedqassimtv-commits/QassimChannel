@@ -250,63 +250,25 @@ html.qz-theme-switching .scroll-indicator-bar {
   pointer-events: none !important;
 }
 
-/* شاشة التحميل والانتقال المبدئية بشعار قاسمز المتحرك (حركة رسم متكررة 60fps + فتح بزوم دائري من المنتصف مثل الأصل) */
+/* شاشة التحميل والانتقال المبدئية بشعار قاسمز المتحرك — ستارة صلبة كاملة + حركة متكررة لكل قطعة + فتح بزوم دائري من المنتصف */
 .transition-w {
   background-color: transparent !important;
   overflow: hidden;
 }
 
-.qz-loader-curtain {
-  position: absolute;
-  inset: 0;
+.transition-rive {
+  position: absolute !important;
+  inset: 0 !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: transparent;
-  color: var(--color--dark-green);
-  overflow: hidden;
-  pointer-events: none;
 }
 
-/* طبقة الستارة بلون الثيم مع فتحة مركزية تتوسع بسلاسة على الـ GPU من المنتصف للخارج */
-.qz-loader-iris {
+.qz-loader-curtain {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--color--lime);
-  transform-origin: 50% 50%;
-  transform: scale(0.02) translateZ(0);
-  transition: transform 0.82s cubic-bezier(0.76, 0, 0.24, 1) 0.06s;
-  will-change: transform;
-}
-
-.transition-w.qz-tr-in .qz-loader-iris {
-  transform: scale(15) translateZ(0);
-}
-
-.transition-w.qz-tr-out .qz-loader-iris {
-  transform: scale(0.02) translateZ(0);
-}
-
-/* غطاء مركزي صغير يغلق الثقب تماماً أثناء التحميل ويختفي لحظة بدء الزوم */
-.qz-loader-cap {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 8rem;
-  height: 8rem;
-  margin-left: -4rem;
-  margin-top: -4rem;
-  border-radius: 50%;
   background-color: var(--color--lime);
-  opacity: 1;
-  transition: opacity 0.1s ease-out;
-  will-change: opacity;
-}
-
-.transition-w.qz-tr-in .qz-loader-cap {
-  opacity: 0;
+  pointer-events: none;
 }
 
 .qz-loader-stage {
@@ -315,18 +277,12 @@ html.qz-theme-switching .scroll-indicator-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: clamp(10rem, 20vw, 16rem);
+  width: clamp(11rem, 22vw, 17.5rem);
+  color: var(--color--dark-green);
   transform: translate3d(0, -1.6rem, 0) scale(1);
   opacity: 1;
-  transition:
-    transform 0.42s cubic-bezier(0.76, 0, 0.24, 1),
-    opacity 0.28s cubic-bezier(0.65, 0.05, 0, 1);
+  pointer-events: none;
   will-change: transform, opacity;
-}
-
-.transition-w.qz-tr-in .qz-loader-stage {
-  transform: translate3d(0, -1.6rem, 0) scale(1.28);
-  opacity: 0;
 }
 
 .qz-loader-logo {
@@ -342,42 +298,42 @@ html.qz-theme-switching .scroll-indicator-bar {
   will-change: transform, opacity;
 }
 
-/* دورة حركة حية ومتكررة لقطع شعار قاسمز بوضوح 60fps بدون وميض أبيض */
+/* حركة متتالية واضحة ومتكررة لكل قطعة من شعار قاسمز (60fps بدون وميض أبيض) */
 .transition-w.qz-tr-initial .qz-lp-qaf,
 .transition-w.qz-tr-out .qz-lp-qaf {
-  animation: qzStrokeRight 1.75s cubic-bezier(0.65, 0.05, 0, 1) 0s infinite;
+  animation: qzStrokeRight 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0s infinite;
 }
 
 .transition-w.qz-tr-initial .qz-lp-body,
 .transition-w.qz-tr-out .qz-lp-body {
-  animation: qzStrokeUp 1.75s cubic-bezier(0.65, 0.05, 0, 1) 0.09s infinite;
+  animation: qzStrokeUp 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.1s infinite;
 }
 
 .transition-w.qz-tr-initial .qz-lp-bar,
 .transition-w.qz-tr-out .qz-lp-bar {
-  animation: qzStrokeLeft 1.75s cubic-bezier(0.65, 0.05, 0, 1) 0.16s infinite;
+  animation: qzStrokeLeft 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.18s infinite;
 }
 
 .transition-w.qz-tr-initial .qz-lp-zdot,
 .transition-w.qz-tr-out .qz-lp-zdot {
-  animation: qzStrokePop 1.75s cubic-bezier(0.65, 0.05, 0, 1) 0.22s infinite;
+  animation: qzStrokePop 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.24s infinite;
 }
 
 .transition-w.qz-tr-initial .qz-lp-qdots,
 .transition-w.qz-tr-out .qz-lp-qdots {
-  animation: qzStrokePop 1.75s cubic-bezier(0.65, 0.05, 0, 1) 0.27s infinite;
+  animation: qzStrokePop 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.3s infinite;
 }
 
 .transition-w.qz-tr-initial .qz-lp-qtop,
 .transition-w.qz-tr-out .qz-lp-qtop {
-  animation: qzStrokeRight 1.75s cubic-bezier(0.65, 0.05, 0, 1) 0.32s infinite;
+  animation: qzStrokeRight 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.36s infinite;
 }
 
 @keyframes qzStrokeRight {
   0%,
   5% {
     opacity: 0;
-    transform: translate3d(52px, -22px, 0) scale(0.86);
+    transform: translate3d(55px, -24px, 0) scale(0.86);
   }
   26%,
   72% {
@@ -387,7 +343,7 @@ html.qz-theme-switching .scroll-indicator-bar {
   92%,
   100% {
     opacity: 0;
-    transform: translate3d(-34px, 16px, 0) scale(0.9);
+    transform: translate3d(-32px, 16px, 0) scale(0.9);
   }
 }
 
@@ -395,7 +351,7 @@ html.qz-theme-switching .scroll-indicator-bar {
   0%,
   5% {
     opacity: 0;
-    transform: translate3d(0, 56px, 0) scale(0.9);
+    transform: translate3d(0, 58px, 0) scale(0.9);
   }
   28%,
   72% {
@@ -413,7 +369,7 @@ html.qz-theme-switching .scroll-indicator-bar {
   0%,
   5% {
     opacity: 0;
-    transform: translate3d(-58px, 20px, 0) scale(0.86);
+    transform: translate3d(-60px, 22px, 0) scale(0.86);
   }
   28%,
   72% {
@@ -431,7 +387,7 @@ html.qz-theme-switching .scroll-indicator-bar {
   0%,
   6% {
     opacity: 0;
-    transform: translate3d(0, -36px, 0) scale(0.45);
+    transform: translate3d(0, -38px, 0) scale(0.45);
   }
   30%,
   72% {
@@ -653,26 +609,9 @@ div {
   gap: 0.5rem;
 }
 
-/* ضبط موضع ولون كتلة «رسالة من أحمد قاسم» والشعار أعلى كارت الصورة بحيث تظهر بوضوح أسفل شريط التنقل الرئيسي ولا تتداخل معه */
-.marquee-adv-top-w {
-  top: -11.5rem !important;
-  z-index: 12;
-}
-
-.marquee-adv-top-layout {
-  gap: 0.7rem !important;
-}
-
 .home-marquee .text-eyebrow {
-  color: var(--color--green-off-white-1) !important;
-  opacity: 0.94;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-}
-
-@media screen and (max-width: 991px) {
-  .marquee-adv-top-w {
-    top: -10.5rem !important;
-  }
+  color: var(--color--dark-green) !important;
+  opacity: 0.85;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
