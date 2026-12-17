@@ -10,12 +10,15 @@ import FloatingHost from '../../components/ai/FloatingHost.jsx'
 import QassimzStage from '../../engine/QassimzStage.js'
 import { getLenis } from '../../engine/SmoothScroll.js'
 import V3Home from './V3Home.jsx'
+import { toV3 } from '../../components/v3/routes.js'
 import '../../styles/v3.css'
 
 const V3Videos = lazy(() => import('./V3Videos.jsx'))
-
-// مسارات قاسم الافتراضي: الصفحات الجديدة جوه /v3، والباقي للصفحات الحالية
-const V3_MAP = { '/': '/v3', '/videos': '/v3/videos', '/videos/shorts': '/v3/videos/shorts' }
+const V3Stories = lazy(() => import('./V3Stories.jsx'))
+const V3Articles = lazy(() => import('./V3Articles.jsx'))
+const V3Article = lazy(() => import('./V3Article.jsx'))
+const V3OnAir = lazy(() => import('./V3OnAir.jsx'))
+const V3Books = lazy(() => import('./V3Books.jsx'))
 
 /* ══ /v3 — الموقع الجديد (تجربة مخفية عن جوجل) ══════════════════════════
    الشِل: شاشة البداية + لوحة الرسم الواحدة + النافبار + الصفحات.
@@ -24,9 +27,10 @@ export default function V3Root() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const curtainRef = useRef(null)
+  // تنقّل قاسم الافتراضي: الصفحات الجديدة جوه /v3، والباقي للصفحات الحالية
   const go = (to) => {
-    const [path, query = ''] = String(to).split('?')
-    if (V3_MAP[path]) navigate(V3_MAP[path] + (query ? `?${query}` : ''))
+    const v3 = toV3(to)
+    if (v3) navigate(v3)
     else window.location.assign(to)
   }
   const first = useRef(true)
@@ -79,6 +83,11 @@ export default function V3Root() {
             <Route path="/v3" element={<V3Home />} />
             <Route path="/v3/videos" element={<V3Videos />} />
             <Route path="/v3/videos/shorts" element={<V3Videos shorts />} />
+            <Route path="/v3/stories" element={<V3Stories />} />
+            <Route path="/v3/articles" element={<V3Articles />} />
+            <Route path="/v3/articles/:slug" element={<V3Article />} />
+            <Route path="/v3/masaha/on-air" element={<V3OnAir />} />
+            <Route path="/v3/masaha/books" element={<V3Books />} />
             <Route path="*" element={<V3Home />} />
           </Routes>
         </Suspense>

@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import WipeText from '../motion3/WipeText.jsx'
 import SlotText from '../motion3/SlotText.jsx'
-
-const V3 = { '/': '/v3', '/videos': '/v3/videos', '/videos/shorts': '/v3/videos/shorts' }
+import { toV3 } from './routes.js'
 
 /* رابط: الصفحات الجديدة جوه /v3، والباقي للصفحات الحالية زي ما هي */
 export function SmartLink({ to, children, ...rest }) {
@@ -12,9 +11,10 @@ export function SmartLink({ to, children, ...rest }) {
         {children}
       </a>
     )
-  if (V3[to])
+  const v3 = toV3(to)
+  if (v3)
     return (
-      <Link to={V3[to]} {...rest}>
+      <Link to={v3} {...rest}>
         {children}
       </Link>
     )

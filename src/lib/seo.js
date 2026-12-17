@@ -73,13 +73,6 @@ ROUTE_META['/lab/nav'] = {
   description: 'صفحة تجربة للنافبار السائل.',
   noindex: true,
 }
-ROUTE_META['/v3'] = {
-  title: page('قاسمز الجديد — تجربة'),
-  description: 'صفحة تجربة للموقع الجديد.',
-  noindex: true,
-}
-ROUTE_META['/v3/videos'] = { title: page('الفيديوهات — تجربة'), description: 'صفحة تجربة للموقع الجديد.', noindex: true }
-ROUTE_META['/v3/videos/shorts'] = ROUTE_META['/v3/videos']
 ROUTE_META['/lab'] = {
   title: page('مختبر الزجاج'),
   description: 'صفحة تجربة لمكوّنات Liquid Glass UI.',
@@ -105,6 +98,11 @@ function decode(s) {
 /* بيرجّع بيانات الصفحة لأي مسار، أو بيانات 404 لو المسار مش معروف */
 export function metaForPath(rawPath) {
   const path = stripSlash(rawPath || '/')
+  // الموقع الجديد (تجربة): نفس بيانات الصفحة الأصلية بس مخفية عن جوجل
+  if (path === '/v3' || path.startsWith('/v3/')) {
+    const base = metaForPath(path.slice(3) || '/')
+    return { ...base, noindex: true, canonical: undefined }
+  }
   const known = ROUTE_META[path]
   if (known) {
     if (known.same) return { ...ROUTE_META[known.same], canonical: known.same }
@@ -158,7 +156,9 @@ export function applyMeta(meta) {
 
   document.title = title
   setMeta('name', 'description', description)
-  setMeta('name', 'robots', meta.noindex ? 'noindex, follow' : 'index, follow')
+  // أي نسخة برا الدومين الأساسي (روابط المعاينة) مخفية عن جوجل
+  const offSite = typeof window !== 'undefined' && !/(^|\.)qassimz\.com$/.test(window.location.hostname)
+  setMeta('name', 'robots', meta.noindex || offSite ? 'noindex, follow' : 'index, follow')
   setMeta('property', 'og:title', title)
   setMeta('property', 'og:description', description)
   setMeta('property', 'og:type', meta.type || 'website')

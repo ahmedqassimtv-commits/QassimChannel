@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { LOGO_PIECES, LOGO_VIEWBOX } from '../brand/logoPieces.js'
 import { NAV } from '../nav/navConfig.js'
@@ -8,6 +8,7 @@ import { useCinema } from '../qz/CinemaPlayer.jsx'
 import { THEMES, setTheme, useTheme } from '../../utils/theme.js'
 import { getLenis, onScroll } from '../../engine/SmoothScroll.js'
 import SlotText from '../motion3/SlotText.jsx'
+import { activeFromV3, toV3 } from './routes.js'
 
 /* ══ النافبار الجديد — مبني على اللوجو ═════════════════════════════════════
    - الشريط نفسه بزوايا مقطوعة مايلة زي قطعات «قاسمز».
@@ -20,8 +21,6 @@ import SlotText from '../motion3/SlotText.jsx'
    - الصفحات الجديدة (/v3) بتتفتح جوه، والباقي (الفِردِكت وقاع الأفكار
      وعن أحمد...) بيروح للصفحات الحالية زي ما هي. */
 
-const V3_ROUTES = { '/': '/v3', '/videos': '/v3/videos' }
-const toV3 = (to) => V3_ROUTES[to] ?? null
 
 const THEME_NAMES = { green: 'أخضر', red: 'أحمر', gold: 'ذهبي' }
 
@@ -52,6 +51,7 @@ function MiniLogo({ className = '' }) {
 
 export default function V3Nav() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const theme = useTheme()
   const cinema = useCinema()
   const barRef = useRef(null)
@@ -67,7 +67,7 @@ export default function V3Nav() {
   const [q, setQ] = useState('')
   const index = useMemo(buildSearchIndex, [])
 
-  const activeTo = pathname.startsWith('/v3/videos') ? '/videos' : '/'
+  const activeKey = activeFromV3(pathname)
 
   // ── الشريط بيتلم مع السكرول لتحت ويتفرد لفوق
   useEffect(() => {
@@ -250,8 +250,10 @@ export default function V3Nav() {
       return
     }
     const v3 = toV3(it.to)
-    if (v3) setOpen(false)
-    else if (it.to) window.location.href = it.to
+    if (v3) {
+      setOpen(false)
+      navigate(v3)
+    } else if (it.to) window.location.href = it.to
   }
 
   return (
@@ -267,12 +269,12 @@ export default function V3Nav() {
           <nav className="qz3-nav-links" ref={linksRef} aria-label="الأقسام">
             <span ref={markerRef} className="qz3-nav-marker" aria-hidden="true" />
             {NAV.filter((n) => !n.children).map((n) => (
-              <NavLink key={n.key} to={n.to} className="qz3-nav-link" data-active={n.to === activeTo}>
+              <NavLink key={n.key} to={n.to} className="qz3-nav-link" data-active={n.key === activeKey}>
                 <SlotText>{n.label}</SlotText>
               </NavLink>
             ))}
             {NAV.filter((n) => n.children).map((n) => (
-              <NavLink key={n.key} to={n.children[0].to} className="qz3-nav-link">
+              <NavLink key={n.key} to={n.children[0].to} className="qz3-nav-link" data-active={n.key === activeKey}>
                 <SlotText>{n.label}</SlotText>
               </NavLink>
             ))}
