@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import BrandLogo from '../../components/brand/BrandLogo.jsx'
 import StageCanvas from '../../components/stage/StageCanvas.jsx'
 import FluidTouchToggle from '../../components/stage/FluidTouchToggle.jsx'
+import HeroLogo from '../../components/v3/HeroLogo.jsx'
 import QassimzStage from '../../engine/QassimzStage.js'
 import { THEMES, setTheme, useTheme } from '../../utils/theme.js'
 
@@ -32,13 +32,7 @@ export default function V3Root() {
     <div className="qz3" data-qz-silent>
       <StageCanvas />
       <div className="qz3-content">
-        <section className="qz3-hero" data-section-theme="dark" data-gl-bg="home">
-          <div>
-            <BrandLogo className="qz3-hero-logo" />
-            <p className="qz3-kicker">المرحلة الأولى · المسرح والخلفية الزجاجية</p>
-            <p className="qz3-lead">نفس خلفيات الموقع، بس الزجاج المضلّع بقى حقيقي: حرّك الماوس والزجاج يتموّج ويلقط نور.</p>
-          </div>
-        </section>
+        <HeroLogo />
 
         <section className="qz3-section" data-section-theme="dark" data-gl-bg="movies">
           <div className="qz3-card qz-cut">

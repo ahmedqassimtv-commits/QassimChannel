@@ -194,3 +194,112 @@ html.qz-fluid-pinned body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ══ الهيرو: صورة بعرض الشاشة ← كارت ══ */
+.qz3-hero2 {
+  position: relative;
+  height: 200vh;
+  --qz-hero-p: 0;
+}
+.qz3-hero2-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.qz3-hero2-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.qz3-hero2-logo {
+  width: min(86vw, 1120px);
+  height: auto;
+  color: var(--qz-x7);
+  overflow: visible;
+  will-change: transform;
+  filter: drop-shadow(0 24px 60px rgb(0 0 0 / 0.4));
+}
+.qz3-hero2-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(84vw, 620px);
+  height: min(56vh, 440px);
+  margin: calc(min(56vh, 440px) / -2) 0 0 calc(min(84vw, 620px) / -2);
+  --qz-cut: 34px;
+  background: linear-gradient(160deg, rgb(var(--qz-ink-rgb) / 0.55), rgb(var(--qz-deep-rgb) / 0.35));
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  opacity: 0;
+}
+.qz3-hero2-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.07) 45%, transparent 60%);
+}
+.qz3-ribbon {
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 900;
+  font-size: clamp(3rem, 9vw, 9rem);
+  line-height: 1.25;
+  padding-block: 0.14em;
+  color: var(--qz-x7);
+  opacity: calc(var(--qz-hero-p) * 1.6 - 0.25);
+  direction: rtl;
+}
+.qz3-ribbon-a {
+  top: 6vh;
+}
+.qz3-ribbon-b {
+  bottom: 6vh;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--qz-accent);
+}
+.qz3-ribbon-track {
+  display: inline-flex;
+  will-change: transform;
+}
+.qz3-ribbon-item {
+  flex: none;
+  padding-inline-end: 0.35em;
+}
+.qz3-signature {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% - min(28vh, 220px) + 1.2rem);
+  width: min(220px, 46vw);
+  translate: -50% 0;
+  color: var(--qz-accent);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.45));
+}
+.qz3-hero2-hint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 12vh;
+  text-align: center;
+  font-family: 'Thmanyah Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--qz-x7);
+  opacity: calc(0.8 - var(--qz-hero-p) * 3);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
