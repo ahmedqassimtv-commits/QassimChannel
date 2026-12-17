@@ -1,0 +1,1397 @@
+/* ══ قاسمز — تصميم «قاعة العرض» (/v4) ══════════════════════════════════════
+   داكن سينمائي من غير تقل: ليل أزرق رمادي بدل الأسود، شاشة فضية للكلام،
+   ونور بروجكتور كهرماني بيظهر بس في المشاهدة والحاجة النشطة.
+   حركة مميزة واحدة: شرايط الشاشة السينمائية بتتفتح أول ما الصفحة تفتح. */
+
+.q4 {
+  --night: #1b2130;
+  --night-2: #232b3d;
+  --night-3: #323c55;
+  --screen: #ece8e0;
+  --dim: #a7afbe;
+  --lamp: #f2b544;
+  --bar: #0c1019;
+
+  --t-sm: 0.875rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.3rem;
+  --t-lg: 1.65rem;
+  --t-xl: clamp(1.9rem, 3vw, 2.5rem);
+  --t-2xl: clamp(2.6rem, 5.5vw, 4.6rem);
+  --t-hero: clamp(3rem, 7.4vw, 6.8rem);
+
+  --gap: clamp(20px, 5vw, 64px);
+  --section: clamp(84px, 11vw, 140px);
+  --radius: 6px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --z-nav: 50;
+  --z-host: 60;
+
+  min-height: 100dvh;
+  background: var(--night);
+  color: var(--screen);
+  font-family: 'Thmanyah Sans', system-ui, sans-serif;
+  font-size: var(--t-base);
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+html.q4-root,
+html.q4-root body {
+  background: #1b2130;
+}
+
+/* الموقع القديم بيلوّن العناوين والصور حسب الثيم: هنا لأ */
+.q4 :is(h1, h2, h3) {
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-wrap: balance;
+  margin: 0;
+}
+.q4 img {
+  filter: none !important;
+}
+:where(.q4) p {
+  margin: 0;
+  text-wrap: pretty;
+}
+:where(.q4) ul,
+:where(.q4) ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:where(.q4) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+:where(.q4) a {
+  color: inherit;
+  text-decoration: none;
+}
+.q4 :focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.q4-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.q4-skip {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--lamp);
+  color: #1b2130;
+  font-weight: 700;
+}
+.q4-skip:focus {
+  top: 16px;
+}
+.q4-wrap {
+  width: min(1280px, 100% - 2 * var(--gap));
+  margin-inline: auto;
+}
+.q4-loading {
+  min-height: 100dvh;
+}
+
+/* ── الكتابة ── */
+.q4-h1 {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 900;
+  font-size: var(--t-2xl);
+  line-height: 1.15;
+  padding-block: 0.1em;
+}
+.q4-h2 {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: var(--t-xl);
+  line-height: 1.3;
+}
+.q4-h3 {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: var(--t-lg);
+  line-height: 1.35;
+}
+.q4-lead {
+  font-family: 'Thmanyah Text', serif;
+  font-size: var(--t-md);
+  line-height: 1.85;
+  color: var(--dim);
+  max-width: 58ch;
+}
+.q4-sub {
+  color: var(--dim);
+  margin-top: 6px;
+}
+.q4-link {
+  font-weight: 500;
+  color: var(--screen);
+  text-decoration: underline;
+  text-decoration-color: var(--night-3);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s ease;
+}
+.q4-link:hover {
+  text-decoration-color: var(--lamp);
+}
+
+/* ── الأزرار ── */
+.q4-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding-inline: 26px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: var(--t-base);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.q4-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.q4-btn-main {
+  background: var(--lamp);
+  color: #1b2130;
+}
+.q4-btn-main:hover {
+  background: #f7c96d;
+}
+.q4-btn-ghost {
+  background: rgb(236 232 224 / 0.1);
+  color: var(--screen);
+}
+.q4-btn-ghost:hover {
+  background: rgb(236 232 224 / 0.18);
+}
+.q4-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+.q4-icon:hover {
+  background: rgb(236 232 224 / 0.1);
+}
+.q4-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.q4-close {
+  font-weight: 500;
+  color: var(--dim);
+  padding: 8px 12px;
+}
+.q4-close:hover {
+  color: var(--screen);
+}
+
+/* ══ النافبار ══ */
+.q4-nav {
+  position: fixed;
+  z-index: var(--z-nav);
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 76px;
+  padding: env(safe-area-inset-top, 0px) var(--gap) 0;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.q4-nav.is-solid {
+  background: rgb(27 33 48 / 0.96);
+  box-shadow: 0 1px 0 var(--night-3);
+}
+.q4-brand {
+  flex: none;
+  display: block;
+  color: var(--screen);
+}
+.q4-brand-logo {
+  display: block;
+  width: 104px;
+  height: auto;
+}
+.q4-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+.q4-nav-link {
+  position: relative;
+  padding: 10px 12px;
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: rgb(236 232 224 / 0.78);
+  transition: color 0.2s ease;
+}
+.q4-nav-link:hover,
+.q4-nav-link[aria-current='page'] {
+  color: var(--screen);
+}
+.q4-nav-link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 12px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--lamp);
+}
+.q4-drop {
+  position: relative;
+}
+.q4-drop-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  width: 280px;
+  padding: 8px;
+  background: var(--night-2);
+  border-radius: 10px;
+  box-shadow: 0 18px 50px rgb(5 8 14 / 0.45);
+}
+.q4-drop-list a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+.q4-drop-list a:hover {
+  background: var(--night-3);
+}
+.q4-drop-list small {
+  color: var(--dim);
+  font-size: var(--t-sm);
+}
+.q4-actions {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.q4-menu-btn {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .q4-links {
+    display: none;
+  }
+  .q4-menu-btn {
+    display: grid;
+  }
+}
+
+/* البحث والقائمة */
+.q4 dialog {
+  color: var(--screen);
+  border: 0;
+  padding: 0;
+}
+.q4 dialog::backdrop {
+  background: rgb(10 13 20 / 0.72);
+}
+.q4-search {
+  width: min(720px, 100% - 32px);
+  margin: 12vh auto auto;
+  background: var(--night-2);
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgb(5 8 14 / 0.55);
+}
+.q4-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--night-3);
+}
+.q4-search-box input {
+  flex: 1;
+  height: 56px;
+  padding-inline: 12px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--screen);
+  font: inherit;
+  font-size: var(--t-md);
+}
+.q4-search-box input::placeholder {
+  color: var(--dim);
+}
+.q4-results {
+  padding: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.q4-results button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: start;
+}
+.q4-results button:hover,
+.q4-results button:focus-visible {
+  background: var(--night-3);
+}
+.q4-results img,
+.q4-results-blank {
+  flex: none;
+  width: 88px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--night-3);
+}
+.q4-results span {
+  display: grid;
+}
+.q4-results small {
+  color: var(--dim);
+}
+.q4-results-empty {
+  padding: 18px 20px 22px;
+  color: var(--dim);
+}
+.q4-menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: var(--night);
+  padding: calc(20px + env(safe-area-inset-top, 0px)) var(--gap) 40px;
+}
+.q4-menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+.q4-menu-logo {
+  width: 104px;
+  height: auto;
+}
+.q4-menu a {
+  display: block;
+  padding-block: 10px;
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: 2rem;
+  border-bottom: 1px solid var(--night-3);
+}
+.q4-menu a[aria-current='page'] {
+  color: var(--lamp);
+}
+
+/* ══ الهيرو: الحلقة الأحدث على الشاشة ══ */
+.q4-hero {
+  position: relative;
+  min-height: max(640px, 100svh);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+}
+.q4-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.q4-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* قراية الكلام فوق الصورة: ضلمة من تحت ومن ناحية الكلام بس */
+.q4-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--night) 0%, rgb(27 33 48 / 0.78) 32%, rgb(27 33 48 / 0) 62%),
+    linear-gradient(to left, rgb(27 33 48 / 0.82) 0%, rgb(27 33 48 / 0) 58%),
+    linear-gradient(to bottom, rgb(12 16 25 / 0.55) 0%, rgb(12 16 25 / 0) 22%);
+}
+.q4-hero-text {
+  padding-bottom: clamp(56px, 9vh, 110px);
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.q4-hero-kicker {
+  font-weight: 700;
+  color: var(--lamp);
+}
+.q4-hero-title {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 900;
+  font-size: var(--t-hero);
+  line-height: 1.08;
+  max-width: 13ch;
+  padding-block: 0.08em;
+}
+.q4-hero-sum {
+  font-family: 'Thmanyah Text', serif;
+  font-size: var(--t-md);
+  line-height: 1.8;
+  max-width: 44ch;
+  color: rgb(236 232 224 / 0.88);
+}
+.q4-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.q4-hero-meta {
+  display: flex;
+  gap: 18px;
+  color: var(--dim);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* الحركة المميزة: شرايط الشاشة السينمائية بتتفتح */
+.q4-letterbox {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: 14vh;
+  background: var(--bar);
+  pointer-events: none;
+  animation: q4-open 1.5s var(--ease) 0.25s both;
+}
+.q4-letterbox-top {
+  top: 0;
+  transform-origin: 50% 0;
+}
+.q4-letterbox-bottom {
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+@keyframes q4-open {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q4-letterbox {
+    display: none;
+  }
+}
+
+/* ══ الأقسام ══ */
+.q4-section {
+  padding-top: var(--section);
+}
+.q4-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+/* الحلقات */
+.q4-rail-wrap {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 18px;
+}
+.q4-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(260px, 30vw, 400px);
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.q4-rail::-webkit-scrollbar {
+  display: none;
+}
+.q4-rail > li {
+  scroll-snap-align: start;
+}
+.q4-rail-ctrl {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.q4-ep {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+}
+.q4-ep-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.q4-ep-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.q4-ep:hover .q4-ep-media img {
+  transform: scale(1.04);
+}
+.q4-ep-play {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lamp);
+  color: #1b2130;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.q4-ep-play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  margin-inline-end: -2px;
+}
+.q4-ep:hover .q4-ep-play,
+.q4-ep:focus-visible .q4-ep-play {
+  opacity: 1;
+  transform: scale(1);
+}
+.q4-ep-play-lg {
+  width: 68px;
+  height: 68px;
+  opacity: 1;
+  transform: none;
+  inset-inline-start: 24px;
+  bottom: 24px;
+}
+.q4-ep-play-lg svg {
+  width: 26px;
+  height: 26px;
+}
+.q4-ep-title {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+.q4-ep-meta {
+  color: var(--dim);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* الفِردِكت */
+.q4-verdicts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+@media (max-width: 1100px) {
+  .q4-verdicts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .q4-verdicts {
+    grid-template-columns: 1fr;
+  }
+}
+.q4-verdict {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: baseline;
+}
+.q4-verdict-media {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--night-2);
+  margin-bottom: 12px;
+}
+.q4-verdict-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.q4-verdict:hover .q4-verdict-media img {
+  transform: scale(1.04);
+}
+.q4-verdict-score {
+  grid-row: span 2;
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 900;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--lamp);
+  font-variant-numeric: tabular-nums;
+}
+.q4-verdict-title {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.q4-verdict-meta {
+  display: flex;
+  gap: 12px;
+  color: var(--dim);
+  font-size: var(--t-sm);
+}
+.q4-verdict-line {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  color: rgb(236 232 224 / 0.82);
+  font-family: 'Thmanyah Text', serif;
+  line-height: 1.8;
+}
+
+/* جملة القناة */
+.q4-manifesto {
+  padding-top: var(--section);
+}
+.q4-manifesto p {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: clamp(1.7rem, 3.4vw, 2.8rem);
+  line-height: 1.6;
+  max-width: 30ch;
+}
+
+/* الأرشيف */
+.q4-archive {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: start;
+}
+.q4-archive-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.q4-archive-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.q4-archive-media img[data-on='true'] {
+  opacity: 1;
+}
+.q4-archive-list a {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  column-gap: 20px;
+  padding-block: 22px;
+  border-top: 1px solid var(--night-3);
+}
+.q4-archive-list li:last-child a {
+  border-bottom: 1px solid var(--night-3);
+}
+.q4-archive-year {
+  grid-row: span 2;
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 300;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease;
+}
+.q4-archive-list a[aria-current='true'] .q4-archive-year {
+  color: var(--lamp);
+}
+.q4-archive-title {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+.q4-archive-loc {
+  color: var(--dim);
+  font-size: var(--t-sm);
+}
+@media (max-width: 860px) {
+  .q4-archive {
+    grid-template-columns: 1fr;
+  }
+  .q4-archive-media {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+/* المقالات */
+.q4-alist {
+  display: grid;
+}
+.q4-arow {
+  display: grid;
+  grid-template-columns: minmax(160px, 300px) 1fr;
+  gap: clamp(16px, 3vw, 40px);
+  padding-block: 26px;
+  border-top: 1px solid var(--night-3);
+}
+.q4-alist li:last-child .q4-arow {
+  border-bottom: 1px solid var(--night-3);
+}
+.q4-arow-media {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.q4-arow-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q4-arow-body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.q4-arow-cat {
+  color: var(--lamp);
+  font-weight: 500;
+  font-size: var(--t-sm);
+}
+.q4-arow-title {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: var(--t-lg);
+  line-height: 1.35;
+  text-wrap: balance;
+  transition: color 0.2s ease;
+}
+.q4-arow:hover .q4-arow-title {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--lamp);
+  text-underline-offset: 8px;
+  text-decoration-thickness: 2px;
+}
+.q4-arow-ex {
+  font-family: 'Thmanyah Text', serif;
+  color: var(--dim);
+  line-height: 1.8;
+  max-width: 62ch;
+}
+.q4-arow-meta {
+  color: var(--dim);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .q4-arow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══ الصفحات ══ */
+.q4-page {
+  padding-bottom: var(--section);
+}
+.q4-page-head {
+  padding-top: clamp(140px, 18vh, 200px);
+  padding-bottom: 40px;
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.q4-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 32px;
+}
+.q4-filters button {
+  height: 42px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--dim);
+  box-shadow: inset 0 0 0 1px var(--night-3);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.q4-filters button:hover {
+  color: var(--screen);
+}
+.q4-filters button[aria-pressed='true'] {
+  background: var(--screen);
+  color: #1b2130;
+  box-shadow: none;
+}
+.q4-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: end;
+  padding-bottom: 56px;
+}
+.q4-feature-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.q4-feature-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q4-feature-text {
+  display: grid;
+  gap: 12px;
+}
+@media (max-width: 860px) {
+  .q4-feature {
+    grid-template-columns: 1fr;
+  }
+}
+.q4-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+@media (max-width: 1000px) {
+  .q4-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .q4-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.q4-empty {
+  padding-block: 40px;
+  color: var(--dim);
+}
+.q4-shorts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+.q4-short {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-align: start;
+  isolation: isolate;
+}
+.q4-short img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q4-short::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(27 33 48 / 0.92), rgb(27 33 48 / 0) 55%);
+}
+.q4-short span {
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 14px;
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+/* الحكايات */
+.q4-tales {
+  display: grid;
+  gap: clamp(56px, 8vw, 110px);
+  padding-top: 24px;
+}
+.q4-tale {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 64px);
+  align-items: center;
+}
+.q4-tale:nth-child(even) .q4-tale-media {
+  order: 2;
+}
+.q4-tale-media {
+  margin: 0;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.q4-tale-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q4-tale-text {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.q4-tale-text p {
+  font-family: 'Thmanyah Text', serif;
+  line-height: 1.85;
+  color: rgb(236 232 224 / 0.86);
+  max-width: 48ch;
+}
+.q4-tale-year {
+  font-family: 'Thmanyah Display', serif !important;
+  font-weight: 300;
+  font-size: clamp(3rem, 6vw, 4.6rem);
+  line-height: 1;
+  color: var(--lamp) !important;
+  font-variant-numeric: tabular-nums;
+}
+.q4-tale-text .q4-tale-loc {
+  font-family: 'Thmanyah Sans', sans-serif;
+  color: var(--dim);
+  font-size: var(--t-sm);
+}
+@media (max-width: 860px) {
+  .q4-tale {
+    grid-template-columns: 1fr;
+  }
+  .q4-tale:nth-child(even) .q4-tale-media {
+    order: 0;
+  }
+}
+.q4-lenses dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 28px 0 0;
+}
+.q4-lenses dt {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: var(--t-lg);
+  padding-top: 18px;
+  border-top: 2px solid var(--lamp);
+}
+.q4-lenses dd {
+  margin: 10px 0 0;
+  font-family: 'Thmanyah Text', serif;
+  line-height: 1.85;
+  color: var(--dim);
+}
+@media (max-width: 860px) {
+  .q4-lenses dl {
+    grid-template-columns: 1fr;
+  }
+}
+.q4-reader {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: var(--night);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.q4-reader:not([open]) {
+  display: none;
+}
+.q4-reader-media {
+  margin: 0;
+  background: var(--bar);
+}
+.q4-reader-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q4-reader-text {
+  overflow-y: auto;
+  padding: clamp(24px, 5vw, 64px);
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.q4-reader-text > p {
+  font-family: 'Thmanyah Text', serif;
+  line-height: 2;
+  max-width: 60ch;
+}
+.q4-reader-text .q4-close {
+  justify-self: end;
+}
+.q4-reader-where {
+  color: var(--lamp);
+  font-family: 'Thmanyah Sans', sans-serif !important;
+  font-weight: 500;
+}
+.q4-reader-note {
+  color: var(--dim);
+  font-size: var(--t-sm);
+}
+.q4-reader-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 860px) {
+  .q4-reader {
+    grid-template-columns: 1fr;
+    grid-template-rows: 36vh 1fr;
+  }
+}
+
+/* المقال */
+.q4-alead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: end;
+  padding-bottom: 48px;
+}
+.q4-alead-media {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--night-2);
+}
+.q4-alead-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q4-alead-text {
+  display: grid;
+  gap: 12px;
+}
+.q4-alead:hover .q4-h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--lamp);
+  text-underline-offset: 10px;
+  text-decoration-thickness: 2px;
+}
+@media (max-width: 860px) {
+  .q4-alead {
+    grid-template-columns: 1fr;
+  }
+}
+.q4-article-head {
+  padding-top: clamp(130px, 16vh, 180px);
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 900px;
+}
+.q4-article-title {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+}
+.q4-article-cover {
+  margin-block: 48px;
+  aspect-ratio: 21 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.q4-article-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q4-article-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 64px;
+}
+@media (max-width: 1000px) {
+  .q4-article-grid {
+    grid-template-columns: 1fr;
+  }
+  .q4-toc {
+    display: none !important;
+  }
+}
+.q4-prose {
+  max-width: 68ch;
+  font-family: 'Thmanyah Text', serif;
+  font-size: 1.2rem;
+  line-height: 2.05;
+  color: #dcd8d0;
+}
+.q4-prose > * + * {
+  margin-top: 1.2em;
+}
+.q4-prose h2 {
+  font-family: 'Thmanyah Display', serif;
+  font-size: 1.9rem;
+  margin-top: 1.8em;
+  color: var(--screen);
+  scroll-margin-top: 100px;
+}
+.q4-prose h3 {
+  font-family: 'Thmanyah Display', serif;
+  font-size: 1.45rem;
+  margin-top: 1.5em;
+  scroll-margin-top: 100px;
+}
+.q4-prose a {
+  color: var(--lamp);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.q4-prose blockquote {
+  margin-inline: 0;
+  padding-inline-start: 22px;
+  border-inline-start: 3px solid var(--lamp);
+  font-family: 'Thmanyah Display', serif;
+  font-size: 1.45rem;
+  line-height: 1.7;
+  color: var(--screen);
+}
+.q4-prose img {
+  width: 100%;
+  border-radius: var(--radius);
+}
+.q4-prose ul {
+  list-style: disc;
+  padding-inline-start: 1.4em;
+}
+.q4-prose ol {
+  list-style: decimal;
+  padding-inline-start: 1.4em;
+}
+.q4-tags {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2.4em !important;
+}
+.q4-tags li {
+  padding: 4px 14px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--night-3);
+  font-family: 'Thmanyah Sans', sans-serif;
+  font-size: var(--t-sm);
+  color: var(--dim);
+}
+.q4-toc {
+  position: sticky;
+  top: 110px;
+  align-self: start;
+  display: grid;
+}
+.q4-toc p {
+  font-weight: 700;
+  font-size: var(--t-sm);
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+.q4-toc a {
+  padding-block: 7px;
+  font-size: 0.92rem;
+  color: var(--dim);
+  border-inline-start: 2px solid var(--night-3);
+}
+.q4-toc a[aria-current='true'] {
+  color: var(--screen);
+  border-color: var(--lamp);
+}
+
+/* أون إير: جدول عرض */
+.q4-schedule {
+  margin: 24px 0 40px;
+}
+.q4-schedule button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3rem 160px 1fr auto auto;
+  align-items: center;
+  gap: 20px;
+  padding-block: 16px;
+  border-top: 1px solid var(--night-3);
+  text-align: start;
+}
+.q4-schedule li:last-child button {
+  border-bottom: 1px solid var(--night-3);
+}
+.q4-schedule img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.q4-schedule-n {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 300;
+  font-size: 2rem;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.q4-schedule-title {
+  font-family: 'Thmanyah Display', serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+.q4-schedule button:hover .q4-schedule-title {
+  color: var(--lamp);
+}
+.q4-schedule-meta {
+  color: var(--dim);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .q4-schedule button {
+    grid-template-columns: 2rem 110px 1fr;
+  }
+  .q4-schedule-meta {
+    display: none;
+  }
+}
+
+/* الكتب */
+.q4-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 48px 32px;
+  margin-top: 28px;
+}
+.q4-book {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.q4-book img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 24px 50px rgb(5 8 14 / 0.5);
+  margin-bottom: 10px;
+}
+.q4-book p {
+  color: var(--dim);
+  font-family: 'Thmanyah Text', serif;
+  line-height: 1.8;
+}
+.q4-book .q4-book-author {
+  color: var(--lamp);
+  font-family: 'Thmanyah Sans', sans-serif;
+}
+.q4-book-rating {
+  font-family: 'Thmanyah Sans', sans-serif !important;
+  font-size: var(--t-sm);
+}
+
+/* ══ الفوتر ══ */
+.q4-footer {
+  margin-top: var(--section);
+  padding-block: 64px calc(48px + env(safe-area-inset-bottom, 0px));
+  background: #161b28;
+}
+.q4-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 48px;
+}
+.q4-footer-brand {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.q4-footer-logo {
+  width: 170px;
+  height: auto;
+  color: var(--screen);
+}
+.q4-footer-brand p {
+  color: var(--dim);
+}
+.q4-footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 32px;
+}
+.q4-footer-links a {
+  display: inline-block;
+  padding-block: 6px;
+  color: rgb(236 232 224 / 0.82);
+}
+.q4-footer-links a:hover {
+  color: var(--screen);
+  text-decoration: underline;
+  text-decoration-color: var(--lamp);
+  text-underline-offset: 6px;
+}
+.q4-footer-copy {
+  margin-top: 48px;
+  color: var(--dim);
+  font-size: var(--t-sm);
+}
+@media (max-width: 760px) {
+  .q4-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}

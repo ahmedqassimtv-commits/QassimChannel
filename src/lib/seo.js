@@ -99,8 +99,9 @@ function decode(s) {
 export function metaForPath(rawPath) {
   const path = stripSlash(rawPath || '/')
   // الموقع الجديد (تجربة): نفس بيانات الصفحة الأصلية بس مخفية عن جوجل
-  if (path === '/v3' || path.startsWith('/v3/')) {
-    const base = metaForPath(path.slice(3) || '/')
+  if (/^\/v[34](\/|$)/.test(path)) {
+    const rest = path.slice(3) || '/'
+    const base = metaForPath(rest === '/on-air' ? '/masaha/on-air' : rest === '/books' ? '/masaha/books' : rest)
     return { ...base, noindex: true, canonical: undefined }
   }
   const known = ROUTE_META[path]

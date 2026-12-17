@@ -39,8 +39,9 @@ const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
 const LabNav = lazy(() => import('./pages/LabNav.jsx'))
 const HomeLab = lazy(() => import('./pages/HomeLab.jsx'))
 const V3Root = lazy(() => import('./pages/v3/V3Root.jsx'))
+const V4Root = lazy(() => import('./pages/v4/V4Root.jsx'))
 // الموقع الجديد (تجربة): له شِل خاص بيه وسكرول خاص بيه
-const isV3Path = () => window.location.pathname.startsWith('/v3')
+const isV3Path = () => /^\/v[34](\/|$)/.test(window.location.pathname)
 
 // الرئيسية: في وضع التجربة بتبقى الجديدة
 function HomeRoute() {
@@ -188,6 +189,7 @@ function V3Shell() {
   useRouteMeta(pathname)
   return (
     <Routes>
+      <Route path="/v4/*" element={<V4Root />} />
       <Route path="*" element={<V3Root />} />
     </Routes>
   )
