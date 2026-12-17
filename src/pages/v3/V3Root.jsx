@@ -32,36 +32,36 @@ export default function V3Root() {
     <div className="qz3" data-qz-silent>
       <StageCanvas />
       <div className="qz3-content">
-        <section className="qz3-hero" data-section-theme="dark">
+        <section className="qz3-hero" data-section-theme="dark" data-gl-bg="home">
           <div>
             <BrandLogo className="qz3-hero-logo" />
-            <p className="qz3-kicker">المرحلة الأولى · المسرح والخلفية الحية</p>
-            <p className="qz3-lead">حرّك الماوس على الخلفية: الخطوط بتنحني وبتسيل وراه، وأثره بيلوّن الأرضية ويختفي في ثانية.</p>
+            <p className="qz3-kicker">المرحلة الأولى · المسرح والخلفية الزجاجية</p>
+            <p className="qz3-lead">نفس خلفيات الموقع، بس الزجاج المضلّع بقى حقيقي: حرّك الماوس والزجاج يتموّج ويلقط نور.</p>
           </div>
         </section>
 
-        <section className="qz3-section" data-section-theme="light">
+        <section className="qz3-section" data-section-theme="dark" data-gl-bg="movies">
           <div className="qz3-card qz-cut">
-            <h2 className="qz3-big">قسم فاتح</h2>
-            <p className="qz3-lead">لما القسم الفاتح يوصل نص الشاشة، الأرضية كلها بتقلب لدرجة فاتحة بنعومة.</p>
+            <h2 className="qz3-big">خلفية الأفلام</h2>
+            <p className="qz3-lead">كل قسم ليه صورته زي الموقع الحالي. لما القسم يوصل نص الشاشة، الصورة الجديدة بتدوب فوق القديمة.</p>
           </div>
         </section>
 
-        <section className="qz3-section" data-section-theme="dark">
+        <section className="qz3-section" data-section-theme="dark" data-gl-bg="series">
           <div className="qz3-card qz-cut">
-            <h2 className="qz3-big">ورجعنا للداكن</h2>
-            <p className="qz3-lead">السكرول ناعم ومربوط بنفس ساعة الرسم، فمفيش تقطيع بين الحركة والصفحة.</p>
+            <h2 className="qz3-big">خلفية المسلسلات</h2>
+            <p className="qz3-lead">كل شريحة زجاج عدسة بتكسر الصورة اللي وراها، وعلى حرفها لمعة رفيعة وظل.</p>
           </div>
         </section>
 
-        <section className="qz3-section" data-section-theme="light">
+        <section className="qz3-section" data-section-theme="dark" data-gl-bg="stories">
           <div className="qz3-card qz-cut">
             <h2 className="qz3-big">جرّب الثيمات</h2>
-            <p className="qz3-lead">من الشريط تحت: أخضر، أحمر، ذهبي. كل الألوان في الرسم بتتحرك لبعض في أقل من نص ثانية.</p>
+            <p className="qz3-lead">من الشريط تحت: أخضر، أحمر، ذهبي. الصبغة بتتحرك لبعض في أقل من نص ثانية.</p>
           </div>
         </section>
 
-        <section className="qz3-section" data-section-theme="dark">
+        <section className="qz3-section" data-section-theme="dark" data-gl-bg="home">
           <div className="qz3-card qz-cut">
             <h2 className="qz3-big">الجاي</h2>
             <p className="qz3-lead">صورة أحمد بعمق حقيقي، والكاب اللي بيظهر بأثر الماوس، وشاشة البداية باللوجو.</p>

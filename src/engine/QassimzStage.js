@@ -1,20 +1,21 @@
 import * as THREE from 'three'
 import gsap from 'gsap'
 import FluidCursorPass from './FluidCursorPass.js'
-import TopographicBgPass from './TopographicBgPass.js'
+import GlassFractalBgPass from './GlassFractalBgPass.js'
 import { PALETTES, paletteOf } from './palette.js'
 import { scrollState } from './SmoothScroll.js'
 
 /* ══ QassimzStage — مسرح WebGL واحد للموقع كله ═════════════════════════════
    - لوحة رسم واحدة ثابتة (canvas.qz-gl-canvas) وراء المحتوى، ومُعالج واحد.
    - الساعة: gsap.ticker (نفس ساعة السكرول الناعم)، وبتقف لما التاب يستخبى.
-   - الطبقات (passes) بتترسم بالترتيب: الخلفية التضاريسية ← المشاهد.
+   - الطبقات (passes) بتترسم بالترتيب: خلفية الزجاج المضلّع ← المشاهد.
    - مزامنة DOM ← WebGL: أي عنصر عليه data-gl-target بيتسجل بـ track()؛
      كاميرا Orthographic بوحدات البكسل، فالمربع في الـ GL بيطابق مكان العنصر
      بالظبط وهو بيتحرك مع السكرول. العناصر برا الشاشة بتتعلّم isRendering=false.
    - applyTheme(name): ألوان الثيم كـ THREE.Color مشتركة بين كل الشيدرز،
      بتتحرك بـ gsap في 0.45 ثانية.
-   - data-section-theme="light|dark": القسم اللي في نص الشاشة بيحدد uDark. */
+   - data-section-theme="light|dark": القسم اللي في نص الشاشة بيحدد uDark.
+   - data-gl-bg="home|movies|...": القسم اللي في نص الشاشة بيختار صورة الزجاج. */
 
 let instance = null
 
@@ -45,7 +46,7 @@ export default class QassimzStage {
   }
 
   /* ── تركيب/فك ─────────────────────────────────────────────────────────── */
-  mount(canvas, { theme = 'green', fluid = true } = {}) {
+  mount(canvas, { theme = 'green', fluid = true, section = 'home' } = {}) {
     this.users += 1
     if (this.renderer) return this
     try {
@@ -77,8 +78,10 @@ export default class QassimzStage {
     this.blackTexture.needsUpdate = true
 
     if (fluid) this.fluid = new FluidCursorPass(r)
-    this.bg = new TopographicBgPass(this)
+    this.bg = new GlassFractalBgPass(this)
     this.add(this.bg)
+    this.bg.setSection(section)
+    this.bg.preloadAll()
 
     this.applyTheme(theme, { instant: true })
     this.resize()
@@ -127,7 +130,10 @@ export default class QassimzStage {
     this.sectionIo = new IntersectionObserver(
       (entries) => {
         for (const en of entries) {
-          if (en.isIntersecting) this.setDark(en.target.dataset.sectionTheme !== 'light')
+          if (!en.isIntersecting) continue
+          const d = en.target.dataset
+          if (d.sectionTheme) this.setDark(d.sectionTheme !== 'light')
+          if (d.glBg) this.setBackground(d.glBg)
         }
       },
       { rootMargin: '-50% 0px -50% 0px' },
@@ -207,10 +213,15 @@ export default class QassimzStage {
     object3d.position.y = -(t.rect.y + t.rect.height / 2)
   }
 
+  /* خلفية القسم (home / videos / movies ...) */
+  setBackground(key) {
+    this.bg?.setSection(key)
+  }
+
   /* ── الأقسام الفاتحة/الداكنة ─────────────────────────────────────────── */
   observeSections(root = document) {
     if (!this.sectionIo) return () => {}
-    const els = [...root.querySelectorAll('[data-section-theme]')]
+    const els = [...root.querySelectorAll('[data-section-theme], [data-gl-bg]')]
     els.forEach((el) => this.sectionIo.observe(el))
     return () => els.forEach((el) => this.sectionIo?.unobserve(el))
   }
