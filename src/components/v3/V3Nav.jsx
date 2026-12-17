@@ -120,7 +120,11 @@ export default function V3Nav() {
     const onResize = () => move(active(), true)
     window.addEventListener('resize', onResize)
     document.fonts?.ready.then(onResize)
+    // الشريط بيتفرد بحركة: نعيد القياس مع كل تغيير في عرضه
+    const ro = new ResizeObserver(onResize)
+    if (links) ro.observe(links)
     return () => {
+      ro.disconnect()
       cancelAnimationFrame(id)
       links?.removeEventListener('pointerover', over)
       links?.removeEventListener('pointerleave', leave)
