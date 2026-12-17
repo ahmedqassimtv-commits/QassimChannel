@@ -26,6 +26,7 @@
 
 /about-ahmed/*
   X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'self'
 
 /lab
   X-Robots-Tag: noindex, nofollow

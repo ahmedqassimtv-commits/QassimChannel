@@ -243,7 +243,7 @@ html.qz-theme-switching .scroll-indicator-bar {
     filter 0.45s ease;
 }
 
-/* إخفاء نافبار لاندو الأصلي بصرياً حتى لا يتداخل مع الجزيرة الزجاجية لقاسمز */
+/* إخفاء شريط التنقل الداخلي حتى لا يتداخل مع شريط قاسمز الزجاجي الرئيسي */
 .nav {
   visibility: hidden !important;
   opacity: 0 !important;
@@ -848,7 +848,7 @@ canvas[data-rive-file='btn-ui'],
 img[src*='qz-signature.svg'],
 img[src*='qz-mark.svg'],
 img[src*='qz-wordmark.svg'],
-img[src*='blobs_footer'] {
+img[src*='footer-pattern.svg'] {
   filter: var(--qz-rive-accent-filter);
   transition: filter 0.45s ease;
 }

@@ -1,10 +1,20 @@
 /* ══════════════════════════════════════════════════════════════════════
    QASSIMZ THEME BRIDGE — صفحة «عن أحمد»
-   يقرأ ثيم قاسمز الحالي (green | red | gold) ويضبط ألوان WebGL و CSS
-   قبل تشغيل lando.gold-v3.js، مع الحفاظ على تباين وتأثيرات مشهد البورتريه
-   والخوذة ثلاثية الأبعاد (headScene) كما في الملف الأصلي تماماً.
+   يقرأ ثيم قاسمز الحالي (green | red | gold) ويضبط ألوان المشاهد والخطوط
+   قبل تشغيل qassimz-engine.js، ويوجه الزيارات المباشرة نحو /masaha/ahmed.
    ══════════════════════════════════════════════════════════════════════ */
 ;(function () {
+  try {
+    var host = window.location.hostname
+    if (
+      (host === 'qassimz.com' || host === 'www.qassimz.com') &&
+      window.top === window.self
+    ) {
+      window.location.replace('/masaha/ahmed')
+      return
+    }
+  } catch (_) {}
+
   var STORAGE_KEY = 'qassimz:theme'
   var VALID_THEMES = { green: true, red: true, gold: true }
 

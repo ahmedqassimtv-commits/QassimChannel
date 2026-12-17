@@ -64,6 +64,7 @@ export default defineConfig({
 
   build: {
     // Vite 8 uses OXC/Rolldown — minify default is 'oxc'
+    sourcemap: false,
     cssCodeSplit: true,
     rolldownOptions: {
       output: {
