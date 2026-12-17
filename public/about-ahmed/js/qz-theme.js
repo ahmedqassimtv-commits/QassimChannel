@@ -203,4 +203,139 @@
     },
     true,
   )
+
+  // ── حركات توقيع «أحمد» مع السكرول + حركة تمرير نصوص الروابط العربية ──
+  function initSignatureAnimations() {
+    var sigs = document.querySelectorAll('svg.qz-sig-draw')
+    if (!sigs.length) return
+    var reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    var scrollSigs = []
+
+    sigs.forEach(function (svg) {
+      var paths = Array.prototype.slice.call(svg.querySelectorAll('path.qz-sig-p'))
+      var meta = paths.map(function (p) {
+        var len = 0
+        try {
+          len = p.getTotalLength()
+        } catch (_) {
+          len = 220
+        }
+        if (reduced) {
+          p.style.strokeDasharray = 'none'
+          p.style.strokeDashoffset = '0'
+        } else {
+          p.style.strokeDasharray = len + ' ' + len
+          p.style.strokeDashoffset = String(len)
+        }
+        return { el: p, len: len }
+      })
+
+      if (reduced) return
+
+      var mode = svg.getAttribute('data-qz-sig')
+      if (mode === 'scroll') {
+        scrollSigs.push({ svg: svg, meta: meta })
+      } else if (mode === 'play') {
+        var playDraw = function (draw) {
+          meta.forEach(function (item, idx) {
+            item.el.style.transition = draw
+              ? 'stroke-dashoffset ' +
+                (idx === 2 ? '0.95s' : '0.42s') +
+                ' cubic-bezier(0.65, 0.05, 0, 1) ' +
+                (idx * 0.16) +
+                's'
+              : 'stroke-dashoffset 0.25s ease'
+            item.el.style.strokeDashoffset = draw ? '0' : String(item.len)
+          })
+        }
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                playDraw(entry.isIntersecting)
+              })
+            },
+            { threshold: 0.2 },
+          )
+          io.observe(svg)
+        } else {
+          playDraw(true)
+        }
+      }
+    })
+
+    if (scrollSigs.length && !reduced) {
+      var heroTrack = document.querySelector('[data-gl-track="head"]')
+      var ticking = false
+      var updateScrollSigs = function () {
+        ticking = false
+        var vh = window.innerHeight || 900
+        var progress = 0
+        if (heroTrack) {
+          var rect = heroTrack.getBoundingClientRect()
+          var start = vh * 0.15
+          var span = Math.max(vh * 0.95, 1)
+          progress = Math.max(0, Math.min(1, (-rect.top - start) / span))
+        } else {
+          progress = Math.max(0, Math.min(1, window.scrollY / Math.max(vh, 1)))
+        }
+
+        scrollSigs.forEach(function (entry) {
+          var total = entry.meta.reduce(function (acc, m) {
+            return acc + m.len
+          }, 0)
+          var drawn = progress * total
+          var cursor = 0
+          entry.meta.forEach(function (m) {
+            var local = Math.max(0, Math.min(m.len, drawn - cursor))
+            m.el.style.strokeDashoffset = String(m.len - local)
+            cursor += m.len
+          })
+        })
+      }
+
+      var onScroll = function () {
+        if (!ticking) {
+          ticking = true
+          window.requestAnimationFrame(updateScrollSigs)
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', onScroll, { passive: true })
+      updateScrollSigs()
+    }
+  }
+
+  function initArabicHoverLinks() {
+    var links = document.querySelectorAll('[data-anim="text-hover"]')
+    links.forEach(function (link) {
+      if (link.dataset.qzRollReady === '1') return
+      var labelEl = link.querySelector('.btn-text')
+      if (!labelEl) return
+      var raw = (labelEl.textContent || '').replace(/\s+/g, ' ').trim()
+      if (!raw) return
+      link.dataset.qzRollReady = '1'
+      labelEl.removeAttribute('split-text')
+      labelEl.innerHTML =
+        '<span class="qz-roll">' +
+        '<span class="qz-roll-a"></span>' +
+        '<span class="qz-roll-b" aria-hidden="true"></span>' +
+        '</span>'
+      labelEl.querySelector('.qz-roll-a').textContent = raw
+      labelEl.querySelector('.qz-roll-b').textContent = raw
+    })
+  }
+
+  function bootCustomMotion() {
+    initArabicHoverLinks()
+    initSignatureAnimations()
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootCustomMotion)
+  } else {
+    bootCustomMotion()
+  }
 })()

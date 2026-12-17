@@ -726,7 +726,34 @@ div {
   }
 }
 
-/* توقيع «أحمد» في الفوتر والمشاهد الأخرى بدون تمطيط */
+/* توقيع «أحمد» المتحرك مع السكرول وفي الفوتر بدون تمطيط */
+.footer-rive-w {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qz-sig-draw {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--color--lime);
+  overflow: visible;
+}
+
+.qz-sig-draw.is-footer-sig {
+  max-width: 12.5rem;
+  max-height: 4.8rem;
+  margin-inline: auto;
+}
+
+.qz-sig-draw.is-scroll-sig {
+  width: min(84vw, 34rem);
+  max-height: 14rem;
+  margin-inline: auto;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.35));
+}
+
 .footer-rive-w img.is-footer-rive,
 img[src*='qz-signature.svg'] {
   opacity: 1 !important;
@@ -738,7 +765,69 @@ img[src*='qz-signature.svg'] {
   margin-inline: auto;
 }
 
-/* إخفاء رسوم Rive القديمة للعلامة السابقة */
+/* ══════════════════════════════════════════════════════════════════════
+   حركة تمرير النصوص العربية للروابط والأزرار بدون أي خطوط أو قص سفلي/علوي
+   ══════════════════════════════════════════════════════════════════════ */
+[split-text].btn-text,
+.btn-text {
+  text-shadow: none !important;
+  text-decoration: none !important;
+}
+
+.text-clip-w {
+  -webkit-clip-path: none !important;
+  clip-path: none !important;
+  overflow: visible !important;
+}
+
+.text-link-w,
+.btn-w {
+  text-decoration: none !important;
+}
+
+.qz-roll {
+  display: inline-grid;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1.45;
+  padding-block: 0.06em;
+  vertical-align: middle;
+}
+
+.qz-roll-a,
+.qz-roll-b {
+  grid-area: 1 / 1;
+  display: block;
+  will-change: transform;
+  transition:
+    transform 0.44s cubic-bezier(0.65, 0.05, 0, 1),
+    color 0.3s ease;
+}
+
+.qz-roll-b {
+  transform: translateY(125%);
+  color: var(--color--lime);
+}
+
+.btn-w[data-theme='lime'] .qz-roll-b,
+[data-theme='lime'] .qz-roll-b {
+  color: currentColor;
+}
+
+[data-anim='text-hover']:hover .qz-roll-a,
+[data-anim='text-hover']:focus-visible .qz-roll-a {
+  transform: translateY(-125%);
+}
+
+[data-anim='text-hover']:hover .qz-roll-b,
+[data-anim='text-hover']:focus-visible .qz-roll-b {
+  transform: translateY(0%);
+}
+
+/* إخفاء أي خطوط/فواصل علوية أو سفلية غير مرغوبة */
+.scroll-indicator-w,
+.scroll-indicator-bar,
+.home-hero-next-race-w,
 canvas[data-rive-artboard='phrase_on'],
 canvas[data-rive-artboard='collabs'],
 canvas[data-rive-artboard='off-icons'],
