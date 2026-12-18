@@ -6,6 +6,7 @@ import { buildSearchIndex, normalizeAr } from '../nav/searchIndex.js'
 import { useCinema } from '../qz/CinemaPlayer.jsx'
 import { A4 } from './Ui4.jsx'
 import NotchDock from './NotchDock.jsx'
+import { Icon } from './icons.jsx'
 import { sectionOf, toV4 } from './routes.js'
 
 /* ══ النافبار ═════════════════════════════════════════════════════════════
@@ -143,41 +144,16 @@ function MenuDialog({ open, onClose, active }) {
   )
 }
 
-const ic = (d) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    {d}
-  </svg>
-)
-const ICONS = {
-  home: ic(<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />),
-  videos: ic(
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="3" />
-      <path d="m10 9.2 5 2.8-5 2.8z" />
-    </>,
-  ),
-  verdict: ic(<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" />),
-  stories: ic(
-    <>
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
-      <path d="m3.5 16 5-4.5 4 3.5 3-2.5 5 4" />
-      <circle cx="15.5" cy="9" r="1.6" />
-    </>,
-  ),
-  articles: ic(
-    <>
-      <path d="M6 3.5h9l3.5 3.5V20a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z" />
-      <path d="M9 10h6M9 13.5h6M9 17h4" />
-    </>,
-  ),
-  more: ic(
-    <>
-      <circle cx="7" cy="7" r="1.6" />
-      <circle cx="17" cy="7" r="1.6" />
-      <circle cx="7" cy="17" r="1.6" />
-      <circle cx="17" cy="17" r="1.6" />
-    </>,
-  ),
+// الوضع حسب عرض الشاشة: موبايل (الشريط تحت) / تابلت / كمبيوتر (الشريط فوق)
+function useDevice() {
+  const get = () => (window.innerWidth < 640 ? 'phone' : window.innerWidth < 1100 ? 'tablet' : 'desktop')
+  const [d, setD] = useState(get)
+  useEffect(() => {
+    const on = () => setD(get())
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return d
 }
 
 export default function Nav4() {
@@ -207,34 +183,52 @@ export default function Nav4() {
     return () => window.removeEventListener('qz:search', open)
   }, [])
 
-  const dockActive = { '/': 0, '/videos': 1, '/stories': 3, '/articles': 4, masaha: 5 }[active] ?? -1
+  const device = useDevice()
+  const openMenu = () => setMenu(true)
+  const openSearch = () => setSearch(true)
+
+  // الكمبيوتر والتابلت: كل الأقسام + البحث. الموبايل: الأساسي، والباقي في «المزيد»
+  const wide = [
+    { key: '/', label: 'الرئيسية', to: '/', icon: Icon.home },
+    { key: '/videos', label: 'الفيديوهات', to: '/videos', icon: Icon.videos },
+    { key: 'verdict', label: 'الفِردِكت', to: '/verdict/movies', icon: Icon.verdict },
+    { key: '/stories', label: 'الحكايات', to: '/stories', icon: Icon.stories },
+    { key: '/articles', label: 'المقالات', to: '/articles', icon: Icon.articles },
+    { key: 'ideas', label: 'قاع الأفكار', to: '/ideas', icon: Icon.ideas },
+    { key: 'masaha', label: 'المزيد: أون إير، الكتب، عن أحمد', short: 'المزيد', onClick: openMenu, icon: Icon.more },
+    { key: 'search', label: 'بحث', onClick: openSearch, icon: Icon.search },
+  ]
+  const phone = [
+    { key: '/', label: 'الرئيسية', to: '/', icon: Icon.home },
+    { key: '/videos', label: 'الفيديوهات', to: '/videos', icon: Icon.videos },
+    { key: 'verdict', label: 'الفِردِكت', to: '/verdict/movies', icon: Icon.verdict },
+    { key: '/stories', label: 'الحكايات', to: '/stories', icon: Icon.stories },
+    { key: '/articles', label: 'المقالات', to: '/articles', icon: Icon.articles },
+    { key: 'masaha', label: 'المزيد: قاع الأفكار، أون إير، الكتب، عن أحمد', onClick: openMenu, icon: Icon.more },
+  ]
+  const items = device === 'phone' ? phone : wide
+  const dockActive = items.findIndex((it) => it.key === active)
 
   return (
     <>
-      <header className={`q4-nav${solid ? ' is-solid' : ''}`}>
+      <header className={`q4-nav q4-nav-${device}${solid ? ' is-solid' : ''}`}>
         <Link to="/v4" className="q4-brand" aria-label="قاسمز، الرئيسية">
           <BrandLogo className="q4-brand-logo" />
         </Link>
-        <div className="q4-actions">
-          <button type="button" className="q4-icon" aria-label="بحث" onClick={() => setSearch(true)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="M15.5 15.5 21 21" />
-            </svg>
+        {device === 'phone' && (
+          <button type="button" className="q4-icon" aria-label="بحث" onClick={openSearch}>
+            {Icon.search}
           </button>
-        </div>
+        )}
       </header>
       <NotchDock
+        key={device}
         label="الأقسام"
         active={dockActive}
-        items={[
-          { key: 'home', label: 'الرئيسية', to: '/', icon: ICONS.home },
-          { key: 'videos', label: 'الفيديوهات', to: '/videos', icon: ICONS.videos },
-          { key: 'verdict', label: 'الفِردِكت', to: '/verdict/movies', icon: ICONS.verdict },
-          { key: 'stories', label: 'الحكايات', to: '/stories', icon: ICONS.stories },
-          { key: 'articles', label: 'المقالات', to: '/articles', icon: ICONS.articles },
-          { key: 'more', label: 'المزيد: قاع الأفكار، أون إير، الكتب، عن أحمد', onClick: () => setMenu(true), icon: ICONS.more },
-        ]}
+        items={items}
+        size={device}
+        edge={device === 'phone' ? 'bottom' : 'top'}
+        labels={device === 'desktop'}
       />
       <SearchDialog open={search} onClose={() => setSearch(false)} />
       <MenuDialog open={menu} onClose={() => setMenu(false)} active={active} />

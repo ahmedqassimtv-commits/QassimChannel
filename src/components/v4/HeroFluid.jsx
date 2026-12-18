@@ -75,9 +75,9 @@ export default function HeroFluid({ src }) {
         uCover: { value: new THREE.Vector2(1, 1) },
         uTime: { value: 0 },
         uIn: { value: 0 },
-        uDark: { value: col('#141a27') },
-        uLight: { value: col('#d9d4ca') },
-        uLamp: { value: col('#f2b544') },
+        uDark: { value: col('#0d0c0f') },
+        uLight: { value: col('#e4e3e6') },
+        uLamp: { value: col('#dfe164') },
       },
     })
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)
