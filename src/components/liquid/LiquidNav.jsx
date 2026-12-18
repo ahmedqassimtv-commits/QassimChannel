@@ -8,6 +8,8 @@ import { useCinema } from '../qz/CinemaPlayer.jsx'
 import { playGlassMorph, playGlassTap } from '../../utils/glassSound.js'
 import DaylightThemeSwitch from '../ui/DaylightThemeSwitch.jsx'
 import { setThemeWithWipe, THEME_META, useTheme } from '../../utils/theme.js'
+import { LENS, lensMap, lensAvailable } from './lens.js'
+import { GlassIcon } from './GlassIcon.jsx'
 import { animate, clamp, lerp, LOOK, reducedMotion, smooth, spring, SPRINGS, step } from './physics.js'
 
 /* ══ النافبار السائل — زجاج وحركة مكتوبين من الصفر ══════════════════════
@@ -25,6 +27,43 @@ import { animate, clamp, lerp, LOOK, reducedMotion, smooth, spring, SPRINGS, ste
    الأرقام كلها في physics.js، مقاسة من مكتبة Liquid Glass UI. */
 
 const SEARCH_W = 560
+
+/* بيتابع مقاس الجسم: بيمط الخريطة على طول، وبيعيد حسابها لما المقاس يهدى */
+function useLens(bgRef, imgRef) {
+  const [on] = useState(lensAvailable)
+  useEffect(() => {
+    const el = bgRef.current
+    const fe = imgRef.current
+    if (!on || !el || !fe) return undefined
+    let size = ''
+    let made = ''
+    let timer = 0
+    const make = () => {
+      const [w, h] = size.split('x').map(Number)
+      if (!w || !h || made === size) return
+      made = size
+      fe.setAttribute('href', lensMap(w, h))
+    }
+    const ro = new ResizeObserver(() => {
+      const w = Math.round(el.offsetWidth)
+      const h = Math.round(el.offsetHeight)
+      const next = `${w}x${h}`
+      if (next === size) return
+      size = next
+      fe.setAttribute('width', String(w))
+      fe.setAttribute('height', String(h))
+      if (!made) make()
+      clearTimeout(timer)
+      timer = window.setTimeout(make, 160)
+    })
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      clearTimeout(timer)
+    }
+  }, [on, bgRef, imgRef])
+  return on
+}
 const DROP = 44
 
 export default function LiquidNav({ searchIndex = [] }) {
@@ -40,6 +79,8 @@ export default function LiquidNav({ searchIndex = [] }) {
   const magRef = useRef(null)
   const lightRef = useRef(null)
   const glassBgRef = useRef(null)
+  const lensImgRef = useRef(null)
+  const lens = useLens(glassBgRef, lensImgRef)
   const blobBarRef = useRef(null)
   const blobMenuRef = useRef(null)
   const menuBgRef = useRef(null)
@@ -577,8 +618,16 @@ export default function LiquidNav({ searchIndex = [] }) {
       }
       const inner = (
         <>
-          <Icon aria-hidden="true" className="lq-ico" />
-          <span>{item.label}</span>
+          <span className="qz-nicon lq-ico" data-motion={item.motion} aria-hidden="true">
+            <GlassIcon icon={Icon} />
+          </span>
+          {forMag ? (
+            <span>{item.label}</span>
+          ) : (
+            <span className="qz-roll" data-text={item.label}>
+              <span>{item.label}</span>
+            </span>
+          )}
           {item.children && <ChevronDown aria-hidden="true" className="lq-chev" />}
         </>
       )
@@ -616,9 +665,14 @@ export default function LiquidNav({ searchIndex = [] }) {
     })
 
   return (
-    <header className="lq-nav" dir="rtl" data-tone={tone}>
+    <header className="lq-nav" dir="rtl" data-tone={tone} data-lens={lens ? 'true' : undefined}>
       <svg className="lq-defs" aria-hidden="true" focusable="false">
         <defs>
+          {/* انكسار حقيقي للي ورا الزجاج (كروم وإيدج): خريطة إزاحة بتتحسب لشكل الجسم */}
+          <filter id="lq-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feImage ref={lensImgRef} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" />
+            <feDisplacementMap in="SourceGraphic" in2="map" scale={LENS.scale} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
           {/* «الرقبة السايلة»: بنطمّس الأشكال ونقصّها على حد، فأي شكلين قريبين يسيحوا على بعض */}
           <filter id="lq-goo" x="-20%" y="-20%" width="140%" height="160%" colorInterpolationFilters="sRGB">
             <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b" />
@@ -684,12 +738,16 @@ export default function LiquidNav({ searchIndex = [] }) {
               aria-expanded={menuKey === 'all'}
               onClick={() => (menuKey === 'all' && S.current.menu.open ? closeMenu() : openMenu('all'))}
             >
-              <MenuIcon aria-hidden="true" className="lq-ico" />
+              <span className="lq-ico" aria-hidden="true">
+                <GlassIcon icon={MenuIcon} />
+              </span>
               <span>القائمة</span>
             </button>
             <span className="lq-sep" aria-hidden="true" />
             <button type="button" className="lq-search-btn" aria-label="بحث (Ctrl+K)" onClick={openSearch}>
-              <Search aria-hidden="true" />
+              <span className="lq-ico" aria-hidden="true">
+                <GlassIcon icon={Search} />
+              </span>
               <span className="lq-search-word">بحث</span>
             </button>
             {/* الكلام بلون الاختيار تحت العدسة (ومتكبّر وهي ماشية) */}
@@ -739,7 +797,7 @@ export default function LiquidNav({ searchIndex = [] }) {
                   aria-label={`دوّر في ${label}`}
                   onClick={() => setQuery(label === 'الفِردِكت' ? 'مراجعة' : label.replace('ال', ''))}
                 >
-                  <Icon aria-hidden="true" />
+                  <GlassIcon icon={Icon} />
                 </button>
               )
             })}
@@ -770,7 +828,11 @@ export default function LiquidNav({ searchIndex = [] }) {
                 style={{ '--i': i }}
                 onClick={() => choose(it)}
               >
-                {Icon && <Icon aria-hidden="true" />}
+                {Icon && (
+                  <span className="qz-nicon" data-motion={it.motion} aria-hidden="true">
+                    <GlassIcon icon={Icon} />
+                  </span>
+                )}
                 <span className="lq-menu-text">
                   <b>{it.label ?? it.title}</b>
                   {(it.sub ?? '') && <small>{it.sub}</small>}

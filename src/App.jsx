@@ -3,10 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import GlassBackground from './components/glass/GlassBackground.jsx'
-import GlassNav from './components/nav/GlassNav.jsx'
-import { useTextMotion } from './utils/textMotion.js'
 import LiquidNav from './components/liquid/LiquidNav.jsx'
-import LabBadge from './components/liquid/LabBadge.jsx'
+import CompactNav from './components/liquid/CompactNav.jsx'
 import { useLabNav } from './components/liquid/labMode.js'
 import { buildSearchIndex } from './components/nav/searchIndex.js'
 import FloatingHost from './components/ai/FloatingHost.jsx'
@@ -185,10 +183,6 @@ function AppShell({ lenisRef }) {
   const { pathname } = useLocation()
   // الرئيسية بعرض الشاشة كله (شاشة الفيديو بتكبر لحد الحواف)، والأقسام جواها ليها عرضها
   const isHome = pathname === '/'
-  // حركات الكلام (المسحة والكشف البيضاوي) على عناوين الموقع
-  useTextMotion(pathname)
-  // وضع التجربة (/lab/nav): النافبار السائل المكتوب من الصفر على الموقع كله
-  const labNav = useLabNav()
   const searchIndex = useMemo(buildSearchIndex, [])
   const isImmersive =
     pathname === '/masaha/ahmed' ||
@@ -209,14 +203,8 @@ function AppShell({ lenisRef }) {
       </a>
       <LiquidGlassFilters />
       <GlassBackground />
-      {labNav ? (
-        <>
-          <LiquidNav searchIndex={searchIndex} />
-          <LabBadge />
-        </>
-      ) : (
-        <GlassNav />
-      )}
+      {/* الرئيسية: النافبار الكامل. باقي الأقسام: زرار القايمة بس، عشان هوية كل قسم */}
+      {isHome ? <LiquidNav searchIndex={searchIndex} /> : <CompactNav searchIndex={searchIndex} />}
       <main
         id="main"
         className={
