@@ -295,9 +295,9 @@
   flex-direction: column;
   justify-content: space-between;
   cursor: pointer;
-  transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.26s ease;
+  /* من غير transition على الـ opacity: الدفتر بيختفي من الرف لحظة ما النسخة
+     الطايرة تبدأ، وبيرجع لحظة ما توصل — مفيش نسختين ولا فراغ أبيض */
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .qz-superr-notebook:hover {
@@ -477,6 +477,16 @@
   overscroll-behavior: contain;
 }
 
+/* ستارة ورقية خفيفة ورا الدفتر المفتوح */
+.qz-book3d-veil {
+  position: absolute;
+  inset: 0;
+  background: rgb(250 247 242 / 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+
 /* مسرح الكتاب ثلاثي الأبعاد — نفس نسبة أبعاد الدفتر تماماً (صفحتان 3:3.9 = 6:3.9) */
 .qz-book3d-stage {
   position: relative;
@@ -633,15 +643,25 @@
 .qz-superr-notebook[data-lifted='true'] {
   opacity: 0;
   pointer-events: none;
-  transform: scale(0.94) !important;
 }
 
 @media (max-width: 820px) {
+  /* الموبايل: الصفحتين تحت بعض في عمود بيتسكرول، والصفحة الأولى (العنوان) فوق */
   .qz-book3d-stage {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    width: min(560px, 94vw);
     height: auto;
-    max-height: 82dvh;
+    max-height: 84dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
+    border-radius: 18px;
+  }
+  .qz-book3d-leaf,
+  .qz-book3d-right-static {
+    order: -1;
   }
   .qz-book3d-stage::-webkit-scrollbar {
     display: none;

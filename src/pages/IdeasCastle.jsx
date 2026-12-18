@@ -337,14 +337,28 @@ export default function IdeasCastle() {
   const [originFlight, setOriginFlight] = useState({ x: 0, y: 24, scale: 0.72, rotate: -6 })
   const [newIdeaOpen, setNewIdeaOpen] = useState(false)
 
+  // القفل على خطوتين: الأول الصفحة اليمين بترجع للورقة المتحركة (bookSettled=false)
+  // وبعد ما الفريم ده يترسم بنبدأ الخروج، فالدفتر بيتقفل فعلًا قبل ما يرجع لمكانه
+  // (لو الاتنين في نفس اللحظة، الخروج بياخد آخر شكل والورقة مستخبية فمفيش قفلة).
   const handleCloseBook = () => {
     setBookSettled(false)
-    setSelectedBook(null)
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setSelectedBook(null)
+        // الدفتر في الرف بيرجع يظهر قبل نهاية الرجوع بلحظة (وهو مغطّى بالنسخة الطايرة
+        // في نفس المكان)، فمفيش فريم فاضي بين النسختين
+        window.setTimeout(() => setLiftedBookId(null), 900)
+      }),
+    )
   }
 
   const handleOpenBook = (book, cardEl) => {
     setBookSettled(false)
-    if (cardEl && typeof window !== 'undefined') {
+    // الموبايل: الدفتر بيتفتح كصفحات تحت بعض (من غير قلبة 3D)، فبيطلع بنعومة من تحت
+    // بدل ما يطير من مكان الدفتر
+    if (typeof window !== 'undefined' && window.innerWidth <= 820) {
+      setOriginFlight({ x: 0, y: 48, scale: 0.96, rotate: 0, restRotate: 0, fade: true })
+    } else if (cardEl && typeof window !== 'undefined') {
       const rect = cardEl.getBoundingClientRect()
       const unrotatedW = cardEl.offsetWidth || rect.width
       const stageW = Math.min(920, window.innerWidth * 0.92, (window.innerHeight * 0.8 * 6) / 3.9)
@@ -354,14 +368,23 @@ export default function IdeasCastle() {
       const cardCenterX = rect.left + rect.width / 2
       const cardCenterY = rect.top + rect.height / 2
       const tiltNum = parseFloat(book.tilt || '-5') || 0
+      // زاوية الدفتر الحالية فعلًا (وقت الضغط بيبقى عليه hover فزاويته 0)، عشان
+      // الطيران يبدأ من نفس الشكل اللي إيدك عليه من غير قفزة
+      let nowAngle = tiltNum
+      const m = getComputedStyle(cardEl).transform
+      if (m && m !== 'none') {
+        const v = m.match(/matrix\(([^)]+)\)/)?.[1]?.split(',').map(Number)
+        if (v) nowAngle = Math.round((Math.atan2(v[1], v[0]) * 180) / Math.PI * 10) / 10
+      }
       setOriginFlight({
         x: Math.round(cardCenterX - closedCenterX),
         y: Math.round(cardCenterY - closedCenterY),
         scale: Number(scale.toFixed(4)),
-        rotate: tiltNum,
+        rotate: nowAngle,
+        restRotate: tiltNum,
       })
     } else {
-      setOriginFlight({ x: 0, y: 24, scale: 0.78, rotate: -5 })
+      setOriginFlight({ x: 0, y: 24, scale: 0.78, rotate: -5, restRotate: -5 })
     }
     setLiftedBookId(book.id)
     setSelectedBook(book)
@@ -1040,9 +1063,17 @@ export default function IdeasCastle() {
                   className="qz-superr-modal-backdrop"
                   initial={{ opacity: 1 }}
                   animate={{ opacity: 1 }}
-                  exit={{ opacity: 1, transition: { duration: 0.88 } }}
+                  exit={{ opacity: 1, transition: { duration: 0.98 } }}
                   onClick={handleCloseBook}
                 >
+                  {/* ستارة ورقية خفيفة ورا الدفتر: الكلام اللي تحت ميتلخبطش مع الصفحات */}
+                  <motion.div
+                    className="qz-book3d-veil"
+                    aria-hidden="true"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1, transition: { duration: 0.35 } }}
+                    exit={{ opacity: 0, transition: { delay: 0.45, duration: 0.45 } }}
+                  />
                   <motion.div
                     data-lenis-prevent
                     data-settled={bookSettled ? 'true' : undefined}
@@ -1053,20 +1084,25 @@ export default function IdeasCastle() {
                       y: originFlight.y,
                       scale: originFlight.scale,
                       rotate: originFlight.rotate,
+                      opacity: originFlight.fade ? 0 : 1,
                     }}
                     animate={{
                       x: 0,
                       y: 0,
                       scale: 1,
                       rotate: 0,
-                      transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
+                      opacity: 1,
+                      transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
                     }}
                     exit={{
                       x: originFlight.x,
                       y: originFlight.y,
                       scale: originFlight.scale,
-                      rotate: originFlight.rotate,
-                      transition: { delay: 0.38, duration: 0.48, ease: [0.4, 0, 0.2, 1] },
+                      rotate: originFlight.restRotate ?? originFlight.rotate,
+                      opacity: originFlight.fade ? 0 : 1,
+                      transition: originFlight.fade
+                        ? { duration: 0.32, ease: [0.4, 0, 0.2, 1] }
+                        : { delay: 0.42, duration: 0.52, ease: [0.4, 0, 0.2, 1] },
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -1141,12 +1177,13 @@ export default function IdeasCastle() {
                       animate={{
                         rotateY: 180,
                         z: 2,
-                        transition: { delay: 0.14, duration: 0.66, ease: [0.22, 1, 0.36, 1] },
+                        // الدفتر بيوصل الأول، وبعدين الغلاف بيتفتح
+                        transition: { delay: 0.34, duration: 0.72, ease: [0.3, 0.9, 0.3, 1] },
                       }}
                       exit={{
                         rotateY: 0,
                         z: 2,
-                        transition: { delay: 0, duration: 0.44, ease: [0.4, 0, 0.2, 1] },
+                        transition: { delay: 0, duration: 0.46, ease: [0.5, 0, 0.3, 1] },
                       }}
                       onAnimationComplete={(def) => {
                         if (def && def.rotateY === 180) setBookSettled(true)
