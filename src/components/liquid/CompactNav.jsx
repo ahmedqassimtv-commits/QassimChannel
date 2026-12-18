@@ -50,11 +50,11 @@ export default function CompactNav({ searchIndex = [] }) {
     return r ? `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px` : '40px 40px'
   }
 
-  const openMenu = useCallback((q = '') => {
+  const openMenu = useCallback((q = '', from = null) => {
     const dlg = dlgRef.current
     if (!dlg) return
     clearTimeout(closing.current)
-    dlg.style.setProperty('--from', origin())
+    dlg.style.setProperty('--from', from ?? origin())
     setQuery(q)
     if (!dlg.open) dlg.showModal()
     setOpen(true)
@@ -101,11 +101,15 @@ export default function CompactNav({ searchIndex = [] }) {
       }
     }
     const onAsk = (e) => openMenu(String(e.detail?.query ?? ''))
+    // الأقسام اللي ليها نافبار خاص بيها (أون إير) بتفتح القايمة من زرارها هي
+    const onMenu = (e) => openMenu('', e.detail?.from ?? null)
     window.addEventListener('keydown', onKey)
     window.addEventListener('qz:search', onAsk)
+    window.addEventListener('qz:menu', onMenu)
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('qz:search', onAsk)
+      window.removeEventListener('qz:menu', onMenu)
     }
   }, [openMenu, closeMenu])
 
@@ -132,6 +136,8 @@ export default function CompactNav({ searchIndex = [] }) {
     }
   }, [])
 
+  // أون إير ليها نافبار خاص بيها (فيه زرار القايمة)، فالزرار الطاير بيختفي هناك
+  const ownNav = pathname.startsWith('/masaha/on-air')
   const isHere = (to) => to === pathname || (to !== '/' && pathname.startsWith(`${to}/`))
 
   return (
@@ -148,6 +154,7 @@ export default function CompactNav({ searchIndex = [] }) {
       <button
         ref={btnRef}
         type="button"
+        hidden={ownNav}
         className="qz-cnav-btn"
         aria-label="القائمة"
         aria-haspopup="dialog"
