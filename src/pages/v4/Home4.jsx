@@ -5,6 +5,8 @@ import { articles } from '../../data/articles.js'
 import { stories } from '../../data/stories.js'
 import { useCinema } from '../../components/qz/CinemaPlayer.jsx'
 import { A4, Head4, YtImg, fmtDay } from '../../components/v4/Ui4.jsx'
+import HeroFluid from '../../components/v4/HeroFluid.jsx'
+import Reveal4 from '../../components/v4/Reveal4.jsx'
 
 /* ══ الرئيسية ═════════════════════════════════════════════════════════════
    ١. العرض: أحدث حلقة بعرض الشاشة، وشرايط الشاشة السينمائية بتتفتح مرة
@@ -24,14 +26,15 @@ function Hero() {
     <section className="q4-hero" aria-labelledby="q4-hero-title">
       <div className="q4-hero-media">
         <YtImg id={featured.youtubeId} eager hd />
+        <HeroFluid src={`https://i.ytimg.com/vi/${featured.youtubeId}/maxresdefault.jpg`} />
       </div>
       <span className="q4-letterbox q4-letterbox-top" aria-hidden="true" />
       <span className="q4-letterbox q4-letterbox-bottom" aria-hidden="true" />
       <div className="q4-wrap q4-hero-text">
         <p className="q4-hero-kicker">أحدث حلقة</p>
-        <h1 id="q4-hero-title" className="q4-hero-title">
+        <Reveal4 as="h1" id="q4-hero-title" className="q4-hero-title" scroll={false}>
           {featured.title}
-        </h1>
+        </Reveal4>
         {featured.summary && <p className="q4-hero-sum">{featured.summary}</p>}
         <div className="q4-hero-actions">
           <button type="button" className="q4-btn q4-btn-main" onClick={() => cinema.open(featured)}>
@@ -151,9 +154,9 @@ function Verdict() {
 function Manifesto() {
   return (
     <section className="q4-manifesto q4-wrap" aria-label="عن قاسمز">
-      <p>
+      <Reveal4 as="p" mode="sweep">
         قاسمز مساحة للي بيحب الصورة: كل حلقة بتبدأ بسؤال بصري، وكل مراجعة بتتكتب بعد ما الكادر يتشرّح، وكل حكاية بتتحكي بإيقاع يحترم عينك ووقتك.
-      </p>
+      </Reveal4>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { books } from '../../data/books.js'
+import Reveal4 from '../../components/v4/Reveal4.jsx'
 
 /* ══ الكتب والقصص ═════════════════════════════════════════════════════════ */
 function Shelf({ title, list }) {
@@ -25,7 +26,7 @@ export default function Books4() {
   return (
     <div className="q4-page">
       <header className="q4-page-head q4-wrap">
-        <h1 className="q4-h1">الكتب والقصص</h1>
+        <Reveal4 as="h1" className="q4-h1" mode="sweep" scroll={false}>الكتب والقصص</Reveal4>
         <p className="q4-lead">قراءات غيّرت طريقة الشوف، وقصص مكتوبة بلغة الصورة قبل ما تبقى كلام.</p>
       </header>
       <Shelf title="قراءات" list={books.filter((b) => b.category !== 'قصة')} />

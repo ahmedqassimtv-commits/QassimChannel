@@ -4,6 +4,7 @@ import { YOUTUBE_CONFIG } from '../../data/youtubeConfig.js'
 import { useCinema } from '../../components/qz/CinemaPlayer.jsx'
 import { YtImg, fmtDay } from '../../components/v4/Ui4.jsx'
 import { EpisodeCard } from './Home4.jsx'
+import Reveal4 from '../../components/v4/Reveal4.jsx'
 
 /* ══ الفيديوهات ═══════════════════════════════════════════════════════════ */
 const FILTERS = ['الكل', 'حلقات', 'وثائقيات', 'لقطات قصيرة']
@@ -21,7 +22,7 @@ export default function Videos4() {
   return (
     <div className="q4-page">
       <header className="q4-page-head q4-wrap">
-        <h1 className="q4-h1">الفيديوهات</h1>
+        <Reveal4 as="h1" className="q4-h1" mode="sweep" scroll={false}>الفيديوهات</Reveal4>
         <p className="q4-lead">أفلام وثائقية، حلقات تحليلية، ولقطات قصيرة تتشاف بتأنٍ. اضغط على أي فيديو يفتح في شاشة السينما.</p>
         <a className="q4-link" href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">
           القناة على يوتيوب

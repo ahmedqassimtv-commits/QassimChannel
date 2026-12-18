@@ -431,6 +431,18 @@ html.q4-root body {
   height: 100%;
   object-fit: cover;
 }
+/* الصورة بالأبيض والأسود والألوان بتظهر بأثر الماوس (WebGL فوق الصورة العادية) */
+.q4-hero-fluid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.q4-hero-fluid[data-ready='true'] {
+  opacity: 1;
+}
 /* قراية الكلام فوق الصورة: ضلمة من تحت ومن ناحية الكلام بس */
 .q4-hero::after {
   content: '';
@@ -443,7 +455,8 @@ html.q4-root body {
     linear-gradient(to bottom, rgb(12 16 25 / 0.55) 0%, rgb(12 16 25 / 0) 22%);
 }
 .q4-hero-text {
-  padding-bottom: clamp(56px, 9vh, 110px);
+  /* فوق الشريط السائل اللي تحت */
+  padding-bottom: calc(max(clamp(56px, 9vh, 110px), 120px) + env(safe-area-inset-bottom, 0px));
   display: grid;
   justify-items: start;
   gap: 18px;
@@ -1393,5 +1406,175 @@ html.q4-root body {
 @media (max-width: 760px) {
   .q4-footer-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* ══ الشريط السائل تحت (نفس شكل الفيديو بالظبط: فحمي، حافة فاتحة، أصفر ليموني) ══ */
+.q4-dock {
+  --dock-icon: #a5a4a7;
+  --dock-accent: #dfe164;
+  position: fixed;
+  z-index: var(--z-nav);
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  filter: drop-shadow(0 16px 30px rgb(0 0 0 / 0.55));
+}
+.q4-dock-glass {
+  position: absolute;
+  inset: 0;
+  /* لمعة فاتحة على الشمال، وغامق في النص، ورجوع خفيف يمين */
+  background: linear-gradient(90deg, rgb(66 65 68 / 0.94) 0%, rgb(44 43 46 / 0.93) 14%, rgb(30 29 32 / 0.93) 38%, rgb(31 30 33 / 0.93) 70%, rgb(40 39 42 / 0.93) 100%);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+.q4-dock-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.q4-dock-stroke {
+  fill: none;
+  stroke: url(#q4-dock-rim);
+  stroke-width: 1.2;
+}
+.q4-dock-bubble {
+  fill: url(#q4-dock-bub);
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 1;
+}
+.q4-dock-bubble-icon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--dock-accent);
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+.q4-dock-bubble-icon svg,
+.q4-dock-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.q4-dock-items li {
+  position: absolute;
+}
+.q4-dock-items :is(a, button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--dock-icon);
+  border-radius: 14px;
+  transition: color 0.2s ease;
+}
+.q4-dock-items :is(a, button):hover {
+  color: #e4e3e6;
+}
+/* القسم النشط: نفس الزرار بيمتد لحد الفقاعة عشان تتداس هي كمان */
+.q4-dock-items [aria-current='page'] {
+  height: calc(100% + 28px);
+  margin-top: -28px;
+}
+.q4-dock-items [aria-current='page'] .q4-dock-icon {
+  margin-top: 28px;
+}
+.q4-dock-items :is(a, button):focus-visible {
+  outline: 2px solid var(--dock-accent);
+  outline-offset: -4px;
+}
+.q4-dock-icon {
+  display: block;
+}
+.q4-dock-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #2a292c;
+  color: #e4e3e6;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, translate 0.18s ease;
+  box-shadow: 0 8px 24px rgb(5 8 14 / 0.4);
+}
+@media (hover: hover) {
+  .q4-dock-items :is(a, button):not([aria-current='page']):is(:hover, :focus-visible) .q4-dock-tip {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+/* المساحة تحت المحتوى عشان الشريط ميغطيش آخر سطر */
+.q4-footer {
+  padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
+}
+/* قاسم الافتراضي فوق الشريط على الموبايل */
+@media (max-width: 760px) {
+  /* FloatingHost بيترسم في body (portal)، فالقاعدة على html */
+  html.q4-root .qz-fhost {
+    bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+/* ══ حركات الكلام ══ */
+.q4 .qz-line-wrap {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.12em;
+  overflow: visible;
+  vertical-align: top;
+}
+.q4 .qz-line {
+  display: inline-block;
+}
+.q4 .qz-wipe-bar {
+  position: absolute;
+  inset: 0.1em -0.05em;
+  background: var(--lamp);
+  transform: scaleX(0);
+  pointer-events: none;
+}
+/* لفّة الرابط: الكلمة بتطلع لفوق والنسخة الكهرمانية بتطلع من تحت */
+.q4 .qz-slot {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+.q4 .qz-slot-a,
+.q4 .qz-slot-b {
+  grid-area: 1 / 1;
+  transition: transform 0.44s cubic-bezier(0.65, 0.05, 0, 1);
+}
+.q4 .qz-slot-b {
+  transform: translateY(125%);
+  color: var(--lamp);
+}
+.q4 .q4-roll:is(:hover, :focus-visible) .qz-slot-a {
+  transform: translateY(-125%);
+}
+.q4 .q4-roll:is(:hover, :focus-visible) .qz-slot-b {
+  transform: translateY(0);
+}
+.q4 .q4-link.q4-roll {
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .q4 .qz-slot-b {
+    display: none;
+  }
+  .q4 .qz-slot-a {
+    transform: none !important;
   }
 }

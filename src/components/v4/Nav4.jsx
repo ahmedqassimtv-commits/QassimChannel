@@ -5,11 +5,12 @@ import { NAV } from '../nav/navConfig.js'
 import { buildSearchIndex, normalizeAr } from '../nav/searchIndex.js'
 import { useCinema } from '../qz/CinemaPlayer.jsx'
 import { A4 } from './Ui4.jsx'
+import NotchDock from './NotchDock.jsx'
 import { sectionOf, toV4 } from './routes.js'
 
 /* ══ النافبار ═════════════════════════════════════════════════════════════
-   شفاف فوق صورة الهيرو، وبيبقى لون الليل أول ما تنزل. اللوجو يمين، الأقسام
-   في النص، والبحث والقائمة شمال. «مساحة» قائمة صغيرة بتنزل.
+   فوق: اللوجو والبحث بس (شفاف فوق الهيرو، وبيتقفل لونه لما تنزل).
+   تحت: الشريط السائل (NotchDock) فيه الأقسام، و«المزيد» بيفتح القائمة كاملة.
    البحث والقائمة على الموبايل <dialog> أصلية: التركيز جوّاها، وEsc بيقفل،
    والتركيز بيرجع للزرار اللي فتحها. */
 
@@ -142,14 +143,49 @@ function MenuDialog({ open, onClose, active }) {
   )
 }
 
+const ic = (d) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    {d}
+  </svg>
+)
+const ICONS = {
+  home: ic(<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />),
+  videos: ic(
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m10 9.2 5 2.8-5 2.8z" />
+    </>,
+  ),
+  verdict: ic(<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" />),
+  stories: ic(
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="m3.5 16 5-4.5 4 3.5 3-2.5 5 4" />
+      <circle cx="15.5" cy="9" r="1.6" />
+    </>,
+  ),
+  articles: ic(
+    <>
+      <path d="M6 3.5h9l3.5 3.5V20a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z" />
+      <path d="M9 10h6M9 13.5h6M9 17h4" />
+    </>,
+  ),
+  more: ic(
+    <>
+      <circle cx="7" cy="7" r="1.6" />
+      <circle cx="17" cy="7" r="1.6" />
+      <circle cx="7" cy="17" r="1.6" />
+      <circle cx="17" cy="17" r="1.6" />
+    </>,
+  ),
+}
+
 export default function Nav4() {
   const { pathname } = useLocation()
   const active = sectionOf(pathname)
   const [solid, setSolid] = useState(false)
   const [search, setSearch] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [drop, setDrop] = useState(false)
-  const dropRef = useRef(null)
 
   // الشريط بيبقى لون الليل بعد أول 40px
   useEffect(() => {
@@ -162,7 +198,6 @@ export default function Nav4() {
   useEffect(() => {
     setMenu(false)
     setSearch(false)
-    setDrop(false)
   }, [pathname])
 
   // قاسم الافتراضي بيفتح البحث بكلمة
@@ -172,21 +207,7 @@ export default function Nav4() {
     return () => window.removeEventListener('qz:search', open)
   }, [])
 
-  // قفل «مساحة» لو ضغطت برّه أو Esc
-  useEffect(() => {
-    if (!drop) return undefined
-    const out = (e) => !dropRef.current?.contains(e.target) && setDrop(false)
-    const esc = (e) => e.key === 'Escape' && setDrop(false)
-    document.addEventListener('pointerdown', out)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('pointerdown', out)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [drop])
-
-  const top = NAV.filter((n) => !n.children)
-  const groups = NAV.filter((n) => n.children)
+  const dockActive = { '/': 0, '/videos': 1, '/stories': 3, '/articles': 4, masaha: 5 }[active] ?? -1
 
   return (
     <>
@@ -194,45 +215,6 @@ export default function Nav4() {
         <Link to="/v4" className="q4-brand" aria-label="قاسمز، الرئيسية">
           <BrandLogo className="q4-brand-logo" />
         </Link>
-        <nav className="q4-links" aria-label="الأقسام">
-          {top.map((n) => (
-            <A4 key={n.key} to={n.to} className="q4-nav-link" aria-current={n.key === active ? 'page' : undefined}>
-              {n.label}
-            </A4>
-          ))}
-          {groups.map((n) =>
-            n.key === 'verdict' ? (
-              <A4 key={n.key} to={n.children[0].to} className="q4-nav-link">
-                {n.label}
-              </A4>
-            ) : (
-              <div key={n.key} className="q4-drop" ref={dropRef}>
-                <button
-                  type="button"
-                  className="q4-nav-link"
-                  aria-expanded={drop}
-                  aria-controls="q4-drop-list"
-                  aria-current={n.key === active ? 'page' : undefined}
-                  onClick={() => setDrop((v) => !v)}
-                >
-                  {n.label}
-                </button>
-                {drop && (
-                  <ul id="q4-drop-list" className="q4-drop-list">
-                    {n.children.map((c) => (
-                      <li key={c.to}>
-                        <A4 to={c.to} onClick={() => setDrop(false)}>
-                          <strong>{c.label}</strong>
-                          <small>{c.sub}</small>
-                        </A4>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ),
-          )}
-        </nav>
         <div className="q4-actions">
           <button type="button" className="q4-icon" aria-label="بحث" onClick={() => setSearch(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -240,13 +222,20 @@ export default function Nav4() {
               <path d="M15.5 15.5 21 21" />
             </svg>
           </button>
-          <button type="button" className="q4-icon q4-menu-btn" aria-label="القائمة" onClick={() => setMenu(true)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 8h16M4 16h16" />
-            </svg>
-          </button>
         </div>
       </header>
+      <NotchDock
+        label="الأقسام"
+        active={dockActive}
+        items={[
+          { key: 'home', label: 'الرئيسية', to: '/', icon: ICONS.home },
+          { key: 'videos', label: 'الفيديوهات', to: '/videos', icon: ICONS.videos },
+          { key: 'verdict', label: 'الفِردِكت', to: '/verdict/movies', icon: ICONS.verdict },
+          { key: 'stories', label: 'الحكايات', to: '/stories', icon: ICONS.stories },
+          { key: 'articles', label: 'المقالات', to: '/articles', icon: ICONS.articles },
+          { key: 'more', label: 'المزيد: قاع الأفكار، أون إير، الكتب، عن أحمد', onClick: () => setMenu(true), icon: ICONS.more },
+        ]}
+      />
       <SearchDialog open={search} onClose={() => setSearch(false)} />
       <MenuDialog open={menu} onClose={() => setMenu(false)} active={active} />
     </>

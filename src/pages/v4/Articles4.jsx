@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { articles } from '../../data/articles.js'
 import { A4, fmtDay } from '../../components/v4/Ui4.jsx'
 import { ArticleRow } from './Home4.jsx'
+import Reveal4 from '../../components/v4/Reveal4.jsx'
 
 /* ══ المقالات ═════════════════════════════════════════════════════════════ */
 export default function Articles4() {
@@ -12,7 +13,7 @@ export default function Articles4() {
   return (
     <div className="q4-page">
       <header className="q4-page-head q4-wrap">
-        <h1 className="q4-h1">المقالات</h1>
+        <Reveal4 as="h1" className="q4-h1" mode="sweep" scroll={false}>المقالات</Reveal4>
         <p className="q4-lead">قراءات طويلة ومتأنية في الصورة والسينما وذاكرة المدن، مصحوبة بكادرات تُقرأ على مهل.</p>
       </header>
       <div className="q4-wrap q4-filters" role="group" aria-label="باب المقالات">

@@ -2,6 +2,7 @@ import BrandLogo from '../brand/BrandLogo.jsx'
 import { NAV } from '../nav/navConfig.js'
 import { YOUTUBE_CONFIG } from '../../data/youtubeConfig.js'
 import { A4 } from './Ui4.jsx'
+import SlotText from '../motion3/SlotText.jsx'
 
 /* الفوتر: اللوجو كبير، الأقسام، والاشتراك */
 export default function Footer4() {
@@ -20,7 +21,9 @@ export default function Footer4() {
           <ul className="q4-footer-links">
             {all.map((n) => (
               <li key={n.to}>
-                <A4 to={n.to}>{n.label}</A4>
+                <A4 to={n.to} className="q4-roll">
+                  <SlotText>{n.label}</SlotText>
+                </A4>
               </li>
             ))}
           </ul>

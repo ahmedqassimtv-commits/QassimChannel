@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { stories } from '../../data/stories.js'
+import Reveal4 from '../../components/v4/Reveal4.jsx'
 
 /* ══ الحكايات ═════════════════════════════════════════════════════════════
    كل حكاية صف واسع: الصورة والسنة والمكان والعنوان. «اقرا الحكاية» بيفتح
@@ -54,7 +55,7 @@ export default function Stories4() {
   return (
     <div className="q4-page">
       <header className="q4-page-head q4-wrap">
-        <h1 className="q4-h1">حكاياتٌ حقيقية على ورق الزمن</h1>
+        <Reveal4 as="h1" className="q4-h1" mode="sweep" scroll={false}>حكاياتٌ حقيقية على ورق الزمن</Reveal4>
         <p className="q4-lead">
           أرشيف قاسمز بيجمع صور نادرة من مدن عربية، وكل صورة معاها حكايتها الميدانية. {stories.length} حكايات من {SPAN}.
         </p>

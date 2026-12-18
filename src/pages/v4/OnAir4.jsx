@@ -2,6 +2,7 @@ import { videos } from '../../data/videos.js'
 import { YOUTUBE_CONFIG } from '../../data/youtubeConfig.js'
 import { useCinema } from '../../components/qz/CinemaPlayer.jsx'
 import { fmtDay } from '../../components/v4/Ui4.jsx'
+import Reveal4 from '../../components/v4/Reveal4.jsx'
 
 /* ══ أون إير: جدول عرض. كل اللي نزل بالترتيب، وأي سطر بيشتغل ═══════════════ */
 export default function OnAir4() {
@@ -9,7 +10,7 @@ export default function OnAir4() {
   return (
     <div className="q4-page">
       <header className="q4-page-head q4-wrap">
-        <h1 className="q4-h1">أون إير</h1>
+        <Reveal4 as="h1" className="q4-h1" mode="sweep" scroll={false}>أون إير</Reveal4>
         <p className="q4-lead">مساحة بتلمّ منشورات قاسم اليومية ومقتطفاته وآخر الحلقات، وبتتحدّث كل ما حاجة جديدة تطلع على الهوا.</p>
       </header>
       <section className="q4-wrap" aria-labelledby="q4-onair">

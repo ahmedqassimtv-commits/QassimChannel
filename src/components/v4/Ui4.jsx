@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { toV4 } from './routes.js'
+import Reveal4 from './Reveal4.jsx'
+import SlotText from '../motion3/SlotText.jsx'
 
 /* رابط ذكي: جوه التصميم الجديد لو الصفحة موجودة فيه، وإلا الصفحة الحالية */
 export function A4({ to, children, ...rest }) {
@@ -53,12 +55,14 @@ export function Head4({ title, sub, to, more, as: H = 'h2' }) {
   return (
     <header className="q4-head">
       <div>
-        <H className="q4-h2">{title}</H>
+        <Reveal4 as={H} className="q4-h2" key={title}>
+          {title}
+        </Reveal4>
         {sub && <p className="q4-sub">{sub}</p>}
       </div>
       {to && (
-        <A4 to={to} className="q4-link">
-          {more}
+        <A4 to={to} className="q4-link q4-roll">
+          <SlotText>{more}</SlotText>
         </A4>
       )}
     </header>

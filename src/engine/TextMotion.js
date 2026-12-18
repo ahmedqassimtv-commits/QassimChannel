@@ -90,3 +90,29 @@ export function wipeIn(el, { delay = 0, scroll = true } = {}) {
     },
   }
 }
+
+/* الكشف البيضاوي: كل سطر جوه قناع بيضاوي صغير تحت، بيتمدد لحد ما السطر
+   يبان كله، والسطر نفسه بيطلع من تحت لمكانه. سطر ورا سطر. */
+export function ovalIn(el, { scroll = true, from = 'bottom' } = {}) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const wraps = splitLines(el)
+  wraps.forEach((w) => w.querySelector('.qz-wipe-bar')?.remove())
+  if (reduce) return { kill() {} }
+  const at = from === 'top' ? '50% 0%' : '50% 100%'
+  const lines = wraps.map((w) => w.querySelector('.qz-line'))
+  gsap.set(wraps, { clipPath: `ellipse(20% 0% at ${at})` })
+  gsap.set(lines, { yPercent: from === 'top' ? -40 : 40 })
+  const tl = gsap.timeline({ paused: true })
+  tl.to(wraps, { clipPath: `ellipse(100% 140% at ${at})`, duration: 1.3, ease: 'power2.inOut', stagger: 0.12 }, 0)
+  tl.to(lines, { yPercent: 0, duration: 1.3, ease: 'power2.inOut', stagger: 0.1 }, 0.12)
+  tl.set(wraps, { clearProps: 'clipPath' })
+  let st = null
+  if (scroll) st = ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => tl.play() })
+  else tl.play()
+  return {
+    kill() {
+      st?.kill()
+      tl.kill()
+    },
+  }
+}
