@@ -1,0 +1,87 @@
+/* ══ حركات الكلام (src/utils/textMotion.js) ══════════════════════════════════
+   الحالة المخفية بس وهو مستني يدخل الشاشة؛ بعد الحركة (data-tm-done) مفيش
+   أي clip-path فاضل على العنوان. */
+
+/* ── h1: الكشف البيضاوي ── */
+[data-tm='oval']:not([data-tm-in]) {
+  clip-path: ellipse(18% 0% at 50% 100%);
+  translate: 0 0.32em;
+}
+[data-tm='oval'][data-tm-in]:not([data-tm-done]) {
+  animation: qz-tm-oval 1.15s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes qz-tm-oval {
+  from {
+    clip-path: ellipse(18% 0% at 50% 100%);
+    translate: 0 0.32em;
+  }
+  to {
+    clip-path: ellipse(130% 175% at 50% 100%);
+    translate: 0 0;
+  }
+}
+
+/* ── h2: المسحة ── */
+[data-tm-rel] {
+  position: relative;
+}
+[data-tm='sweep']:not([data-tm-in]) {
+  clip-path: inset(-0.35em -0.25em -0.35em 100%);
+}
+[data-tm='sweep'][data-tm-in]:not([data-tm-done]) {
+  animation: qz-tm-reveal 0.48s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+[data-tm='sweep'][data-tm-in]:not([data-tm-done])::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: -0.02em -0.25em -0.12em;
+  border-radius: 0.12em;
+  background: var(--qz-accent, currentColor);
+  pointer-events: none;
+  animation: qz-tm-bar 1s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+/* النص بيتكشف من اليمين لحد الشمال، والشريط بيغطيه وهو ماشي */
+@keyframes qz-tm-reveal {
+  from {
+    clip-path: inset(-0.35em -0.25em -0.35em 100%);
+  }
+  to {
+    clip-path: inset(-0.35em -0.25em -0.35em -0.25em);
+  }
+}
+/* الشريط بيكبر من اليمين، وبعدين بيتلم لناحية الشمال ويكشف الكلام */
+@keyframes qz-tm-bar {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+  48% {
+    transform: scaleX(1);
+    transform-origin: 100% 50%;
+  }
+  52% {
+    transform: scaleX(1);
+    transform-origin: 0% 50%;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tm]:not([data-tm-in]) {
+    clip-path: none;
+    translate: none;
+  }
+  [data-tm][data-tm-in] {
+    animation: none !important;
+  }
+}
+
+/* اللينكات اللي بتلف (الفوتر): الخط اللي تحت على البرواز بس، مش على الكلمة جوه */
+.qz-link .qz-roll > span {
+  background: none;
+  padding-bottom: 0;
+}

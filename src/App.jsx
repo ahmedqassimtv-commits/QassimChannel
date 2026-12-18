@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import GlassBackground from './components/glass/GlassBackground.jsx'
 import GlassNav from './components/nav/GlassNav.jsx'
+import { useTextMotion } from './utils/textMotion.js'
 import LiquidNav from './components/liquid/LiquidNav.jsx'
 import LabBadge from './components/liquid/LabBadge.jsx'
 import { useLabNav } from './components/liquid/labMode.js'
@@ -184,6 +185,8 @@ function AppShell({ lenisRef }) {
   const { pathname } = useLocation()
   // الرئيسية بعرض الشاشة كله (شاشة الفيديو بتكبر لحد الحواف)، والأقسام جواها ليها عرضها
   const isHome = pathname === '/'
+  // حركات الكلام (المسحة والكشف البيضاوي) على عناوين الموقع
+  useTextMotion(pathname)
   // وضع التجربة (/lab/nav): النافبار السائل المكتوب من الصفر على الموقع كله
   const labNav = useLabNav()
   const searchIndex = useMemo(buildSearchIndex, [])

@@ -76,19 +76,13 @@
   min-width: 16rem;
 }
 
-/* سويتش الألوان: دايرة لوحدها جنب الجسم (8px عشان الزجاج ميسيحش على بعضه) */
+/* سويتش الألوان: لوحده جنب الجسم، من غير برواز ولا كبسولة وراه (مدموج مع الخلفية) */
 .qz-gnav-switch {
   position: relative;
   display: grid;
   place-items: center;
   height: 48px;
-  padding-inline: 6px;
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  background: rgb(var(--qz-ink-rgb) / 0.55);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.6);
+  padding-inline: 2px;
 }
 .qz-gnav-toast {
   position: absolute;
@@ -113,7 +107,7 @@
   display: none !important;
 }
 @media (max-width: 1180px) {
-  .qz-gnav-item svg:first-child {
+  .qz-gnav-item .qz-nicon {
     display: none;
   }
 }
@@ -131,12 +125,146 @@
     gap: 6px;
   }
   .qz-gnav-switch {
-    padding-inline: 3px;
+    padding-inline: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .qz-gnav[data-search='true'] .qz-gnav-bar {
     scale: 1;
     filter: none;
+  }
+}
+
+/* ══ حركة أيقونة كل قسم (motion في navConfig) ══ */
+.qz-nicon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.qz-nicon svg {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.qz-gnav-item[data-active='true'] .qz-nicon,
+.qz-gnav-item[aria-expanded='true'] .qz-nicon {
+  color: var(--qz-accent);
+}
+@media (hover: hover) {
+  :is(.qz-gnav-item, [role='menuitem']):hover .qz-nicon[data-motion='beat'] svg {
+    animation: qz-ic-beat 0.72s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  :is(.qz-gnav-item, [role='menuitem']):hover .qz-nicon[data-motion='tilt'] svg {
+    animation: qz-ic-tilt 0.68s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  :is(.qz-gnav-item, [role='menuitem']):hover .qz-nicon[data-motion='rewind'] svg {
+    animation: qz-ic-rewind 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.qz-gnav-item, [role='menuitem']):hover .qz-nicon[data-motion='nudge'] svg {
+    animation: qz-ic-nudge 0.68s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  :is(.qz-gnav-item, [role='menuitem']):hover .qz-nicon[data-motion='spin'] svg {
+    animation: qz-ic-spin 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.qz-gnav-item, [role='menuitem']):hover .qz-nicon[data-motion='pulse'] svg {
+    animation: qz-ic-pulse 1.1s ease-in-out infinite;
+  }
+  :is(.qz-gnav-item, [role='menuitem']):hover .qz-nicon[data-motion='nod'] svg {
+    animation: qz-ic-nod 0.68s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+/* القسم اللي بقى نشط: أيقونته بتعمل حركتها مرة (بتبدأ أول ما data-active يتحط) */
+.qz-gnav-item[data-active='true'] .qz-nicon[data-motion='beat'] svg {
+  animation: qz-ic-beat 0.72s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+.qz-gnav-item[data-active='true'] .qz-nicon[data-motion='tilt'] svg {
+  animation: qz-ic-tilt 0.68s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+.qz-gnav-item[data-active='true'] .qz-nicon[data-motion='rewind'] svg {
+  animation: qz-ic-rewind 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.qz-gnav-item[data-active='true'] .qz-nicon[data-motion='nudge'] svg {
+  animation: qz-ic-nudge 0.68s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+.qz-gnav-item[data-active='true'] .qz-nicon[data-motion='spin'] svg {
+  animation: qz-ic-spin 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+@keyframes qz-ic-beat {
+  0%, 100% { scale: 1; }
+  25% { scale: 1.24; }
+  50% { scale: 0.94; }
+}
+@keyframes qz-ic-tilt {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -14deg; }
+  60% { rotate: 8deg; }
+}
+@keyframes qz-ic-rewind {
+  from { rotate: 0deg; }
+  to { rotate: -360deg; }
+}
+@keyframes qz-ic-nudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: -3px -2px; }
+}
+@keyframes qz-ic-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes qz-ic-pulse {
+  0%, 100% { scale: 1; opacity: 1; }
+  50% { scale: 1.18; opacity: 0.72; }
+}
+@keyframes qz-ic-nod {
+  0%, 100% { translate: 0 0; }
+  35% { translate: 0 2px; }
+  65% { translate: 0 -1px; }
+}
+
+/* ══ لفّة السلوت لاسم القسم ══ */
+.qz-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  /* مساحة للنقط والتشكيل فوق وتحت */
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+  line-height: inherit;
+  vertical-align: bottom;
+}
+.qz-roll > span {
+  display: inline-block;
+  transition: translate 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.qz-roll::after {
+  content: attr(data-text);
+  position: absolute;
+  inset-inline: 0;
+  top: 0.14em;
+  translate: 0 110%;
+  transition: translate 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+}
+@media (hover: hover) {
+  .qz-gnav-item:hover .qz-roll > span,
+  .qz-footer-link:hover .qz-roll > span {
+    translate: 0 -110%;
+  }
+  .qz-gnav-item:hover .qz-roll::after,
+  .qz-footer-link:hover .qz-roll::after {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qz-nicon svg {
+    animation: none !important;
+  }
+  .qz-roll > span,
+  .qz-roll::after {
+    transition: none;
+  }
+  .qz-gnav-item:hover .qz-roll > span {
+    translate: none;
+  }
+  .qz-gnav-item:hover .qz-roll::after {
+    translate: 0 110%;
   }
 }

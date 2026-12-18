@@ -38,9 +38,11 @@ export default function Footer() {
               <Link
                 key={l.to}
                 to={l.to}
-                className="qz-link w-fit text-[0.95rem] font-normal text-[color:var(--qz-text-2)]"
+                className="qz-link qz-footer-link w-fit text-[0.95rem] font-normal text-[color:var(--qz-text-2)]"
               >
-                <span>{l.label}</span>
+                <span className="qz-roll" data-text={l.label}>
+                  <span>{l.label}</span>
+                </span>
               </Link>
             ))}
           </nav>

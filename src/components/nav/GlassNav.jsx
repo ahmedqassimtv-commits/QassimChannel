@@ -34,6 +34,26 @@ import { SPRING } from '../motion/Motion.jsx'
 
 const NavGlassSearch = lazy(() => import('./NavGlassSearch.jsx'))
 
+/* أيقونة كل قسم ليها حركتها (motion في navConfig): بتشتغل لما الماوس يعدّي،
+   ومرة لما القسم يبقى هو النشط. */
+function NavIcon({ icon: Icon, motion }) {
+  return (
+    <span className="qz-nicon" data-motion={motion} aria-hidden="true">
+      <Icon />
+    </span>
+  )
+}
+
+/* اسم القسم بيلف لفّة «سلوت» لما الماوس يعدّي: الكلمة بتطلع لفوق ونسختها
+   بتيجي من تحت مكانها (النسخة في ::after من data-text، فمفيش نص متكرر للقارئ). */
+function RollLabel({ text }) {
+  return (
+    <span className="qz-roll" data-text={text}>
+      <span>{text}</span>
+    </span>
+  )
+}
+
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '')
 
 export default function GlassNav() {
@@ -190,8 +210,8 @@ export default function GlassNav() {
                       onPointerDown={() => setMenuKey(item.key)}
                       onKeyDown={(e) => ['Enter', ' ', 'ArrowDown'].includes(e.key) && setMenuKey(item.key)}
                     >
-                      <Icon aria-hidden="true" />
-                      {item.label}
+                      <NavIcon icon={Icon} motion={item.motion} />
+                      <RollLabel text={item.label} />
                       <ChevronDown aria-hidden="true" className="opacity-60" />
                     </GlassButtonGroupItem>
                   </GlassDropdownMenuTrigger>
@@ -206,8 +226,8 @@ export default function GlassNav() {
                     aria-current={isActive ? 'page' : undefined}
                     onClick={() => playGlassTap()}
                   >
-                    <Icon aria-hidden="true" />
-                    {item.label}
+                    <NavIcon icon={Icon} motion={item.motion} />
+                    <RollLabel text={item.label} />
                   </Link>
                 </GlassButtonGroupItem>
               )
@@ -246,7 +266,7 @@ export default function GlassNav() {
                     navigate(child.to)
                   }}
                 >
-                  <Icon aria-hidden="true" />
+                  <NavIcon icon={Icon} motion={child.motion} />
                   <span className="flex flex-col items-start">
                     <span className="font-bold">{child.label}</span>
                     {child.sub && <span className="text-xs opacity-60">{child.sub}</span>}

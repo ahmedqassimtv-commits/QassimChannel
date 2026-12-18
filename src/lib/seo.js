@@ -151,7 +151,9 @@ export function applyMeta(meta) {
 
   document.title = title
   setMeta('name', 'description', description)
-  setMeta('name', 'robots', meta.noindex ? 'noindex, follow' : 'index, follow')
+  // أي نسخة برا الدومين الأساسي (روابط المعاينة) مخفية عن جوجل
+  const offSite = typeof window !== 'undefined' && !/(^|\.)qassimz\.com$/.test(window.location.hostname)
+  setMeta('name', 'robots', meta.noindex || offSite ? 'noindex, follow' : 'index, follow')
   setMeta('property', 'og:title', title)
   setMeta('property', 'og:description', description)
   setMeta('property', 'og:type', meta.type || 'website')

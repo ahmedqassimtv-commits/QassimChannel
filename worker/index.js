@@ -224,7 +224,9 @@ export async function handleHost(request, env) {
 
   const origin = request.headers.get('Origin') || ''
   const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-  if (!ALLOWED_ORIGINS.includes(origin) && !local) return json({ error: 'origin' }, 403)
+  // روابط المعاينة بتاعة نفس الـ Worker (Worker Previews على workers.dev)
+  const preview = /^https:\/\/[a-z0-9-]+-qassimchannel\.[a-z0-9-]+\.workers\.dev$/.test(origin)
+  if (!ALLOWED_ORIGINS.includes(origin) && !local && !preview) return json({ error: 'origin' }, 403)
 
   if (env.HOST_LIMIT) {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown'

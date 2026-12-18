@@ -226,9 +226,29 @@ type Page = {
   /** A scroll of the page asked for the frame being drawn, and the timer of the picture taken once it has ended. */
   scrolled: boolean
   timer: number
+  /**
+   * Glass pinned to the viewport (a navbar) over a page that scrolls under it: the picture is
+   * taken this many CSS px taller above and below (`room`), so a scroll only reads it from further
+   * down (`ey`: the same in device px) and no picture of the page is taken mid-scroll. The next
+   * one is taken where the scroll comes to rest. 0 = the picture is exactly the glass's box.
+   */
+  room: number
+  ey: number
+  /** Where the picture was last read from (a scroll reads it further down). */
+  read: string
 }
 
-const newPage = (): Page => ({ canvas: document.createElement('canvas'), ctx: null, key: '', at: 0, stale: true, fill: '', size: '', left: 0, top: 0, sx: 0, sy: 0, pinned: [], rigid: false, scrolled: false, timer: 0 })
+const newPage = (room = 0): Page => ({ canvas: document.createElement('canvas'), ctx: null, key: '', at: 0, stale: true, fill: '', size: '', left: 0, top: 0, sx: 0, sy: 0, pinned: [], rigid: false, scrolled: false, timer: 0, room, ey: 0, read: '' })
+/** Room above and below the picture of glass that stays put while the page scrolls under it (Page.room). */
+const PINNED_ROOM = 560
+/** Whether the element sits in something pinned to the viewport (fixed or sticky): the page scrolls under it. */
+const pinnedToViewport = (el: Element) => {
+  for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+    const p = getComputedStyle(n).position
+    if (p === 'fixed' || p === 'sticky') return true
+  }
+  return false
+}
 
 /** The shared physics and shape of one popup: the anchor's canvas and the surface's both draw it. */
 function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: GlassPopupFrom) {
@@ -909,11 +929,20 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           // Scrolling with the page, the glass keeps the same page behind it (as in GlassLayer): the
           // picture it has is still right. Not when something in it moves by itself, or is pinned to
           // the viewport (a sticky header) and touches the glass, now or when it was painted.
-          const rides =
-            page.rigid &&
+          // How far the glass has gone over the page since then (a pinned navbar: by the scroll).
+          // With room in the picture (Page.room) the same picture is read from further along.
+          const dy = box.T - page.top + scrollY - page.sy
+          // Pinned glass (Page.room) keeps up with the scroll from the picture it has, and takes the
+          // next once the scroll ends: what moves by itself under it, or is pinned behind it as it
+          // is (the site's fixed background), holds still for that long.
+          const rides = page.room > 0
+            ? page.size === `${target.width}:${target.height}` &&
+              Math.abs(box.L - page.left + scrollX - page.sx) < 0.05 &&
+              Math.abs(dy) * back.getTransform().d < page.ey - 1
+            : page.rigid &&
             page.size === `${target.width}:${target.height}` &&
             Math.abs(box.L - page.left + scrollX - page.sx) < 0.05 &&
-            Math.abs(box.T - page.top + scrollY - page.sy) < 0.05 &&
+            Math.abs(dy) < 0.05 &&
             !page.pinned.some((el) => {
               const b = el.getBoundingClientRect()
               return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
@@ -949,17 +978,22 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             page.top = box.T
             page.sx = scrollX
             page.sy = scrollY
-            if (page.canvas.width !== target.width || page.canvas.height !== target.height) {
+            const at = back.getTransform()
+            // Whole device px of room, so the picture is never resampled when it is read further down.
+            const ey = page.room > 0 ? Math.round(page.room * at.d) : 0
+            const ry = ey / (at.d || 1)
+            page.ey = ey
+            if (page.canvas.width !== target.width || page.canvas.height !== target.height + 2 * ey) {
               page.canvas.width = target.width
-              page.canvas.height = target.height
+              page.canvas.height = target.height + 2 * ey
             }
             page.ctx.setTransform(1, 0, 0, 1, 0, 0)
-            page.ctx.clearRect(0, 0, target.width, target.height)
-            page.ctx.setTransform(back.getTransform())
+            page.ctx.clearRect(0, 0, page.canvas.width, page.canvas.height)
+            page.ctx.setTransform(at.a, at.b, at.c, at.d, at.e, at.f + ey)
             const found = { pinned: [] as Element[], touched: false, loose: false }
             drawDom(page.ctx, document.body, {
               origin: { left: box.L, top: box.T },
-              region,
+              region: ry > 0 ? { ...region, top: region.top - ry, bottom: region.bottom + ry } : region,
               skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
               onStale: () => {
                 page.stale = true
@@ -972,11 +1006,16 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           }
           back.save()
           back.setTransform(1, 0, 0, 1, 0, 0)
-          back.drawImage(page.canvas, 0, 0)
+          // Read from where the glass now is over the picture (whole device px).
+          const oy = page.ey > 0 ? -page.ey - (again ? 0 : Math.round(dy * back.getTransform().d)) : 0
+          back.drawImage(page.canvas, 0, oy)
           back.restore()
+          const read = `${oy}`
+          const shifted = read !== page.read
+          page.read = read
           // The same picture of the page as last time: the engine keeps its texture, so an
           // opening uploads the page once and not on every frame.
-          return again || recoloured
+          return again || recoloured || shifted
         },
         refract: 44,
         magnify: 0,
@@ -1066,7 +1105,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     host = el
     el.dataset.glassAnchor = ''
     if (tempo) el.dataset.glassTempo = tempo
-    const page = newPage()
+    // A navbar stays put while the page scrolls under it: room in its picture (Page.room).
+    const page = newPage(pinnedToViewport(el) ? PINNED_ROOM : 0)
     const pages = [page]
     const advance = (dt: number, still: boolean): boolean => {
       const goal = isOpen() ? 1 : 0
