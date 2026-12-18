@@ -9,7 +9,6 @@ import { playGlassMorph, playGlassTap } from '../../utils/glassSound.js'
 import DaylightThemeSwitch from '../ui/DaylightThemeSwitch.jsx'
 import { setThemeWithWipe, THEME_META, useTheme } from '../../utils/theme.js'
 import { LENS, lensMap, lensAvailable } from './lens.js'
-import { GlassIcon } from './GlassIcon.jsx'
 import { animate, clamp, lerp, LOOK, reducedMotion, smooth, spring, SPRINGS, step } from './physics.js'
 
 /* ══ النافبار السائل — زجاج وحركة مكتوبين من الصفر ══════════════════════
@@ -619,7 +618,7 @@ export default function LiquidNav({ searchIndex = [] }) {
       const inner = (
         <>
           <span className="qz-nicon lq-ico" data-motion={item.motion} aria-hidden="true">
-            <GlassIcon icon={Icon} />
+            <Icon />
           </span>
           {forMag ? (
             <span>{item.label}</span>
@@ -739,14 +738,14 @@ export default function LiquidNav({ searchIndex = [] }) {
               onClick={() => (menuKey === 'all' && S.current.menu.open ? closeMenu() : openMenu('all'))}
             >
               <span className="lq-ico" aria-hidden="true">
-                <GlassIcon icon={MenuIcon} />
+                <MenuIcon />
               </span>
               <span>القائمة</span>
             </button>
             <span className="lq-sep" aria-hidden="true" />
             <button type="button" className="lq-search-btn" aria-label="بحث (Ctrl+K)" onClick={openSearch}>
               <span className="lq-ico" aria-hidden="true">
-                <GlassIcon icon={Search} />
+                <Search />
               </span>
               <span className="lq-search-word">بحث</span>
             </button>
@@ -797,7 +796,7 @@ export default function LiquidNav({ searchIndex = [] }) {
                   aria-label={`دوّر في ${label}`}
                   onClick={() => setQuery(label === 'الفِردِكت' ? 'مراجعة' : label.replace('ال', ''))}
                 >
-                  <GlassIcon icon={Icon} />
+                  <Icon />
                 </button>
               )
             })}
@@ -830,7 +829,7 @@ export default function LiquidNav({ searchIndex = [] }) {
               >
                 {Icon && (
                   <span className="qz-nicon" data-motion={it.motion} aria-hidden="true">
-                    <GlassIcon icon={Icon} />
+                    <Icon />
                   </span>
                 )}
                 <span className="lq-menu-text">

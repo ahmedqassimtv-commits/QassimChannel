@@ -1,26 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpLeft, Menu, Play, Star } from 'lucide-react'
-import BrandLogo from '../components/brand/BrandLogo.jsx'
-import { CinemaThumb, useCinema } from '../components/qz/CinemaPlayer.jsx'
-import { fmtDate } from '../components/qz/Kit.jsx'
+import { ArrowLeft, Star } from 'lucide-react'
+import { useCinema } from '../components/qz/CinemaPlayer.jsx'
 import { assetUrl } from '../utils/assets.js'
 import { videos } from '../data/videos.js'
 import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
 
-/* ══ أون إير — هوية خاصة بالقسم ═══════════════════════════════════════════
-   أسود عميق (#050505) وبرتقالي محروق (#FF4500)، وعناوين بالخط السيريف،
-   وحبيبات خفيفة فوق الصفحة كلها. نافبار شفاف بيتحوّل لزجاج غامق أول ما
-   تنزل، هيرو فيه بكرة الفيلم والإيد طايرين ببطء فوق صورة المكتب، والكلام
-   بيظهر وهو طالع لفوق، وكارتين بيتحركوا عكس بعض مع السكرول.
-   الصور كلها بتاعة القسم نفسه (المكتب، البكرة، الإيد). */
+/* ══ أون إير — هوية خاصة بالقسم (نفس تصميم «The Void» بالملي) ═════════════
+   أسود #050505 وبرتقالي #FF4500، عناوين سيريف، حبيبات فوق الصفحة كلها،
+   نافبار شفاف بيتحوّل لزجاج غامق بعد 50px، هيرو فيه الأفق الأحمر والإيدين
+   طايرين ببطء (12 و14 ثانية)، الكلام بيظهر وهو طالع 30px، الهيرو بيطلع
+   لفوق ويختفي مع السكرول، والكارتين بيتحركوا عكس بعض (±0.05 من السكرول). */
 
-const IMG = (n) => assetUrl(`/images/onair/${n}`)
+const IMG = (n) => assetUrl(`/images/onair/void/${n}`)
 const latest = videos.find((v) => v.type !== 'short') ?? videos[0]
 const second = videos.find((v) => v !== latest && v.type !== 'short') ?? videos[1]
-const categories = [...new Set(videos.map((v) => v.category))].slice(0, 4)
+const WORDS = ['وثائقيات', 'حلقات', 'لقطات', 'حكايات']
 
-/* بيظهر وهو طالع لفوق أول ما يدخل الشاشة (مرة واحدة) */
+/* بيظهر وهو طالع لفوق أول ما يدخل الشاشة */
 function useReveal(root) {
   useEffect(() => {
     const el = root.current
@@ -33,9 +30,7 @@ function useReveal(root) {
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (!e.isIntersecting) return
-          e.target.classList.add('is-in')
-          io.unobserve(e.target)
+          if (e.isIntersecting) e.target.classList.add('is-in')
         }),
       { threshold: 0.1, rootMargin: '0px 0px -50px 0px' },
     )
@@ -44,7 +39,7 @@ function useReveal(root) {
   }, [root])
 }
 
-/* السكرول: النافبار والبارالاكس (متغيرات CSS بس، من غير re-render) */
+/* السكرول: النافبار، بارالاكس الكروت، والهيرو (متغيرات CSS، من غير re-render) */
 function useScrollFx(root) {
   const [solid, setSolid] = useState(false)
   useEffect(() => {
@@ -80,10 +75,10 @@ function useScrollFx(root) {
 /* الساعة بتوقيت القاهرة، بتتحدّث كل دقيقة */
 function useCairoTime() {
   const fmt = () =>
-    new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }).format(new Date())
+    new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }).format(new Date())
   const [t, setT] = useState(fmt)
   useEffect(() => {
-    const id = window.setInterval(() => setT(fmt()), 30000)
+    const id = window.setInterval(() => setT(fmt()), 60000)
     return () => window.clearInterval(id)
   }, [])
   return t
@@ -95,53 +90,44 @@ export default function OnAir() {
   const solid = useScrollFx(root)
   const time = useCairoTime()
   useReveal(root)
-
   const play = (v) => v && cinema?.open?.(v)
-  // قايمة الموقع (التنقل المختصر) بتطلع من زرار النافبار بتاعنا
-  const openSiteMenu = (e) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    const from = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`
-    window.dispatchEvent(new CustomEvent('qz:menu', { detail: { from } }))
-  }
 
   return (
     <div ref={root} className="oa" dir="rtl">
+      {/* حبيبات فوق الصفحة كلها */}
       <div className="oa-noise" aria-hidden="true" />
 
       {/* النافبار */}
       <header className={`oa-nav${solid ? ' is-solid' : ''}`}>
         <div className="oa-container oa-nav-row">
           <Link to="/" className="oa-logo" aria-label="قاسمز — الرئيسية">
-            <BrandLogo className="oa-logo-svg" />
+            قاسمز.
           </Link>
           <nav className="oa-links" aria-label="أقسام أون إير">
             <a href="#oa-idea">الفكرة</a>
             <a href="#oa-works">على الهوا</a>
-            <a href="#oa-episodes">الحلقات</a>
+            <a href="#oa-perspectives">الحلقات</a>
           </nav>
-          <div className="oa-nav-end">
-            <a className="oa-cta" href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">
-              اشترك في القناة
-            </a>
-            <button type="button" className="oa-menu" aria-label="قائمة الموقع" aria-haspopup="dialog" onClick={openSiteMenu}>
-              <Menu aria-hidden="true" />
-            </button>
-          </div>
+          <a className="oa-cta" href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">
+            اشترك في القناة
+          </a>
         </div>
       </header>
 
       {/* الهيرو */}
       <section className="oa-hero" aria-labelledby="oa-title">
         <div className="oa-atmos" aria-hidden="true">
-          <img src={IMG('desk-1536.webp')} srcSet={`${IMG('desk-1536.webp')} 1536w, ${IMG('desk-2560.webp')} 2560w`} sizes="100vw" alt="" data-no-tint="true" fetchPriority="high" />
-          <span className="oa-atmos-fade" />
+          <div className="oa-atmos-img">
+            <img src={IMG('atmos.webp')} alt="" width="1536" height="1024" data-no-tint="true" fetchPriority="high" />
+          </div>
+          <div className="oa-atmos-fade" />
         </div>
 
-        <div className="oa-float oa-float-a" aria-hidden="true">
-          <img src={IMG('cork-tilt-900.webp')} alt="" data-no-tint="true" />
+        <div className="oa-hand oa-hand-reach" aria-hidden="true">
+          <img src={IMG('hand-reach.webp')} alt="" width="1540" height="1320" data-no-tint="true" />
         </div>
-        <div className="oa-float oa-float-b" aria-hidden="true">
-          <img src={IMG('cork-hand-700.webp')} alt="" data-no-tint="true" />
+        <div className="oa-hand oa-hand-receive" aria-hidden="true">
+          <img src={IMG('hand-receive.webp')} alt="" width="1542" height="1002" data-no-tint="true" />
         </div>
 
         <div className="oa-container oa-hero-body">
@@ -155,16 +141,13 @@ export default function OnAir() {
             </div>
             <div className="oa-reveal" style={{ transitionDelay: '200ms' }}>
               <p className="oa-hero-p">
-                مساحة بتلمّ منشورات قاسم اليومية ومقتطفاته وآخر الحلقات، وبتتحدّث كل ما حاجة جديدة تطلع على الهوا.
+                بنحوّل اللي محدش شايفه لحاجة متتنسيش. مساحة بتلمّ منشورات قاسم اليومية ومقتطفاته وآخر الحلقات.
               </p>
             </div>
             <div className="oa-reveal oa-hero-actions" style={{ transitionDelay: '400ms' }}>
               <button type="button" className="oa-enter" onClick={() => play(latest)} data-qz-silent>
                 <span className="oa-enter-glow" aria-hidden="true" />
-                <span className="oa-enter-pill">
-                  <Play className="size-3.5 fill-current" aria-hidden="true" />
-                  شغّل آخر حلقة
-                </span>
+                <span className="oa-enter-pill">ادخل البث</span>
               </button>
               <p className="oa-meta">
                 <span className="qz-num">{time}</span>
@@ -177,24 +160,24 @@ export default function OnAir() {
       </section>
 
       {/* الفكرة */}
-      <section id="oa-idea" className="oa-section oa-idea">
+      <section id="oa-idea" className="oa-idea">
         <div className="oa-container">
           <div className="oa-idea-text oa-reveal">
             <h2 className="oa-h2">بنصوّر المساحة الفاضية اللي الحكاية بتعيش فيها.</h2>
-            <p className="oa-lead">الهدوء اختيار. بنشيل الدوشة عشان الحكاية توصل واضحة، من غير ما حد يعلّي صوته.</p>
+            <p className="oa-lead">الهدوء اختيار. بنشيل الدوشة عشان الحكاية توصل بوضوح كامل.</p>
           </div>
           <ul className="oa-words">
-            {categories.map((c, i) => (
-              <li key={c} className="oa-reveal" style={{ transitionDelay: `${i * 100}ms` }}>
-                {c}
+            {WORDS.map((w, i) => (
+              <li key={w} className="oa-reveal" style={{ transitionDelay: `${i * 100}ms` }}>
+                {w}
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* على الهوا: كارتين */}
-      <section id="oa-works" className="oa-section oa-works">
+      {/* الكروت */}
+      <section id="oa-works" className="oa-works">
         <div className="oa-container oa-works-inner">
           <div className="oa-reveal oa-works-head">
             <h2 className="oa-h-big">
@@ -204,9 +187,9 @@ export default function OnAir() {
             </h2>
           </div>
 
-          <div className="oa-cards">
+          <div id="oa-perspectives" className="oa-cards">
             <div className="oa-par-down">
-              <button type="button" className="oa-card oa-card-hot oa-reveal" onClick={() => play(latest)} data-qz-silent>
+              <button type="button" className="oa-reveal oa-card oa-card-hot" onClick={() => play(latest)} data-qz-silent>
                 <span className="oa-card-top">
                   <span className="oa-card-ico oa-spin">
                     <Star aria-hidden="true" />
@@ -219,7 +202,7 @@ export default function OnAir() {
                     <br />
                     حلقة
                   </span>
-                  <span className="oa-card-p">{latest?.title}. {latest?.summary}</span>
+                  <span className="oa-card-p">{latest?.summary}</span>
                 </span>
                 <span className="oa-card-rule" aria-hidden="true" />
               </button>
@@ -228,14 +211,14 @@ export default function OnAir() {
             <div className="oa-par-up oa-cards-offset">
               <button
                 type="button"
-                className="oa-card oa-card-dark oa-reveal"
+                className="oa-reveal oa-card oa-card-dark"
                 style={{ transitionDelay: '150ms' }}
                 onClick={() => play(second)}
                 data-qz-silent
               >
                 <span className="oa-card-top">
                   <span className="oa-card-ico oa-grow">
-                    <ArrowUpLeft aria-hidden="true" />
+                    <ArrowLeft aria-hidden="true" className="oa-arrow" />
                   </span>
                   <span className="oa-card-n qz-num">02</span>
                 </span>
@@ -245,7 +228,7 @@ export default function OnAir() {
                     <br />
                     الأرشيف
                   </span>
-                  <span className="oa-card-p">{second?.title}. {second?.summary}</span>
+                  <span className="oa-card-p">{second?.summary}</span>
                 </span>
                 <span className="oa-card-rule" aria-hidden="true" />
               </button>
@@ -255,34 +238,14 @@ export default function OnAir() {
         <div className="oa-dots" aria-hidden="true" />
       </section>
 
-      {/* الحلقات */}
-      <section id="oa-episodes" className="oa-section oa-eps" aria-labelledby="oa-eps-h">
-        <div className="oa-container">
-          <h2 id="oa-eps-h" className="oa-h2 oa-reveal">كل اللي نزل على الهوا.</h2>
-          <ol className="oa-rows">
-            {videos.map((v, i) => (
-              <li key={v.id} className="oa-reveal" style={{ transitionDelay: `${Math.min(i, 6) * 60}ms` }}>
-                <button type="button" className="oa-row" onClick={() => play(v)} data-qz-silent>
-                  <span className="oa-row-n qz-num">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="oa-row-t">{v.title}</span>
-                  <span className="oa-row-c">{v.category}</span>
-                  <span className="oa-row-d qz-num">{fmtDate(v.date)}</span>
-                  <span className="oa-row-img" aria-hidden="true">
-                    <CinemaThumb video={v} scope={`oa-row-${i}`} className="oa-row-thumb" />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       {/* الفوتر */}
       <footer className="oa-footer">
         <div className="oa-container oa-footer-row">
-          <p className="oa-wordmark" aria-hidden="true">
-            أون إير.
-          </p>
+          <div className="oa-footer-word">
+            <p className="oa-wordmark" aria-hidden="true">
+              قاسمز.
+            </p>
+          </div>
           <div className="oa-footer-end">
             <nav className="oa-footer-links" aria-label="روابط">
               <a href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">

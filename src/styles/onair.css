@@ -82,11 +82,10 @@ html:has(.oa) body {
   gap: 24px;
 }
 .oa-logo {
+  font-family: 'Thmanyah Display', 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
   color: #fff;
-}
-.oa-logo-svg {
-  width: auto;
-  height: 28px;
 }
 .oa-links {
   display: none;
@@ -104,11 +103,6 @@ html:has(.oa) body {
   .oa-links {
     display: flex;
   }
-}
-.oa-nav-end {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 .oa-cta {
   display: inline-flex;
@@ -129,24 +123,6 @@ html:has(.oa) body {
 .oa-cta:hover {
   transform: scale(1.05);
   background: #f3f4f6;
-}
-.oa-menu {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 999px;
-  color: #fff;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  background: rgb(255 255 255 / 0.05);
-  transition: background-color 0.3s ease;
-}
-.oa-menu:hover {
-  background: rgb(255 255 255 / 0.12);
-}
-.oa-menu svg {
-  width: 20px;
-  height: 20px;
 }
 @media (max-width: 420px) {
   .oa-cta {
@@ -177,58 +153,61 @@ html:has(.oa) body {
   pointer-events: none;
   user-select: none;
 }
-.oa-atmos img {
+.oa-atmos-img {
   position: absolute;
   inset: 0;
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+.oa-atmos-img img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.42;
-  mix-blend-mode: screen;
+  object-position: center;
+  opacity: 0.8;
 }
 .oa-atmos-fade {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 45%, rgb(5 5 5 / 0.25), rgb(5 5 5 / 0.6)),
-    linear-gradient(180deg, transparent 0%, transparent 45%, var(--oa-bg) 100%);
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 0%, transparent 50%, var(--oa-bg) 100%);
 }
-.oa-float {
+.oa-hand {
   position: absolute;
   z-index: 1;
   pointer-events: none;
   mix-blend-mode: hard-light;
   opacity: 0.8;
 }
-.oa-float img {
+.oa-hand img {
   width: 100%;
   height: auto;
   object-fit: contain;
 }
-.oa-float-a {
+.oa-hand-reach {
   left: -10%;
   top: -10%;
   width: 50vw;
-  max-width: 760px;
+  max-width: 800px;
   animation: oa-float-a 12s ease-in-out infinite;
 }
-.oa-float-b {
-  right: -6%;
-  bottom: -12%;
-  width: 38vw;
-  max-width: 560px;
+.oa-hand-receive {
+  right: -10%;
+  bottom: -10%;
+  width: 45vw;
+  max-width: 700px;
   animation: oa-float-b 14s ease-in-out infinite;
 }
 @media (min-width: 768px) {
-  .oa-float-a {
+  .oa-hand-reach {
     left: -5%;
     top: -15%;
     width: 40vw;
   }
-  .oa-float-b {
-    right: -3%;
-    bottom: -8%;
-    width: 30vw;
+  .oa-hand-receive {
+    right: -5%;
+    bottom: -5%;
+    width: 35vw;
   }
 }
 @keyframes oa-float-a {
@@ -264,10 +243,10 @@ html:has(.oa) body {
 }
 .oa-hero-h {
   margin: 0 0 24px;
-  font-family: 'Thmanyah Display', serif;
-  font-size: clamp(2.2rem, 8.4vw, 5.5rem);
+  font-family: 'Thmanyah Display', 'Playfair Display', serif;
+  font-size: 3rem;
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 1.25;
   color: var(--oa-blush);
   mix-blend-mode: overlay;
   text-shadow: 0 0 12px rgb(255 255 255 / 0.71);
@@ -276,10 +255,15 @@ html:has(.oa) body {
 .oa-light {
   font-weight: 300;
 }
+@media (min-width: 768px) {
+  .oa-hero-h {
+    font-size: 4.5rem;
+  }
+}
 .oa-hero-p {
   max-width: 32rem;
   margin: 0 auto 64px;
-  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  font-size: 1rem;
   font-weight: 300;
   line-height: 1.9;
   color: rgb(255 224 224 / 0.9);
@@ -313,7 +297,7 @@ html:has(.oa) body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 24px;
+  padding: 8px 24px;
   border-radius: 999px;
   border: 1px solid rgb(255 255 255 / 0.2);
   background: rgb(255 255 255 / 0.05);
@@ -331,8 +315,13 @@ html:has(.oa) body {
   align-items: center;
   gap: 16px;
   margin: 32px 0 0;
-  font-size: 0.75rem;
+  font-size: 10px;
   color: rgb(255 255 255 / 0.4);
+}
+.oa-meta .qz-num {
+  /* الحروف العربي عمرها ما تتباعد (بتتفك)، فالتباعد والخط المونو للساعة بس */
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  letter-spacing: 0.1em;
 }
 .oa-meta-sep {
   width: 1px;
@@ -341,7 +330,7 @@ html:has(.oa) body {
 }
 
 /* ── الأقسام ── */
-.oa-section {
+.oa-idea {
   position: relative;
   padding-block: 128px;
 }
@@ -352,8 +341,8 @@ html:has(.oa) body {
 }
 .oa-h2 {
   margin: 0 0 48px;
-  font-family: 'Thmanyah Display', serif;
-  font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+  font-family: 'Thmanyah Display', 'Playfair Display', serif;
+  font-size: clamp(1.875rem, 4.4vw, 3.75rem);
   font-weight: 500;
   line-height: 1.35;
   color: rgb(255 255 255 / 0.9);
@@ -387,9 +376,8 @@ html:has(.oa) body {
   filter: none;
 }
 .oa-words li {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: 0;
 }
 @media (min-width: 768px) {
   .oa-words {
@@ -399,6 +387,7 @@ html:has(.oa) body {
 
 /* الكروت */
 .oa-works {
+  position: relative;
   padding-block: 160px;
   overflow: hidden;
 }
@@ -412,7 +401,7 @@ html:has(.oa) body {
 }
 .oa-h-big {
   margin: 0;
-  font-family: 'Thmanyah Display', serif;
+  font-family: 'Thmanyah Display', 'Playfair Display', serif;
   font-size: clamp(3rem, 7vw, 5.5rem);
   font-weight: 500;
   line-height: 1.15;
@@ -498,6 +487,9 @@ html:has(.oa) body {
 .oa-card:hover .oa-grow {
   transform: scale(1.1);
 }
+.oa-arrow {
+  transform: rotate(45deg);
+}
 .oa-card-n {
   padding: 4px 12px;
   border-radius: 999px;
@@ -514,15 +506,15 @@ html:has(.oa) body {
 .oa-card-h {
   display: block;
   margin-bottom: 16px;
-  font-family: 'Thmanyah Display', serif;
-  font-size: clamp(2.3rem, 4.5vw, 3.2rem);
+  font-family: 'Thmanyah Display', 'Playfair Display', serif;
+  font-size: clamp(2.25rem, 4.5vw, 3rem);
   font-weight: 500;
   line-height: 1.1;
 }
 .oa-card-p {
   display: block;
-  font-size: 1.05rem;
-  line-height: 1.75;
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 .oa-card-hot .oa-card-p {
   color: rgb(0 0 0 / 0.7);
@@ -555,86 +547,6 @@ html:has(.oa) body {
   background-size: 40px 40px;
 }
 
-/* الحلقات */
-.oa-eps {
-  padding-top: 64px;
-}
-.oa-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
-}
-.oa-rows li {
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
-}
-.oa-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 3rem 1fr auto;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding-block: 22px;
-  text-align: start;
-  color: rgb(255 255 255 / 0.85);
-  transition: color 0.3s ease;
-}
-.oa-row-n {
-  font-size: 0.85rem;
-  color: rgb(255 255 255 / 0.35);
-}
-.oa-row-t {
-  font-family: 'Thmanyah Display', serif;
-  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
-  font-weight: 500;
-}
-.oa-row-c {
-  display: none;
-  font-size: 0.85rem;
-  color: rgb(255 255 255 / 0.45);
-}
-.oa-row-d {
-  font-size: 0.8rem;
-  color: rgb(255 255 255 / 0.4);
-}
-.oa-row-img {
-  position: absolute;
-  inset-inline-end: 22%;
-  top: 50%;
-  width: 180px;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(-50%) scale(0.92) rotate(-3deg);
-  pointer-events: none;
-  transition:
-    opacity 0.35s ease,
-    transform 0.5s var(--oa-ease);
-}
-.oa-row-thumb {
-  width: 100%;
-  height: 100%;
-}
-.oa-row:hover {
-  color: var(--oa-accent);
-}
-@media (hover: hover) and (min-width: 900px) {
-  .oa-row:hover .oa-row-img {
-    opacity: 1;
-    transform: translateY(-50%) scale(1) rotate(-3deg);
-  }
-}
-@media (min-width: 768px) {
-  .oa-row {
-    grid-template-columns: 4rem 1fr 10rem 8rem;
-  }
-  .oa-row-c {
-    display: block;
-  }
-}
-
 /* الفوتر */
 .oa-footer {
   position: relative;
@@ -658,10 +570,10 @@ html:has(.oa) body {
 }
 .oa-wordmark {
   margin: 0;
-  font-family: 'Thmanyah Display', serif;
-  font-size: 12vw;
+  font-family: 'Thmanyah Display', 'Playfair Display', serif;
+  font-size: 10vw;
   font-weight: 700;
-  line-height: 0.9;
+  line-height: 1;
   color: rgb(255 255 255 / 0.1);
   user-select: none;
   pointer-events: none;
@@ -670,6 +582,10 @@ html:has(.oa) body {
   display: flex;
   flex-direction: column;
   gap: 32px;
+  text-align: end;
+}
+.oa-footer-links a {
+  margin-inline-start: auto;
 }
 .oa-footer-links {
   display: flex;
@@ -696,7 +612,7 @@ html:has(.oa) body {
     transform: none;
     transition: none;
   }
-  .oa-float {
+  .oa-hand {
     animation: none;
   }
   .oa-hero-inner,
@@ -704,4 +620,20 @@ html:has(.oa) body {
   .oa-par-down {
     transform: none;
   }
+}
+
+@media (min-width: 768px) {
+  .oa-hero-p {
+    font-size: 1.125rem;
+  }
+  .oa-meta {
+    font-size: 12px;
+  }
+  .oa-enter-pill {
+    font-size: 0.875rem;
+  }
+}
+.oa-enter-pill {
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.8);
 }

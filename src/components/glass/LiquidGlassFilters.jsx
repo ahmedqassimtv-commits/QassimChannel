@@ -3,7 +3,6 @@
  */
 
 import { assetUrl } from '../../utils/assets.js'
-import { GlassIconDefs } from '../liquid/GlassIcon.jsx'
 
 const LENS_MAP = assetUrl('/images/qz-lens-map.png')
 
@@ -17,8 +16,6 @@ export default function LiquidGlassFilters() {
       style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
     >
       <defs>
-        {/* أيقونات النافبار الزجاجية */}
-        <GlassIconDefs />
         {/* تدرجات الأيقونات الزجاجية (userSpaceOnUse عشان الخطوط المستقيمة ماتختفيش) */}
         <linearGradient id="qz-icon-stroke" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">
           <stop offset="0" style={{ stopColor: '#ffffff' }} />

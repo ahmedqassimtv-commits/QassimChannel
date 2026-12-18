@@ -9,18 +9,17 @@ import { useCinema } from '../qz/CinemaPlayer.jsx'
 import { playGlassMorph, playGlassTap } from '../../utils/glassSound.js'
 import { setThemeWithWipe, THEME_META, useTheme } from '../../utils/theme.js'
 import { LENS, lensMap, lensAvailable } from './lens.js'
-import { GlassIcon } from './GlassIcon.jsx'
 
 /* ══ التنقل المختصر (كل الصفحات ما عدا الرئيسية) ═════════════════════════
    كل قسم ليه هويته، فالنافبار الكبير مبيقطعش شكله: مكانه زرار زجاج صغير
-   بتلات خطوط في الركن. لما تدوس عليه القايمة الكاملة بتتفتح من الزرار نفسه
-   (دايرة بتكبر لحد ما تغطي الشاشة)، والخطوط بتتحوّل لـ X في نفس المكان.
+   بتلات خطوط في الركن. لما تدوس عليه القايمة بتتفرد من الزرار نفسه في لوحة
+   زجاج على جنب، والخطوط بتتحوّل لـ X في نفس المكان.
    جوه القايمة: الأقسام كلها (بحركة أيقونة كل قسم)، والبحث، وسويتش الألوان.
    <dialog> حقيقي: التركيز محبوس جواه، وEsc بيقفله، والتركيز بيرجع للزرار. */
 
 const CLOSE_MS = 420
 
-export default function CompactNav({ searchIndex = [] }) {
+export default function CompactNav({ searchIndex = [], home = false }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const cinema = useCinema()
@@ -100,7 +99,10 @@ export default function CompactNav({ searchIndex = [] }) {
         window.setTimeout(() => inputRef.current?.focus(), 60)
       }
     }
-    const onAsk = (e) => openMenu(String(e.detail?.query ?? ''))
+    const onAsk = (e) => {
+      openMenu(String(e.detail?.query ?? ''))
+      window.setTimeout(() => inputRef.current?.focus(), 80)
+    }
     // الأقسام اللي ليها نافبار خاص بيها (أون إير) بتفتح القايمة من زرارها هي
     const onMenu = (e) => openMenu('', e.detail?.from ?? null)
     window.addEventListener('keydown', onKey)
@@ -141,7 +143,7 @@ export default function CompactNav({ searchIndex = [] }) {
   const isHere = (to) => to === pathname || (to !== '/' && pathname.startsWith(`${to}/`))
 
   return (
-    <header className="qz-cnav" dir="rtl" data-lens={lens ? 'true' : undefined}>
+    <header className="qz-cnav" dir="rtl" data-lens={lens ? 'true' : undefined} data-home={home ? 'true' : undefined}>
       {lens && (
         <svg className="qz-cnav-defs" aria-hidden="true" focusable="false">
           <filter id="qz-cnav-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
@@ -176,6 +178,12 @@ export default function CompactNav({ searchIndex = [] }) {
         onCancel={(e) => {
           e.preventDefault()
           closeMenu()
+        }}
+        onClick={(e) => {
+          // دوسة برّه اللوحة (على الخلفية) بتقفلها
+          if (e.target !== e.currentTarget) return
+          const r = e.currentTarget.getBoundingClientRect()
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeMenu()
         }}
         onKeyDown={(e) => {
           // خانة البحث بتاكل أول Esc (بتفضّي نفسها)، فبنقفل من هنا على طول
@@ -220,7 +228,7 @@ export default function CompactNav({ searchIndex = [] }) {
                 return (
                   <li key={`${it.title}-${i}`} style={{ '--i': i }}>
                     <button type="button" onClick={() => choose(it)}>
-                      {Icon && <GlassIcon icon={Icon} className="qz-cnav-ri" />}
+                      {Icon && <Icon aria-hidden="true" className="qz-cnav-ri" />}
                       <span>
                         <b>{it.title}</b>
                         <small>{it.group}</small>
@@ -246,14 +254,14 @@ export default function CompactNav({ searchIndex = [] }) {
                         onClick={() => choose(item)}
                       >
                         <span className="qz-nicon" data-motion={item.motion} aria-hidden="true">
-                          <GlassIcon icon={Icon} />
+                          <Icon />
                         </span>
                         <span className="qz-cnav-label">{item.label}</span>
                       </Link>
                     ) : (
                       <p className="qz-cnav-item qz-cnav-head" data-active={here ? 'true' : undefined}>
                         <span className="qz-nicon" data-motion={item.motion} aria-hidden="true">
-                          <GlassIcon icon={Icon} />
+                          <Icon />
                         </span>
                         <span className="qz-cnav-label">{item.label}</span>
                       </p>

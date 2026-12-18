@@ -169,8 +169,8 @@
   color: transparent; /* الكلام بلون الاختيار جاي من طبقة العدسة */
 }
 .lq-ico {
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   flex: none;
 }
 .lq-ico > svg {
@@ -252,8 +252,8 @@
 }
 .lq-search-btn > svg,
 .lq-search-btn > .lq-ico {
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
 }
 
 /* نور الضغطة */
@@ -350,8 +350,8 @@
   opacity: 0;
 }
 .lq-drop-btn > svg {
-  width: 24px;
-  height: 24px;
+  width: 17px;
+  height: 17px;
   opacity: 0;
   filter: blur(4px);
   transform: scale(0.6);
@@ -417,11 +417,7 @@
 .lq-menu-item:focus-visible {
   background: rgb(255 255 255 / 0.09);
 }
-.lq-menu-item .qz-nicon {
-  width: 28px;
-  height: 28px;
-  flex: none;
-}
+.lq-menu-item .qz-nicon svg,
 .lq-menu-item > svg {
   width: 18px;
   height: 18px;

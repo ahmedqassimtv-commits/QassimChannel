@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import GlassBackground from './components/glass/GlassBackground.jsx'
-import LiquidNav from './components/liquid/LiquidNav.jsx'
+import HomeTopNav from './components/liquid/HomeTopNav.jsx'
 import CompactNav from './components/liquid/CompactNav.jsx'
 import { useLabNav } from './components/liquid/labMode.js'
 import { buildSearchIndex } from './components/nav/searchIndex.js'
@@ -203,8 +203,15 @@ function AppShell({ lenisRef }) {
       </a>
       <LiquidGlassFilters />
       <GlassBackground />
-      {/* الرئيسية: النافبار الكامل. باقي الأقسام: زرار القايمة بس، عشان هوية كل قسم */}
-      {isHome ? <LiquidNav searchIndex={searchIndex} /> : <CompactNav searchIndex={searchIndex} />}
+      {/* الرئيسية: الأقسام فوق خالص من غير بار. باقي الأقسام: زرار القايمة بس (هوية كل قسم) */}
+      {isHome && (
+        <>
+          {/* خلفية الرئيسية: أخضر غابة غامق بنور هادي في النص */}
+          <div className="qz-home-bg" aria-hidden="true" />
+          <HomeTopNav />
+        </>
+      )}
+      <CompactNav searchIndex={searchIndex} home={isHome} />
       <main
         id="main"
         className={
