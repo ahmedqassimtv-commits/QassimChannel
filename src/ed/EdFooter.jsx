@@ -7,13 +7,11 @@ import Roll from './Roll.jsx'
 import { SK } from './sections.js'
 
 /* ══ الفوتر بنفس تقسيمة فوتر «عن أحمد» ═══════════════════════════════════
-   لوح غامق بشكله (لسان في النص فوق وحافة أعمق تحت)، والذهبي نور ناعم ورا اللوح
-   من الجنبين ومن تحت (مش برواز). جوّه:
-   فوق في النص: توقيع «أحمد» الذهبي وتحته العنوان، والكلمات الذهبي متمّيزة.
-   على الجنبين قريب من تحت: عمودين روابط كبيرة تحت عنوان ذهبي صغير، بتلف حرف حرف.
-   في النص من تحت: صورة أحمد طالعة من الحافة، وعليها زرار «اشترك في القناة».
-   ورا الصورة: شريط مواعيد عرض الحلقات ماشي. والحقوق في الركنين تحت اللوح.
-   الشكل والمقاسات معمولين هنا من الأول على نفس التقسيمة (من غير نقل كود الصفحة). */
+   اللوح الغامق بنفس الـ mask بتاع الصفحة الأصلية (لسان فوق في النص وحافة تحت)،
+   ورا اللوح الـ gradient الذهبي المتوهج من تحت، والـ pattern الخفيف جوّه اللوح.
+   جوّه اللوح: شريط مواعيد عرض الحلقات فوق، والتوقيع والعنوان في النص، وعمودين روابط
+   على الجنبين، وصورة أحمد طالعة من الحافة السفلية وعليها زرار الاشتراك، والحقوق تحت.
+   الـ JS بتاع الصفحة الأصلية مش مستخدم هنا. */
 
 const L = ({ to, children, gold }) => {
   const inner = <Roll>{children}</Roll>
@@ -79,6 +77,10 @@ export default function EdFooter() {
           <div className="qf-clip">
             <div className="qf-pattern" aria-hidden="true" />
 
+            <div className="qf-marquee" aria-hidden="true">
+              <div className="qf-marq">{strip}</div>
+            </div>
+
             <div className="qf-statement">
               <span className="gsl qf-sign-w" style={{ '--c': '#E8C96A', '--d': '0ms' }}>
                 <img className="qf-sign" src="/images/ed/qz-signature.svg" alt="" width="300" height="112" />
@@ -118,16 +120,16 @@ export default function EdFooter() {
                 </L>
               </nav>
             </div>
+          </div>
 
-            <div className="qf-marquee" aria-label="مواعيد عرض الحلقات">
-              <div className="qf-marq">{strip}</div>
-            </div>
-
-            <div className="qf-photo">
-              <img src="/images/ed/ahmed-footer.webp" alt="أحمد قاسم" width="1400" height="1045" loading="lazy" decoding="async" />
-              <a className="btn qf-cta" href={`${YOUTUBE_CONFIG.channelUrl}?sub_confirmation=1`} target="_blank" rel="noreferrer">
-                <Roll>اشترك في القناة</Roll>
-              </a>
+          <div className="qf-under">
+            <div className="qf-helmet">
+              <div className="qf-photo">
+                <img src="/images/ed/ahmed-footer.webp" alt="أحمد قاسم" width="1400" height="1045" loading="lazy" decoding="async" />
+                <a className="btn qf-cta" href={`${YOUTUBE_CONFIG.channelUrl}?sub_confirmation=1`} target="_blank" rel="noreferrer">
+                  <Roll>اشترك في القناة</Roll>
+                </a>
+              </div>
             </div>
           </div>
 
