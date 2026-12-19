@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUp, ArrowUpLeft, BookOpen, Check, Clapperboard, Lightbulb, Play, SquarePen, X } from 'lucide-react'
-import { AI_ENDPOINT, ask, GREETING, localReply } from './brain.js'
+import { ArrowUp, ArrowUpLeft, BookOpen, Check, Clapperboard, Lightbulb, Play, SquarePen, Volume2, VolumeX, X } from 'lucide-react'
+import { AI_ENDPOINT, ask, GREETING, localReply, speakText } from './brain.js'
 import { runActions } from './actions.js'
 import { useCinema } from '../qz/CinemaPlayer.jsx'
 import './assistant.css'
@@ -24,6 +24,16 @@ const SUGGEST = [
 
 // المحادثة بتفضل طول الزيارة، حتى لو اللوح اتقفل واتفتح
 const thread = []
+
+// الصوت شغّال افتراضي، والزائر يقدر يقفله وتفضل مقفولة في المتصفح
+const VOICE_KEY = 'qz-voice'
+const readVoice = () => {
+  try {
+    return localStorage.getItem(VOICE_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
 let seq = 0
 
 // الكرة ليها عينين: بتبص ناحية الماوس، بترمش، وبتتنطط وهي بتتكلم
@@ -128,6 +138,8 @@ function Panel({ onClose }) {
   const [text, setText] = useState('')
   const [closing, setClosing] = useState(false)
   const [talking, setTalking] = useState(false)
+  const [voice, setVoice] = useState(readVoice)
+  const voiceRef = useRef(voice)
   const [hello, setHello] = useState(0) // كام كلمة من الترحيب اتقالت
   const panelRef = useRef(null)
   const listRef = useRef(null)
@@ -199,8 +211,20 @@ function Panel({ onClose }) {
       return next
     })
 
-  // الرد بيتكتب كلمة كلمة والكرة بتتحرك كأنها بتقوله (مكان الصوت الحقيقي بعدين)
-  const talk = (r, onShown) => {
+  const toggleVoice = () => {
+    const next = !voiceRef.current
+    voiceRef.current = next
+    setVoice(next)
+    try {
+      localStorage.setItem(VOICE_KEY, next ? 'on' : 'off')
+    } catch {
+      /* التخزين مش متاح: الاختيار يفضل للجلسة دي بس */
+    }
+    if (!next) stopRef.current?.()
+  }
+
+  // الرد بيتكتب كلمة كلمة، والصوت المصري بيتشغّل معاه، والكرة بتتحرك على مستوى الصوت الحقيقي
+  const talk = (r, onShown, { speak = false } = {}) => {
     const words = r.text.split(/\s+/)
     const n = words.length
     stopRef.current?.()
@@ -209,6 +233,12 @@ function Panel({ onClose }) {
       return
     }
     let stopped = false
+    let textDone = false
+    let voiceGone = false
+    let clip = null
+    let ctx = null
+    let analyser = null
+    let buf = null
     const timers = []
     let pulse = 0
     const end = () => {
@@ -216,13 +246,28 @@ function Panel({ onClose }) {
       stopped = true
       timers.forEach(clearTimeout)
       cancelAnimationFrame(pulse)
+      if (clip) {
+        clip.audio.pause()
+        URL.revokeObjectURL(clip.src)
+      }
+      ctx?.close().catch(() => {})
       setTalking(false)
       setLevel(0)
       onShown(n)
     }
     const wobble = () => {
-      const t = performance.now() / 1000
-      setLevel(0.35 + 0.3 * Math.abs(Math.sin(t * 9.3)) * Math.abs(Math.sin(t * 3.1)))
+      if (analyser) {
+        analyser.getByteTimeDomainData(buf)
+        let sum = 0
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128
+          sum += v * v
+        }
+        setLevel(Math.min(1, Math.sqrt(sum / buf.length) * 4))
+      } else {
+        const t = performance.now() / 1000
+        setLevel(0.35 + 0.3 * Math.abs(Math.sin(t * 9.3)) * Math.abs(Math.sin(t * 3.1)))
+      }
       pulse = requestAnimationFrame(wobble)
     }
     stopRef.current = end
@@ -232,11 +277,45 @@ function Panel({ onClose }) {
       timers.push(setTimeout(() => !stopped && onShown(i + 1), t))
       t += 110 + w.length * 30
     })
-    timers.push(setTimeout(end, t + 200))
+
+    // لو الصوت شغّال، الكلام بيخلص لما الصوت يخلص. لو مفيش صوت، بيخلص مع آخر كلمة
+    const voicing = speak && voiceRef.current ? speakText(r.text) : null
+    timers.push(
+      setTimeout(() => {
+        textDone = true
+        if (!voicing || voiceGone) end()
+      }, t + 200),
+    )
+    voicing?.then((c) => {
+      if (stopped) {
+        if (c) URL.revokeObjectURL(c.src)
+        return
+      }
+      if (!c) {
+        voiceGone = true
+        if (textDone) end()
+        return
+      }
+      clip = c
+      c.audio.onended = end
+      c.audio.onerror = end
+      try {
+        ctx = new AudioContext()
+        const source = ctx.createMediaElementSource(c.audio)
+        analyser = ctx.createAnalyser()
+        analyser.fftSize = 512
+        buf = new Uint8Array(analyser.fftSize)
+        source.connect(analyser)
+        analyser.connect(ctx.destination)
+      } catch {
+        analyser = null
+      }
+      c.audio.play().then(() => ctx?.resume?.()).catch(end)
+    })
     wobble()
   }
 
-  const reveal = (id, r) => talk(r, (k) => patch(id, (m) => ({ shown: Math.max(m.shown, k) })))
+  const reveal = (id, r) => talk(r, (k) => patch(id, (m) => ({ shown: Math.max(m.shown, k) })), { speak: true })
 
   // أول ما اللوح يفتح فاضي: قاسمز بيسلّم
   useEffect(() => {
@@ -288,6 +367,15 @@ function Panel({ onClose }) {
           <span>مساعد القناة</span>
         </div>
         <div className="qza-tools">
+          <button
+            type="button"
+            onClick={toggleVoice}
+            aria-label={voice ? 'اقفل الصوت' : 'شغّل الصوت'}
+            aria-pressed={voice}
+            title={voice ? 'اقفل الصوت' : 'شغّل الصوت'}
+          >
+            {voice ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          </button>
           {!empty && (
             <button type="button" onClick={fresh} aria-label="محادثة جديدة" title="محادثة جديدة">
               <SquarePen aria-hidden="true" />

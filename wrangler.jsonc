@@ -18,6 +18,8 @@
   },
   // Workers AI: النموذج اللي بيرد ويدير الصفحة
   "ai": { "binding": "AI" },
+  // صوت قاسم الافتراضي (ElevenLabs، مصري ذكر): الـ ID بتاع الصوت في مكتبة ElevenLabs
+  "vars": { "VOICE_ID": "B1W8tTuESCJzhOnd15nC" },
   // حد أقصى لكل زائر: 12 سؤال في الدقيقة، عشان محدش يصرف الحصة
   "ratelimits": [
     {
