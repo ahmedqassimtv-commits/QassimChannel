@@ -2150,3 +2150,18 @@
   83% { background-position: 21px 61px; }
   92% { background-position: -157px 13px; }
 }
+
+/* الافتتاحية: مكان الغبار، نفس خطوط الموقع اللي بتتحرك (الخلفية شفافة فتبان وراها) */
+.ed .hero-pin {
+  background: transparent;
+}
+.ed .hero-glow {
+  display: none;
+}
+/* حبيبات أخف وأقرب للسينما */
+.ed .hero-duo .hd-grain {
+  opacity: 0.16;
+}
+.ed .hero-pin::after {
+  opacity: 0.06;
+}
