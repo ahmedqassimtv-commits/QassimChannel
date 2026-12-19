@@ -4,8 +4,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import EdNav from './ed/EdNav.jsx'
 import EdFooter from './ed/EdFooter.jsx'
+import SiteField from './ed/SiteField.jsx'
 import EdHome from './ed/EdHome.jsx'
 import { EdArticle, EdArticles, EdBooks, EdOnAir, EdStories, EdVideos } from './ed/EdPages.jsx'
+import EdIdeas from './ed/EdIdeas.jsx'
 import './ed/ed-base.css'
 import './ed/ed-qz.css'
 import { useLabNav } from './components/liquid/labMode.js'
@@ -32,7 +34,6 @@ import ArticleView from './pages/ArticleView.jsx'
 import OnAir from './pages/OnAir.jsx'
 import AboutAhmed from './pages/AboutAhmed.jsx'
 import Books from './pages/Books.jsx'
-import IdeasCastle from './pages/IdeasCastle.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 // صفحة تجربة مكتبة Liquid Glass: بتتحمّل لوحدها بس لما حد يفتحها، فمش بتزوّد
@@ -150,8 +151,8 @@ function AnimatedRoutes() {
           <Route path="/stories" element={<EdStories />} />
           <Route path="/articles" element={<EdArticles />} />
           <Route path="/articles/:slug" element={<EdArticle />} />
-          <Route path="/ideas" element={<IdeasCastle />} />
-          <Route path="/masaha/ideas" element={<IdeasCastle />} />
+          <Route path="/ideas" element={<EdIdeas />} />
+          <Route path="/masaha/ideas" element={<EdIdeas />} />
           <Route path="/masaha/on-air" element={<EdOnAir />} />
           <Route path="/masaha/books" element={<EdBooks />} />
           <Route path="/masaha/ahmed" element={<AboutAhmed />} />
@@ -191,7 +192,9 @@ function AppShell({ lenisRef }) {
     pathname.startsWith('/stories') ||
     pathname.startsWith('/articles') ||
     pathname === '/masaha/on-air' ||
-    pathname === '/masaha/books'
+    pathname === '/masaha/books' ||
+    pathname.startsWith('/ideas') ||
+    pathname === '/masaha/ideas'
   const isImmersive =
     isEd ||
     pathname === '/masaha/ahmed' ||
@@ -211,6 +214,7 @@ function AppShell({ lenisRef }) {
         انتقل للمحتوى
       </a>
       <LiquidGlassFilters />
+      {isEd && <SiteField />}
       {/* نافبار EffectDraft على كل الصفحات */}
       <EdNav />
       <main

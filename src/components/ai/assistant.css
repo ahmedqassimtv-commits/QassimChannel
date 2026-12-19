@@ -528,3 +528,80 @@
     transition: none;
   }
 }
+
+/* ── العينين ── */
+.qza-orb {
+  --ex: 0;
+  --ey: 0;
+  --lvl: 0;
+  transition: transform 0.12s linear;
+}
+.qza-eyes {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 46%;
+  display: flex;
+  gap: calc(var(--s) * 0.15);
+  transform: translate(calc(-50% + var(--ex) * var(--s) * 0.13), calc(-50% + var(--ey) * var(--s) * 0.1));
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.15, 1);
+}
+.qza-eyes b {
+  display: block;
+  width: calc(var(--s) * 0.115);
+  height: calc(var(--s) * 0.24);
+  min-width: 2px;
+  border-radius: 999px;
+  background: #1c2433;
+  box-shadow: inset 0 calc(var(--s) * 0.03) 0 rgba(255, 255, 255, 0.18);
+  transform-origin: 50% 60%;
+  animation: qza-blink 4.6s infinite;
+}
+.qza-eyes b:nth-child(2) {
+  animation-delay: 0.04s;
+}
+@keyframes qza-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+/* بيتكلم: الكرة بتنبض مع الصوت والعينين بيتنططوا */
+.qza-orb[data-state='talk'] {
+  transform: scale(calc(1 + var(--lvl) * 0.09));
+}
+.qza-orb[data-state='talk'] .qza-eyes {
+  transform: translate(calc(-50% + var(--ex) * var(--s) * 0.08), calc(-50% - var(--lvl) * var(--s) * 0.06));
+  transition-duration: 0.12s;
+}
+.qza-orb[data-state='talk'] .qza-eyes b {
+  height: calc(var(--s) * (0.2 + var(--lvl) * 0.05));
+}
+/* بيفكّر: بيبص لفوق على جنب */
+.qza-orb[data-state='think'] .qza-eyes {
+  transform: translate(calc(-50% - var(--s) * 0.1), calc(-50% - var(--s) * 0.1));
+}
+.qza-orb[data-state='think'] .qza-eyes b {
+  animation: none;
+  transform: scaleY(0.7);
+}
+.qza-hello-say {
+  min-height: 3.4em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qza-eyes,
+  .qza-eyes b {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.qza-hello-orb[data-state='talk'] {
+  animation: none;
+}
+.qza-hello > p.qza-hello-say {
+  max-width: 34ch;
+}

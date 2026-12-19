@@ -34,8 +34,8 @@ const activeKey = (p) => {
 // شكل النافبار في كل قسم: لونه، وفاتح ولا غامق، وفي الفِردِكت القايمة المنسدلة على الديسكتوب كمان
 const navLook = (p, cur) => ({
   acc: SK[cur]?.c || '#f4f4f5',
-  light: cur === 'ideas' || cur === 'ahmed',
-  drawer: cur === 'verdict',
+  light: cur === 'ahmed',
+  drawer: cur === 'verdict' || cur === 'ideas',
 })
 
 export default function EdNav() {

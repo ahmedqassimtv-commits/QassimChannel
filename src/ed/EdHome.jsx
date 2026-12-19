@@ -234,16 +234,8 @@ function Flag() {
     const steps = [...sec.querySelectorAll('.step')]
     const so = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setCur(+e.target.dataset.i)), { rootMargin: '-45% 0px -45% 0px' })
     steps.forEach((s) => so.observe(s))
-    const out = new IntersectionObserver((es) => es.forEach((e) => !e.isIntersecting && (sec.style.backgroundColor = '')))
-    out.observe(sec)
-    return () => {
-      so.disconnect()
-      out.disconnect()
-    }
+    return () => so.disconnect()
   }, [])
-  useEffect(() => {
-    secRef.current.style.backgroundColor = `color-mix(in srgb, ${SK[FLAG[cur].k].c} 7%, var(--bg))`
-  }, [cur])
   return (
     <section className="flag sec" id="sections" aria-label="الأقسام الرئيسية" ref={secRef}>
       <div className="wrap">

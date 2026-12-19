@@ -21,7 +21,7 @@ import { ContentCards, Filters, FluidShot, More, Subscribe } from './EdHome.jsx'
    كل صفحة: رأس (phero) بكلام صغير وعنوان بكشف بيضاوي وفقرة، وبعدين أقسام
    من نفس مكونات الرئيسية. الحركات في كل صفحة بتاخد لون القسم (--acc). */
 
-function Page({ k, children }) {
+export function Page({ k, children }) {
   const root = useRef(null)
   useEdMotion(root, k)
   return (
@@ -87,7 +87,7 @@ function Gallery({ items, onPick }) {
 }
 
 /* باقي الأقسام: كروت بالبلاطة */
-function MoreSections({ not, title = 'كمان من قاسمز' }) {
+export function MoreSections({ not, title = 'كمان من قاسمز' }) {
   return (
     <section className="all sec">
       <div className="wrap">

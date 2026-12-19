@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUp, ArrowUpLeft, BookOpen, Check, Clapperboard, Lightbulb, Play, SquarePen, Volume2, VolumeX, X } from 'lucide-react'
-import { AI_ENDPOINT, ask, localReply } from './brain.js'
+import { AI_ENDPOINT, ask, GREETING, localReply } from './brain.js'
 import { runActions } from './actions.js'
 import { playVoice, unlockVoice } from './voice.js'
 import { useCinema } from '../qz/CinemaPlayer.jsx'
@@ -12,7 +12,8 @@ import './assistant.css'
    زرار صغير تحت في الركن: كرة ناعمة بتتنفّس وجنبها «اسأل قاسمز».
    بيفتح لوح محادثة نضيف: ترحيب واقتراحات، والرسايل بتنزل تحت بعض،
    وخانة كتابة تحت. بيفهم الكلام ويدير الموقع (يفتح، يشغّل، يدوّر).
-   الصوت مقفول من الأول، وزرار السماعة بيشغّل صوت أحمد في الردود المسجّلة. */
+   الكرة ليها عينين بتبص ناحية الماوس وبترمش، وبتتكلم: بصوت أحمد في الردود
+   المسجّلة، وبصوت عربي من المتصفح في الباقي. زرار السماعة بيقفل الصوت. */
 
 const SOUND_KEY = 'qz-ai-sound'
 const SUGGEST = [
@@ -28,25 +29,85 @@ let seq = 0
 
 const soundOn = () => {
   try {
-    return localStorage.getItem(SOUND_KEY) === '1'
+    return localStorage.getItem(SOUND_KEY) !== '0'
   } catch {
-    return false
+    return true
   }
 }
 
+// الكرة ليها عينين: بتبص ناحية الماوس، بترمش، وبتتنطط وهي بتتكلم
 export function Orb({ size = 32, state = 'idle', className = '' }) {
   return (
     <span className={`qza-orb ${className}`} data-state={state} style={{ '--s': `${size}px` }} aria-hidden="true">
       <i />
       <i />
       <i />
+      <span className="qza-eyes">
+        <b />
+        <b />
+      </span>
     </span>
   )
+}
+
+// العينين بيبصوا ناحية المؤشر (كل كرة من مكانها)
+function useEyes() {
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    let raf = 0
+    let px = innerWidth / 2
+    let py = innerHeight / 2
+    const look = () => {
+      raf = 0
+      for (const o of document.querySelectorAll('.qza-orb')) {
+        const r = o.getBoundingClientRect()
+        if (!r.width) continue
+        const dx = px - (r.left + r.width / 2)
+        const dy = py - (r.top + r.height / 2)
+        const d = Math.hypot(dx, dy) || 1
+        const k = Math.min(1, d / 260)
+        o.style.setProperty('--ex', ((dx / d) * k).toFixed(3))
+        o.style.setProperty('--ey', ((dy / d) * k).toFixed(3))
+      }
+    }
+    const onMove = (e) => {
+      px = e.clientX
+      py = e.clientY
+      if (!raf) raf = requestAnimationFrame(look)
+    }
+    addEventListener('pointermove', onMove, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('pointermove', onMove)
+    }
+  }, [])
+}
+
+// مستوى الصوت بيوصل لكل الكور (بتكبر وتصغر مع الكلام)
+const setLevel = (v) => {
+  for (const o of document.querySelectorAll('.qza-orb')) o.style.setProperty('--lvl', v.toFixed(3))
+}
+
+// صوت عربي من المتصفح للردود اللي مالهاش تسجيل بصوت أحمد
+let arVoice
+const pickVoice = () => {
+  if (!('speechSynthesis' in window)) return null
+  if (arVoice) return arVoice
+  const vs = speechSynthesis.getVoices()
+  arVoice = vs.find((v) => /^ar[-_]EG/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null
+  return arVoice
+}
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  speechSynthesis.addEventListener?.('voiceschanged', () => {
+    arVoice = undefined
+    pickVoice()
+  })
 }
 
 export default function QzAssistant() {
   const [open, setOpen] = useState(false)
   const launchRef = useRef(null)
+  useEyes()
 
   useEffect(() => {
     const onAsk = () => setOpen(true)
@@ -94,6 +155,8 @@ function Panel({ onClose }) {
   const [text, setText] = useState('')
   const [sound, setSound] = useState(soundOn)
   const [closing, setClosing] = useState(false)
+  const [talking, setTalking] = useState(false)
+  const [hello, setHello] = useState(0) // كام كلمة من الترحيب اتقالت
   const panelRef = useRef(null)
   const listRef = useRef(null)
   const inputRef = useRef(null)
@@ -164,45 +227,108 @@ function Panel({ onClose }) {
       return next
     })
 
-  // الرد بيتكتب كلمة كلمة؛ ولو الصوت شغّال والرد متسجّل، على توقيت صوت أحمد
-  const reveal = (id, r) => {
-    const n = r.text.split(/\s+/).length
-    if (still) return patch(id, () => ({ shown: n }))
+  // الرد بيتكتب كلمة كلمة وقاسمز بيقوله: بصوت أحمد لو متسجّل، وإلا بصوت عربي من المتصفح،
+  // ولو مفيش صوت خالص بيحرّك بُقه (الكرة) مع الكلام
+  const talk = (r, onShown) => {
+    const words = r.text.split(/\s+/)
+    const n = words.length
+    stopRef.current?.()
+    if (still) {
+      onShown(n)
+      return
+    }
     let stopped = false
-    let timer = 0
-    const byClock = () => {
-      let i = 0
-      const tick = () => {
-        if (stopped) return
-        i += 1
-        patch(id, () => ({ shown: i }))
-        if (i < n) timer = setTimeout(tick, 38)
-      }
-      tick()
-    }
-    stopRef.current = () => {
+    const timers = []
+    let pulse = 0
+    const end = () => {
+      if (stopped) return
       stopped = true
-      clearTimeout(timer)
-      patch(id, () => ({ shown: n }))
+      timers.forEach(clearTimeout)
+      cancelAnimationFrame(pulse)
+      setTalking(false)
+      setLevel(0)
+      onShown(n)
     }
-    if (!(sound && r.voice)) return byClock()
-    const times = r.voice.times || []
-    const stopVoice = playVoice(r.voice.name, {
-      onFrame: ({ t }) => {
-        let said = 0
-        while (said < times.length && times[said] <= t + 0.05) said++
-        const k = times.length ? Math.round((said * n) / times.length) : 0
-        patch(id, (m) => ({ shown: Math.max(m.shown, Math.min(n, k)) }))
-      },
-      onEnd: () => patch(id, () => ({ shown: n })),
-      onError: () => byClock(),
-    })
-    const prev = stopRef.current
+    const wobble = () => {
+      // حركة كلام هادية لما مفيش مستوى صوت حقيقي
+      const t = performance.now() / 1000
+      setLevel(0.35 + 0.3 * Math.abs(Math.sin(t * 9.3)) * Math.abs(Math.sin(t * 3.1)))
+      pulse = requestAnimationFrame(wobble)
+    }
+    const byClock = (withWobble = true) => {
+      let t = 0
+      words.forEach((w, i) => {
+        timers.push(setTimeout(() => !stopped && onShown(i + 1), t))
+        t += 150 + w.length * 42
+      })
+      timers.push(setTimeout(end, t + 200))
+      if (withWobble) wobble()
+    }
     stopRef.current = () => {
+      if (stopped) return
+      try {
+        speechSynthesis.cancel()
+      } catch {
+        /* ignore */
+      }
       stopVoice?.()
-      prev()
+      end()
+    }
+    let stopVoice = null
+    setTalking(true)
+    if (!sound) {
+      byClock(true)
+      return
+    }
+    if (r.voice) {
+      const times = r.voice.times || []
+      stopVoice = playVoice(r.voice.name, {
+        onFrame: ({ level, t }) => {
+          setLevel(Math.min(1, level * 1.6))
+          let said = 0
+          while (said < times.length && times[said] <= t + 0.05) said++
+          onShown(times.length ? Math.round((said * n) / times.length) : 0)
+        },
+        onEnd: end,
+        onError: () => byClock(true),
+      })
+      return
+    }
+    const v = pickVoice()
+    if (!v) {
+      byClock(true)
+      return
+    }
+    try {
+      const u = new SpeechSynthesisUtterance(r.text)
+      u.voice = v
+      u.lang = v.lang
+      u.rate = 1.04
+      let i = 0
+      u.onboundary = (e) => {
+        if (e.name === 'word' || e.name === undefined) onShown(++i)
+      }
+      u.onend = end
+      u.onerror = () => !stopped && byClock(true)
+      speechSynthesis.cancel()
+      speechSynthesis.speak(u)
+      wobble()
+      // لو المتصفح مابيبعتش حدود الكلمات، الكلام بيظهر على الوقت
+      timers.push(setTimeout(() => i === 0 && !stopped && byClock(false), 900))
+    } catch {
+      byClock(true)
     }
   }
+
+  const reveal = (id, r) => talk(r, (k) => patch(id, (m) => ({ shown: Math.max(m.shown, k) })))
+
+  // أول ما اللوح يفتح فاضي: قاسمز بيسلّم بصوت أحمد
+  useEffect(() => {
+    if (thread.length) return undefined
+    const t = setTimeout(() => talk(GREETING, (k) => setHello((h) => Math.max(h, k))), 420)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const send = async (raw, intent) => {
     const q = raw.trim()
@@ -252,7 +378,7 @@ function Panel({ onClose }) {
     <section ref={panelRef} className="qza-panel" data-closing={closing || undefined} role="dialog" aria-modal="false" aria-label="قاسمز AI">
       <header className="qza-top">
         <div className="qza-id">
-          <Orb size={22} state={busy ? 'think' : 'idle'} />
+          <Orb size={22} state={busy ? 'think' : talking ? 'talk' : 'idle'} />
           <b>قاسمز</b>
           <span>مساعد القناة</span>
         </div>
@@ -274,9 +400,15 @@ function Panel({ onClose }) {
       <div className="qza-body" ref={listRef}>
         {empty ? (
           <div className="qza-hello">
-            <Orb size={76} state="idle" className="qza-hello-orb" />
+            <Orb size={84} state={talking ? 'talk' : 'idle'} className="qza-hello-orb" />
             <h2>أقدر أساعدك في إيه؟</h2>
-            <p>اسألني عن أي حلقة أو حُكم أو مقال، وأنا أفتحهولك أو أشغّلهولك هنا.</p>
+            <p className="qza-hello-say" aria-live="polite">
+              {GREETING.text.split(/\s+/).map((w, i) => (
+                <span key={i} className="qza-w" data-on={i < hello || still || undefined}>
+                  {w}{' '}
+                </span>
+              ))}
+            </p>
             <ul className="qza-sugg">
               {SUGGEST.map(({ id, label, hint, Icon }, i) => (
                 <li key={id} style={{ '--i': i }}>
@@ -300,7 +432,7 @@ function Panel({ onClose }) {
                 </li>
               ) : (
                 <li key={m.id} className="qza-ai">
-                  <Orb size={24} />
+                  <Orb size={26} state={talking && m.id === msgs[msgs.length - 1]?.id ? 'talk' : 'idle'} />
                   <div>
                     <p>
                       <span className="sr-only">{m.text}</span>
@@ -341,7 +473,7 @@ function Panel({ onClose }) {
             )}
             {busy && (
               <li className="qza-ai qza-wait">
-                <Orb size={24} state="think" />
+                <Orb size={26} state="think" />
                 <div>
                   <p className="qza-shimmer">بيفكّر…</p>
                 </div>

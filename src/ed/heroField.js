@@ -52,7 +52,7 @@ void main(){
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 
-export function mountHeroField(cv, { tint = '#F0A34A' } = {}) {
+export function mountHeroField(cv, { tint = '#F0A34A', dprMax = 1.5, progress = 0, paused = null } = {}) {
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
   if (!gl) return { setProgress() {}, destroy() {} }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -80,7 +80,7 @@ export function mountHeroField(cv, { tint = '#F0A34A' } = {}) {
   let H = 0
   const size = () => {
     const r = cv.getBoundingClientRect()
-    const dpr = Math.min(1.5, devicePixelRatio || 1)
+    const dpr = Math.min(dprMax, devicePixelRatio || 1)
     W = cv.width = Math.max(1, Math.round(r.width * dpr))
     H = cv.height = Math.max(1, Math.round(r.height * dpr))
     gl.viewport(0, 0, W, H)
@@ -94,7 +94,7 @@ export function mountHeroField(cv, { tint = '#F0A34A' } = {}) {
   let ty = 0.55
   let hv = 0
   let th = 0
-  let prog = 0
+  let prog = progress
   let lastMove = -1e9
   let raf = 0
   let visible = true
@@ -104,6 +104,11 @@ export function mountHeroField(cv, { tint = '#F0A34A' } = {}) {
   const frame = (t) => {
     const dt = Math.min(0.05, (t - (prev || t)) / 1000)
     prev = t
+    // خلفية الموقع بتستريح وهي متغطية (افتتاحية الرئيسية بتغطيها)
+    if (paused && paused()) {
+      raf = still ? 0 : requestAnimationFrame(frame)
+      return
+    }
     if (t - lastMove > 2200) th = 0
     const k = 1 - Math.exp(-dt * 4)
     mx += (tx - mx) * k
