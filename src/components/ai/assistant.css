@@ -1,0 +1,530 @@
+/* ══ قاسمز AI: كرة + لوح محادثة نضيف ══════════════════════════════════ */
+
+.qza {
+  --qa-bg: #0f0f12;
+  --qa-card: #18181c;
+  --qa-card2: #212126;
+  --qa-line: rgba(255, 255, 255, 0.08);
+  --qa-line2: rgba(255, 255, 255, 0.14);
+  --qa-ink: #f4f4f5;
+  --qa-sub: #a1a1aa;
+  --qa-dim: #71717a;
+  --qa-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
+  font-family: 'Thmanyah Sans', system-ui, sans-serif;
+  color: var(--qa-ink);
+}
+
+/* ── الكرة: لؤلؤي، سحاب جواه بيلف ببطء ── */
+.qza-orb {
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #eef1f6 26%, #c9d2df 58%, #8c97a8 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    inset calc(var(--s) * -0.08) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(40, 48, 64, 0.45),
+    0 calc(var(--s) * 0.12) calc(var(--s) * 0.5) -0.2em rgba(180, 196, 220, 0.35);
+}
+.qza-orb i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(calc(var(--s) * 0.12));
+  mix-blend-mode: soft-light;
+  animation: qza-swirl 9s linear infinite;
+}
+.qza-orb i:nth-child(1) {
+  inset: -20% 10% 30% -20%;
+  background: radial-gradient(circle, #ffffff 0%, transparent 65%);
+  mix-blend-mode: normal;
+  opacity: 0.85;
+}
+.qza-orb i:nth-child(2) {
+  inset: 35% -25% -25% 30%;
+  background: radial-gradient(circle, #6f82a6 0%, transparent 70%);
+  mix-blend-mode: normal;
+  opacity: 0.6;
+  animation-duration: 12s;
+  animation-direction: reverse;
+}
+.qza-orb i:nth-child(3) {
+  inset: 10%;
+  background: conic-gradient(from 0deg, transparent 0 30%, rgba(255, 255, 255, 0.9) 45%, transparent 60% 100%);
+  animation-duration: 6s;
+}
+.qza-orb[data-state='think'] i {
+  animation-duration: 1.6s;
+}
+.qza-orb[data-state='think'] {
+  animation: qza-breathe 1.2s ease-in-out infinite;
+}
+@keyframes qza-swirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes qza-breathe {
+  50% {
+    transform: scale(0.9);
+  }
+}
+
+/* ── زرار الفتح ── */
+.qza-launch {
+  position: fixed;
+  z-index: 70;
+  inset-inline-start: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 10px 0 18px;
+  padding-inline: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(24, 24, 28, 0.82);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px var(--qa-line2),
+    0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  color: var(--qa-ink);
+  font: 600 15px/1 'Thmanyah Sans', system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    transform 0.4s var(--qa-ease),
+    box-shadow 0.4s var(--qa-ease),
+    opacity 0.3s;
+  animation: qza-in 0.8s var(--qa-ease) 1.2s backwards;
+}
+.qza-launch:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 22px 48px -18px rgba(0, 0, 0, 0.9);
+}
+.qza-launch:focus-visible {
+  outline: 2px solid #f4f4f5;
+  outline-offset: 3px;
+}
+.qza-launch[data-open] {
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+}
+@keyframes qza-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+}
+
+/* ── اللوح ── */
+.qza-panel {
+  position: fixed;
+  z-index: 80;
+  inset-inline-start: 22px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100vw - 44px));
+  height: min(660px, calc(100dvh - 110px));
+  border-radius: 28px;
+  background: var(--qa-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--qa-line2),
+    0 40px 90px -30px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: qza-pop 0.42s var(--qa-ease) both;
+}
+[dir='rtl'] .qza-panel,
+.qza[dir='rtl'] .qza-panel {
+  transform-origin: bottom right;
+}
+.qza-panel[data-closing] {
+  animation: qza-out 0.22s ease-in both;
+}
+@keyframes qza-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@keyframes qza-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+.qza-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 10px 16px;
+  padding-inline: 18px 12px;
+}
+.qza-id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.qza-id b {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.qza-id span {
+  font-size: 13px;
+  color: var(--qa-dim);
+}
+.qza-tools {
+  display: flex;
+  gap: 2px;
+}
+.qza-tools button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--qa-sub);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.qza-tools button:hover {
+  background: var(--qa-card2);
+  color: var(--qa-ink);
+}
+.qza-tools button:focus-visible,
+.qza-sugg button:focus-visible,
+.qza-link:focus-visible,
+.qza-send:focus-visible {
+  outline: 2px solid #f4f4f5;
+  outline-offset: 2px;
+}
+.qza-tools svg {
+  width: 18px;
+  height: 18px;
+}
+
+.qza-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 18px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--qa-card2) transparent;
+}
+
+/* الترحيب */
+.qza-hello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 34px 4px 8px;
+}
+.qza-hello-orb {
+  margin-bottom: 22px;
+  animation: qza-float 6s ease-in-out infinite;
+}
+@keyframes qza-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.qza-hello h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.qza-hello > p {
+  margin: 8px 0 24px;
+  max-width: 30ch;
+  color: var(--qa-sub);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.qza-sugg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qza-sugg li {
+  animation: qza-up 0.6s var(--qa-ease) calc(0.12s + var(--i) * 0.05s) backwards;
+}
+@keyframes qza-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.qza-sugg button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--qa-card);
+  box-shadow: inset 0 0 0 1px var(--qa-line);
+  color: var(--qa-ink);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.qza-sugg button:hover {
+  background: var(--qa-card2);
+  box-shadow: inset 0 0 0 1px var(--qa-line2);
+}
+.qza-sugg svg {
+  width: 18px;
+  height: 18px;
+  color: var(--qa-sub);
+}
+.qza-sugg b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.qza-sugg small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--qa-dim);
+}
+
+/* الرسايل */
+.qza-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 10px 0 4px;
+  list-style: none;
+}
+.qza-me {
+  align-self: flex-end;
+  max-width: 82%;
+  animation: qza-up 0.35s var(--qa-ease) backwards;
+}
+.qza-me p {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 22px;
+  background: var(--qa-card2);
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.qza-ai {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.qza-ai > .qza-orb {
+  margin-top: 2px;
+}
+.qza-ai > div {
+  min-width: 0;
+  flex: 1;
+}
+.qza-ai p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--qa-ink);
+}
+.qza-w {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.qza-w[data-on] {
+  opacity: 1;
+}
+.qza-shimmer {
+  color: transparent !important;
+  background: linear-gradient(90deg, var(--qa-dim) 0%, var(--qa-ink) 50%, var(--qa-dim) 100%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: qza-shine 1.6s linear infinite;
+  width: max-content;
+}
+@keyframes qza-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+.qza-done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qza-done li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--qa-card);
+  box-shadow: inset 0 0 0 1px var(--qa-line);
+  font-size: 12.5px;
+  color: var(--qa-sub);
+}
+.qza-done svg {
+  width: 13px;
+  height: 13px;
+  color: #6ee7a8;
+}
+.qza-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--qa-ink);
+  color: #0b0b0d;
+  font: 600 13.5px/1 'Thmanyah Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+.qza-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* خانة الكتابة */
+.qza-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 8px 8px 8px 8px;
+  padding-inline-start: 16px;
+  border-radius: 26px;
+  background: var(--qa-card);
+  box-shadow: inset 0 0 0 1px var(--qa-line2);
+  transition: box-shadow 0.25s;
+}
+.qza-compose:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.qza-compose textarea {
+  flex: 1;
+  min-height: 36px;
+  max-height: 132px;
+  padding: 7px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: var(--qa-ink);
+  font: 15px/1.5 'Thmanyah Sans', system-ui, sans-serif;
+}
+.qza-compose textarea::placeholder {
+  color: var(--qa-dim);
+}
+.qza-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qa-ink);
+  color: #0b0b0d;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.qza-send svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+.qza-send:disabled {
+  background: var(--qa-card2);
+  color: var(--qa-dim);
+  cursor: default;
+}
+.qza-send:not(:disabled):active {
+  transform: scale(0.92);
+}
+.qza-foot {
+  margin: 0;
+  padding: 8px 16px 12px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--qa-dim);
+}
+
+/* الموبايل: الزرار كرة بس، واللوح بياخد الشاشة */
+@media (max-width: 640px) {
+  .qza-launch {
+    inset-inline-start: 16px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+  }
+  .qza-launch-t {
+    display: none;
+  }
+  .qza-panel {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .qza-compose textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qza-orb,
+  .qza-orb i,
+  .qza-hello-orb,
+  .qza-launch,
+  .qza-panel,
+  .qza-sugg li,
+  .qza-me,
+  .qza-shimmer {
+    animation: none !important;
+  }
+  .qza-w {
+    transition: none;
+  }
+}

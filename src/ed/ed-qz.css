@@ -537,3 +537,116 @@
     grid-auto-columns: 86%;
   }
 }
+
+/* الفِردِكت: القايمة المنسدلة بتاعة الموبايل على الديسكتوب كمان، بس لوح على جنب مش شاشة كاملة */
+@media (min-width: 901px) {
+.ed .nav.drawer ul{display:flex;position:absolute;top:100%;left:0;right:0;height:calc(100vh - 72px);height:calc(100dvh - 72px);flex-direction:column;align-items:stretch;gap:0;padding:16px 20px 40px;background:#09090b;visibility:hidden;opacity:0;transform:translateY(-8px);clip-path:ellipse(20% 0% at 50% 0%);transition:opacity .35s,transform .45s var(--ease),filter .45s,visibility .35s,clip-path 1.48s cubic-bezier(.65,0,.35,1);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ed .nav.drawer.compact ul{height:calc(100vh - 60px);height:calc(100dvh - 60px)}
+.ed .nav.drawer.open{background:#09090b;transition:background .45s cubic-bezier(.85,0,.8,.25),box-shadow .45s cubic-bezier(.85,0,.8,.25),backdrop-filter .45s cubic-bezier(.85,0,.8,.25)}
+.ed .nav.drawer.open .menu-btn i{transition:transform .45s cubic-bezier(.85,0,.8,.25),top .45s cubic-bezier(.85,0,.8,.25),opacity .3s cubic-bezier(.75,0,.75,.9)}
+.ed .nav.drawer.open ul{visibility:visible;opacity:1;transform:none;filter:none;clip-path:ellipse(100% 120% at 50% 0%);transition:clip-path .86s cubic-bezier(.65,0,.35,1),opacity .14s cubic-bezier(.75,0,.75,.9),transform .18s cubic-bezier(.85,0,.8,.25),visibility 0s}
+.ed .nav.drawer:not(.open) ul{pointer-events:none} /* a closing/closed panel never eats taps while it fades */
+.ed .nav.drawer ul li{border-bottom:1px solid transparent;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .5s var(--ease),filter .4s}
+.ed .nav.drawer.open ul li{--od:.26s;opacity:1;transform:none;filter:none;border-bottom-color:var(--line);transition:transform .5s cubic-bezier(.85,0,.8,.25) var(--od),border-bottom-color .35s cubic-bezier(.75,0,.75,.9) calc(var(--od) + .1s)}
+.ed .nav.drawer.open ul li:nth-child(3){--od:.32s}.ed .nav.drawer.open ul li:nth-child(4){--od:.38s}.ed .nav.drawer.open ul li:nth-child(5){--od:.44s}.ed .nav.drawer.open ul li:nth-child(6){--od:.5s}.ed .nav.drawer.open ul li:nth-child(7){--od:.56s}.ed .nav.drawer.open ul li:nth-child(8){--od:.62s}.ed .nav.drawer.open ul li:nth-child(9){--od:.68s}.ed .nav.drawer.open ul li:nth-child(10){--od:.68s}.ed .nav.drawer.open ul li:nth-child(11){--od:.68s}
+.ed .nav.drawer.open ul li.m-cta{transition:opacity .35s cubic-bezier(.75,0,.75,.9) 1.13s,transform .45s cubic-bezier(.85,0,.8,.25) 1.03s}
+.ed .nav.drawer.closing ul{visibility:visible;pointer-events:none;opacity:0;transform:translateY(-8px);clip-path:ellipse(20% 0% at 50% 0%);transition:clip-path .86s cubic-bezier(.65,0,.35,1) .62s,opacity .14s ease 1.34s,transform .18s var(--ease) 1.3s,visibility 0s linear 1.48s}
+.ed .nav.drawer.closing ul li{--cd:0s;opacity:1;transform:translateY(12px);border-bottom-color:transparent;transition:transform .5s var(--ease) calc(var(--cd) + .3s),border-bottom-color .35s ease calc(var(--cd) + .35s)}
+.ed .nav.drawer.closing ul li:nth-child(2){--cd:.42s}.ed .nav.drawer.closing ul li:nth-child(3){--cd:.36s}.ed .nav.drawer.closing ul li:nth-child(4){--cd:.3s}.ed .nav.drawer.closing ul li:nth-child(5){--cd:.24s}.ed .nav.drawer.closing ul li:nth-child(6){--cd:.18s}.ed .nav.drawer.closing ul li:nth-child(7){--cd:.12s}.ed .nav.drawer.closing ul li:nth-child(8){--cd:.06s}.ed .nav.drawer.closing ul li:nth-child(9){--cd:0s}.ed .nav.drawer.closing ul li:nth-child(10){--cd:0s}.ed .nav.drawer.closing ul li:nth-child(11){--cd:0s}
+.ed .nav.drawer.closing ul li.m-cta{opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .45s var(--ease)}
+.ed .nav.drawer.closing ul li:not(.m-cta) .roll>.ra,.ed .nav.drawer.closing ul li:not(.m-cta) .roll.ch .cs{animation:ed-slotout .8s cubic-bezier(.5,.05,.2,1) both;animation-delay:var(--cd)}
+.ed .nav.drawer ul a{font-size:20px;padding:16px 4px;border-radius:0}
+.ed .nav.drawer ul a{display:flex;align-items:center;transition:color .3s}
+.ed .nav.drawer ul a::before{content:"";flex:none;width:0;height:2px;border-radius:2px;background:var(--acc);transition:width .5s var(--ease),margin .5s var(--ease)}
+.ed .nav.drawer ul a::after{content:"";position:static;inset:auto;flex:none;margin-inline-start:auto;width:9px;height:9px;border:solid currentColor;border-width:1.6px 1.6px 0 0;border-radius:0;background:none;opacity:0;transform:translateX(-12px) rotate(45deg);transition:transform .5s var(--ease),opacity .3s}
+.ed .nav.drawer ul a::after{transform:translateX(12px) rotate(-135deg)}
+.ed .nav.drawer ul .m-only .btn::before,.ed .nav.drawer ul .m-only .btn::after{display:none}
+.ed .nav.drawer .pill{display:none}
+.ed .nav.drawer .m-only{display:block}.ed .nav.drawer .m-cta{border:0;margin-top:20px}.ed .nav.drawer ul .m-only .btn{display:flex;width:100%;min-height:52px;padding:0 22px;border-radius:999px;color:#0b0b0d;font-size:16px;font-weight:600}
+.ed .nav.drawer .menu-btn{display:block}.ed .nav.drawer>.wrap>.btn{display:none}.ed .nav.drawer .lang{margin-inline-start:auto}.ed .nav.drawer .lang~.menu-btn{margin-inline-start:0}
+.ed .nav.drawer ul a.tap{color:var(--ink)}
+.ed .nav.drawer ul a.tap::before{width:20px;margin-inline-end:14px}
+.ed .nav.drawer ul a.tap::after{opacity:1;transform:rotate(45deg)}
+.ed .nav.drawer ul a.tap::after{transform:rotate(-135deg)}
+.ed .nav.drawer.open ul li:not(.m-cta) .roll>.ra,.ed .nav.drawer.open ul li:not(.m-cta) .roll.ch .cs{animation:ed-slotin .8s cubic-bezier(.8,0,.5,.95) backwards;animation-delay:var(--od)}
+.ed .nav.drawer ul a:hover{color:var(--ink)}
+.ed .nav.drawer ul a:hover::before{width:20px;margin-inline-end:14px}
+.ed .nav.drawer ul a:hover::after{opacity:1;transform:rotate(45deg)}
+.ed .nav.drawer ul a:hover::after{transform:rotate(-135deg)}
+.ed .nav.drawer ul li:not(.m-only) a{transition:color .3s,padding .5s var(--ease)}
+.ed .nav.drawer ul{left:auto;right:auto;inset-inline-end:max(20px,calc((100vw - var(--wrap))/2));top:calc(100% + 10px);width:380px;height:auto!important;max-height:calc(100dvh - 110px);padding:10px 22px 22px;border-radius:24px;background:#0d0d10;box-shadow:0 0 0 1px var(--line2),0 40px 80px -30px rgba(0,0,0,.8)}
+.ed .nav.drawer.open{background:rgba(9,9,11,.78);backdrop-filter:saturate(1.5) blur(18px);-webkit-backdrop-filter:saturate(1.5) blur(18px)}
+.ed .nav.drawer ul a{font-size:18px;padding:13px 4px}
+.ed .nav.drawer ul li:last-of-type:not(.m-cta){border-bottom-color:transparent}
+.ed .nav.drawer ul li{animation:none!important}
+}
+
+/* النافبار فوق الصفحات الفاتحة (قاع الأفكار وعن أحمد): حبر غامق وورق فاتح */
+.ed-chrome.ed-light {
+  color-scheme: light;
+  --ink: #1b1814;
+  --sub: #5e574d;
+  --dim: #8a8276;
+  --line: rgba(27, 24, 20, 0.1);
+  --line2: rgba(27, 24, 20, 0.18);
+}
+.ed-chrome.ed-light .nav.solid,
+.ed-chrome.ed-light .nav.open {
+  background: rgba(250, 246, 238, 0.86);
+}
+.ed-chrome.ed-light .nav ul {
+  background: #faf6ee;
+}
+@media (min-width: 901px) {
+  .ed-chrome.ed-light .nav:not(.drawer) ul {
+    background: none;
+  }
+}
+.ed-chrome.ed-light .btn {
+  color: #faf6ee;
+}
+.ed-chrome.ed-light .nav ul .m-only .btn {
+  color: #faf6ee;
+}
+.ed-chrome.ed-light .nav .pill {
+  background: rgba(27, 24, 20, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(27, 24, 20, 0.06);
+}
+.ed-chrome.ed-light .nav .lang:hover {
+  background: rgba(27, 24, 20, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(27, 24, 20, 0.3);
+}
+@media (max-width: 900px) {
+  .ed-chrome.ed-light .nav.solid {
+    background: rgba(250, 246, 238, 0.95);
+  }
+}
+
+/* خط التقدّم: لون القسم بس، من غير قوس قزح */
+.ed-chrome .nav-progress {
+  background: var(--acc);
+}
+
+/* الشريط: الوقفة بتبقى بالتدريج من الجافاسكربت، مش pause مفاجئ */
+.ed .strip:hover .marq {
+  animation-play-state: running;
+}
+/* الافتتاحية: خريطة الكنتور بتملا مكان الحيطة */
+.ed .hero-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #0b0b0d;
+}
+/* النافبار الغامق بياخد لمسة خفيفة من لون القسم */
+.ed-chrome:not(.ed-light) .nav.solid {
+  background: color-mix(in srgb, var(--acc) 6%, rgba(9, 9, 11, 0.8));
+}
+.ed-chrome .nav .pill {
+  background: color-mix(in srgb, var(--acc) 10%, rgba(255, 255, 255, 0.06));
+}
+.ed-chrome.ed-light .nav .pill {
+  background: color-mix(in srgb, var(--acc) 12%, rgba(27, 24, 20, 0.05));
+}

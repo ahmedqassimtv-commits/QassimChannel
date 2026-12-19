@@ -31,10 +31,18 @@ const activeKey = (p) => {
   return ''
 }
 
+// شكل النافبار في كل قسم: لونه، وفاتح ولا غامق، وفي الفِردِكت القايمة المنسدلة على الديسكتوب كمان
+const navLook = (p, cur) => ({
+  acc: SK[cur]?.c || '#f4f4f5',
+  light: cur === 'ideas' || cur === 'ahmed',
+  drawer: cur === 'verdict',
+})
+
 export default function EdNav() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const cur = activeKey(pathname)
+  const look = navLook(pathname, cur)
   const navRef = useRef(null)
   const menuRef = useRef(null)
   const pillRef = useRef(null)
@@ -122,7 +130,7 @@ export default function EdNav() {
     }
     const onAsk = (e) => setSearch(String(e.detail?.query ?? ''))
     const mq = matchMedia('(min-width: 901px)')
-    const onWide = (e) => e.matches && toggleMenu(false)
+    const onWide = (e) => e.matches && !navRef.current?.classList.contains('drawer') && toggleMenu(false)
     addEventListener('keydown', onKey)
     addEventListener('qz:search', onAsk)
     mq.addEventListener?.('change', onWide)
@@ -173,8 +181,8 @@ export default function EdNav() {
   }
 
   return (
-    <div className="ed ed-chrome" dir="rtl">
-      <header ref={navRef} className={`nav${open ? ' open' : ''}${closing ? ' closing' : ''}`} id="nav">
+    <div className={`ed ed-chrome${look.light ? ' ed-light' : ''}`} dir="rtl" style={{ '--acc': look.acc }}>
+      <header ref={navRef} className={`nav${look.drawer ? ' drawer' : ''}${open ? ' open' : ''}${closing ? ' closing' : ''}`} id="nav">
         <div className="wrap">
           <Link className="logo split" to="/" aria-label="قاسمز، الرئيسية" onClick={(e) => go(e, '/')}>
             <span className="lg-a">

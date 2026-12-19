@@ -12,8 +12,9 @@ import { articles } from '../data/articles.js'
 import { books } from '../data/books.js'
 import Tile, { Thumb } from './Tile.jsx'
 import { mountFluid } from './fluid.js'
+import { mountHeroField } from './heroField.js'
 import { useEdMotion } from './motion.js'
-import { ALL, SECTIONS, SK, WALL, shot, sized, unsplash, yt } from './sections.js'
+import { ALL, SECTIONS, SK, shot, sized, unsplash, yt } from './sections.js'
 
 /* ══ الرئيسية: نفس صفحة EffectDraft الرئيسية بهوية قاسمز ═════════════════ */
 
@@ -31,7 +32,7 @@ export const More = ({ to, children }) => (
   </Link>
 )
 
-/* ── الافتتاحية: حيطة صور الحلقات بتبان من جوه لوجو قاسمز، واللوجو بيتفتح مع السكرول ── */
+/* ── الافتتاحية: خريطة كنتور حيّة بلون واحد جوه لوجو قاسمز، واللوجو بيتفتح مع السكرول ── */
 function Hero() {
   const heroRef = useRef(null)
   const pinRef = useRef(null)
@@ -47,8 +48,7 @@ function Hero() {
     const clip = clipRef.current
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const startW = () => Math.min(innerWidth * (innerWidth < 760 ? 0.84 : 0.46), 640)
-    let heroP = 0
-    let puzzle = null
+    let field = null
     let heroSpan = 1
     let heroTop = 0
     let targetP = 0
@@ -73,9 +73,7 @@ function Hero() {
       const k = size / LOGO_W
       clip.setAttribute('transform', `translate(${(cx - FX * size).toFixed(2)} ${(cy - FY * size * AR_).toFixed(2)}) scale(${k.toFixed(5)})`)
       pin.style.setProperty('--p', p.toFixed(3))
-      wall.style.setProperty('--q', Math.min(1, p / 0.6).toFixed(3))
-      heroP = p
-      if (puzzle) puzzle.tick()
+      field?.setProgress(p)
     }
     const loop = (t) => {
       const dt = Math.min(0.05, (t - (lastT || t)) / 1000)
@@ -104,156 +102,26 @@ function Hero() {
       }
     }
 
-    // الحيطة: عواميد صور، متقسمة على اللوجو؛ كل صورة متداخلة تحت اللي بعدها
-    const fillWall = () => {
-      const W = innerWidth
-      const H = innerHeight
-      const sh = startW() * AR_
-      const P = sh / 3.1
-      const gap = Math.min(W, H) * 0.008
-      const colW = P - gap
-      const half = Math.ceil((W * 0.7) / P) + 1
-      const cols = half * 2
-      const rows = Math.max(6, Math.ceil((H * 1.4) / (colW + gap)) + 2)
-      const left = W / 2 - half * P + gap / 2 - gap
-      const top = -H * 0.2
-      Object.assign(wall.style, {
-        inset: 'auto',
-        left: left + 'px',
-        top: top + 'px',
-        width: cols * P + gap + 'px',
-        height: H * 1.4 + 'px',
-        gridTemplateColumns: `repeat(${cols}, ${colW}px)`,
-        gap: gap + 'px',
-        padding: gap + 'px',
-        transformOrigin: `${W / 2 - left}px ${H / 2 - top}px`,
-      })
-      wall.style.setProperty('--cols', cols)
-      let h = ''
-      for (let i = 0; i < cols * rows; i++) {
-        const r = Math.floor(i / cols)
-        const c = i % cols
-        h += `<img src="${WALL[(c * 7 + r * 3) % WALL.length]}" alt="" decoding="async">`
-      }
-      wall.innerHTML = h
-    }
+    field = mountHeroField(wall, { tint: '#F0A34A' })
 
-    // بعد ما تبدأ تنزل، كل عمود بيمشي ببطء لفوق أو لتحت في حارته ويلف؛
-    // وفوق خالص بيفضل فيه مشي هادي جوه اللوجو
-    puzzle = (() => {
-      if (still) return { tick() {}, reset() {}, prebuild() {} }
-      const EXTRA = 6
-      let strips = []
-      let cols = 12
-      let Hh = 0
-      let d = []
-      let v = []
-      let raf = 0
-      let last = 0
-      let want = false
-      const build = () => {
-        const base = [...wall.children].filter((x) => x.tagName === 'IMG')
-        cols = +wall.style.getPropertyValue('--cols') || 12
-        const cs = getComputedStyle(wall)
-        const gap = parseFloat(cs.columnGap) || 0
-        const rgap = parseFloat(cs.rowGap) || gap
-        const colW = parseFloat(cs.gridTemplateColumns)
-        const pad = parseFloat(cs.paddingTop) || 0
-        const padL = parseFloat(cs.paddingLeft) || 0
-        const sy = colW + rgap
-        const baseRows = Math.ceil(base.length / cols)
-        const rows = Math.max(baseRows, Math.min(baseRows + EXTRA, Math.ceil(wall.clientHeight / sy) + 1))
-        Hh = rows * sy
-        const imgFor = (r, c) => `<img src="${WALL[(c * 7 + r * 3) % WALL.length]}" alt="" decoding="async">`
-        let html = ''
-        for (let c = 0; c < cols; c++) {
-          let inner = ''
-          for (let k = 0; k < 2; k++) for (let r = 0; r < rows; r++) inner += `<div style="position:absolute;left:0;top:${(k * Hh + r * sy).toFixed(2)}px;width:100%">${imgFor(r, c)}</div>`
-          html += `<div class="strip" style="left:${(padL + c * (colW + gap)).toFixed(2)}px;top:${pad.toFixed(2)}px;width:${colW.toFixed(2)}px;height:${(2 * Hh).toFixed(2)}px;transform:translateY(${(-Hh).toFixed(2)}px)">${inner}</div>`
-        }
-        wall.insertAdjacentHTML('beforeend', html)
-        strips = [...wall.querySelectorAll('.strip')]
-        d = Array(cols).fill(0)
-        v = Array(cols).fill(0)
-        wall.classList.add('drifting')
-      }
-      const speed = (c) => (c % 2 ? 1 : -1) * (11 + ((c * 7) % 5) * 2.2)
-      const draw = () => {
-        for (let c = 0; c < strips.length; c++) strips[c].style.transform = `translateY(${((((d[c] % Hh) + Hh) % Hh) - Hh).toFixed(2)}px)`
-      }
-      const frame = (t) => {
-        const dt = Math.min(0.05, (t - (last || t)) / 1000)
-        last = t
-        for (let c = 0; c < cols; c++) {
-          v[c] += (speed(c) * (0.3 + 0.7 * Math.min(1, heroP / 0.2)) - v[c]) * Math.min(1, dt * 1.5)
-          d[c] += v[c] * dt
-        }
-        draw()
-        raf = requestAnimationFrame(frame)
-      }
-      const go = () => {
-        if (!raf) {
-          last = 0
-          raf = requestAnimationFrame(frame)
-        }
-      }
-      return {
-        tick() {
-          const active = !document.hidden && heroP < 0.99
-          if (active) {
-            if (!want) {
-              if (!strips.length) build()
-              want = true
-              go()
-            }
-          } else if (want || raf) {
-            want = false
-            cancelAnimationFrame(raf)
-            raf = 0
-          }
-        },
-        reset() {
-          cancelAnimationFrame(raf)
-          raf = 0
-          want = false
-          strips = []
-          wall.classList.remove('drifting')
-        },
-        prebuild() {
-          if (!strips.length) {
-            build()
-            draw()
-          }
-        },
-      }
-    })()
-
-    fillWall()
     measure()
     const onResize = () => {
-      puzzle.reset()
-      fillWall()
       measure()
       queue()
     }
-    const onVis = () => puzzle.tick()
     if (!still) addEventListener('scroll', queue, { passive: true })
     addEventListener('resize', onResize)
-    document.addEventListener('visibilitychange', onVis)
     queue()
     curP = targetP
     render(curP)
     const io = new IntersectionObserver((es) => photo.classList.toggle('off', !es[0].isIntersecting))
     io.observe(hero)
-    const idle = !still && 'requestIdleCallback' in window ? requestIdleCallback(() => { puzzle.prebuild(); puzzle.tick() }, { timeout: 800 }) : 0
     return () => {
       removeEventListener('scroll', queue)
       removeEventListener('resize', onResize)
-      document.removeEventListener('visibilitychange', onVis)
       cancelAnimationFrame(heroRaf)
-      puzzle.reset()
+      field.destroy()
       io.disconnect()
-      if (idle) cancelIdleCallback(idle)
     }
   }, [])
 
@@ -266,7 +134,7 @@ function Hero() {
       </svg>
       <div className="hero-pin" id="heroPin" ref={pinRef}>
         <div className="hero-photo" id="heroPhoto" ref={photoRef}>
-          <div className="wall" id="wall" aria-hidden="true" ref={wallRef} />
+          <canvas className="hero-field" aria-hidden="true" ref={wallRef} />
         </div>
         <div className="hero-shade" />
         <div className="hero-copy">
@@ -294,7 +162,42 @@ function Hero() {
 
 /* ── الشريط: صفين من المحتوى ماشيين عكس بعض ── */
 function Strip() {
+  const ref = useRef(null)
   const half = Math.ceil(ALL.length / 2)
+  // الماوس فوق الشريط: بيهدى بالراحة لحد ما يقف، وبيرجع يمشي بالراحة (مش وقفة مفاجئة)
+  useEffect(() => {
+    const sec = ref.current
+    if (!sec || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    let want = 1
+    let rate = 1
+    let raf = 0
+    let last = 0
+    const anims = () => [...sec.querySelectorAll('.marq')].flatMap((m) => m.getAnimations())
+    const tick = (t) => {
+      const dt = Math.min(0.05, (t - (last || t)) / 1000)
+      last = t
+      rate += (want - rate) * (1 - Math.exp(-dt * 3.2))
+      if (Math.abs(want - rate) < 0.004) rate = want
+      for (const a of anims()) a.playbackRate = rate
+      raf = rate === want ? 0 : requestAnimationFrame(tick)
+    }
+    const to = (v) => {
+      want = v
+      if (!raf) {
+        last = 0
+        raf = requestAnimationFrame(tick)
+      }
+    }
+    const enter = (e) => e.pointerType === 'mouse' && to(0)
+    const leave = () => to(1)
+    sec.addEventListener('pointerenter', enter)
+    sec.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(raf)
+      sec.removeEventListener('pointerenter', enter)
+      sec.removeEventListener('pointerleave', leave)
+    }
+  }, [])
   const chips = (xs) =>
     [0, 1, 2].flatMap((rep) =>
       xs.map((a) => {
@@ -308,7 +211,7 @@ function Strip() {
       }),
     )
   return (
-    <section className="strip" aria-label="المحتوى">
+    <section className="strip" aria-label="المحتوى" ref={ref}>
       <p>حلقات ومراجعات وحكايات ومقالات. قناة واحدة.</p>
       <div className="marq">{chips(ALL.slice(0, half))}</div>
       <div className="marq rev">{chips(ALL.slice(half))}</div>

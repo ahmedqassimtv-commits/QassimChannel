@@ -2,7 +2,6 @@ import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, use
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
-import GlassBackground from './components/glass/GlassBackground.jsx'
 import EdNav from './ed/EdNav.jsx'
 import EdFooter from './ed/EdFooter.jsx'
 import EdHome from './ed/EdHome.jsx'
@@ -11,7 +10,7 @@ import './ed/ed-base.css'
 import './ed/ed-qz.css'
 import { useLabNav } from './components/liquid/labMode.js'
 import { buildSearchIndex } from './components/nav/searchIndex.js'
-import FloatingHost from './components/ai/FloatingHost.jsx'
+import QzAssistant from './components/ai/QzAssistant.jsx'
 import Footer from './components/layout/Footer.jsx'
 import BackToTop from './components/ui/BackToTop.jsx'
 import LiquidGlassFilters from './components/glass/LiquidGlassFilters.jsx'
@@ -204,7 +203,7 @@ function AppShell({ lenisRef }) {
     pathname.startsWith('/masaha/ideas')
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[color:var(--qz-ink)] text-[color:var(--qz-text)]">
+    <div className="relative min-h-screen overflow-x-clip bg-[#09090b] text-[color:var(--qz-text)]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[color:var(--qz-mint)] focus:px-5 focus:py-3 focus:text-[color:var(--qz-ink)]"
@@ -212,7 +211,6 @@ function AppShell({ lenisRef }) {
         انتقل للمحتوى
       </a>
       <LiquidGlassFilters />
-      <GlassBackground />
       {/* نافبار EffectDraft على كل الصفحات */}
       <EdNav />
       <main
@@ -228,7 +226,7 @@ function AppShell({ lenisRef }) {
         </RouteErrorBoundary>
       </main>
       {isEd ? <EdFooter /> : !isImmersive && <Footer />}
-      <FloatingHost />
+      <QzAssistant />
       {!isImmersive && (
         <div className="hidden lg:block">
           <BackToTop lenisRef={lenisRef} />
