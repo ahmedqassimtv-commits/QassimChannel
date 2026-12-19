@@ -14,6 +14,7 @@ import { FIGURES } from '../data/figures.js'
 import Tile, { Thumb } from './Tile.jsx'
 import { mountFluid } from './fluid.js'
 import { mountHeroField } from './heroField.js'
+import { mountDust } from './heroDust.js'
 import { useEdMotion } from './motion.js'
 import { ALL, SECTIONS, SK, shot, sized, unsplash, yt } from './sections.js'
 
@@ -41,6 +42,8 @@ function Hero() {
   const wallRef = useRef(null)
   const clipRef = useRef(null)
   const glowRef = useRef(null)
+  const dustRef = useRef(null)
+  useEffect(() => mountDust(dustRef.current), [])
   const figRef = useRef(null)
   const [fig, setFig] = useState(0)
 
@@ -196,7 +199,7 @@ function Hero() {
         </clipPath>
       </svg>
       <div className="hero-pin" id="heroPin" ref={pinRef}>
-        <div className="hero-drift" aria-hidden="true" />
+        <canvas className="hero-dust" ref={dustRef} aria-hidden="true" />
         <div className="hero-glow" ref={glowRef} aria-hidden="true" />
         <div className="hero-photo" id="heroPhoto" ref={photoRef}>
           <canvas className="hero-field" aria-hidden="true" ref={wallRef} />

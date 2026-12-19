@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { SEL } from './sections.js'
+import { PALETTE4, SEL } from './sections.js'
 
 /* ══ حركات EffectDraft (smooth.js + common.js) جوه صفحة React ════════════
    نفس الكود بالظبط، بس بيشتغل جوه root (الصفحة) ومعاه تنظيف لما الصفحة
@@ -150,6 +150,7 @@ export function useEdMotion(rootRef, key) {
       { threshold: 0, rootMargin: '0px 0px -8% 0px' },
     )
     const ready = document.fonts ? document.fonts.ready : Promise.resolve()
+    let wipeN = 0
     const apply = () => {
       $$('main h2, .phero h1').forEach((h) => {
         if (h.closest('.hero, .dlg, dialog') || h.dataset.fx || h.children.length) return
@@ -177,6 +178,7 @@ export function useEdMotion(rootRef, key) {
         el.dataset.fx = 1
         el.classList.remove('reveal')
         el.classList.add('wipe')
+        el.style.setProperty('--sw', PALETTE4[wipeN++ % PALETTE4.length])
         seen.observe(el)
       })
       $$('.reveal').forEach((el) => seen.observe(el))

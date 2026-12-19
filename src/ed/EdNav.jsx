@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import BrandLogo from '../components/brand/BrandLogo.jsx'
 import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
 import { buildSearchIndex, normalizeAr } from '../components/nav/searchIndex.js'
 import { useCinema } from '../components/qz/CinemaPlayer.jsx'
 import Roll from './Roll.jsx'
-import { SECTIONS, SK } from './sections.js'
+import { ALL, SECTIONS, SK, shot, yt } from './sections.js'
+import { videos } from '../data/videos.js'
 
 /* ══ النافبار (نفس نافبار EffectDraft) ═══════════════════════════════════
    شفاف فوق، وبعد 40px بيبقى زجاج غامق، وبعد 140px بيرفع شوية. خط تحت بيبيّن
@@ -14,6 +15,19 @@ import { SECTIONS, SK } from './sections.js'
    والأسامي بتلف حرف حرف. اللوجو بيتشق نصين على خط مايل لما الماوس يعدّي.
    على الموبايل: قايمة بتتفتح من بيضاوي فوق والأسامي بتطلع من مكانها،
    وبتتقفل بنفس الحركة بالعكس. */
+
+// صورة لكل قسم في القايمة الكبيرة (على الشمال والأسامي على اليمين)
+const firstImg = (k) => ALL.find((a) => a.kind === k)?.img
+const ART = {
+  videos: yt((videos.find((v) => v.type !== 'short') ?? videos[0]).youtubeId, 'maxresdefault'),
+  verdict: shot('verdict.jpg'),
+  stories: firstImg('stories'),
+  articles: firstImg('articles'),
+  ideas: shot('ideas.jpg'),
+  onair: shot('desk.jpg'),
+  books: firstImg('books'),
+  ahmed: null,
+}
 
 const LINKS = ['videos', 'verdict', 'stories', 'articles', 'ideas', 'onair'].map((k) => SK[k])
 const MOBILE = [...LINKS, SK.books, SK.ahmed]
@@ -52,6 +66,7 @@ export default function EdNav() {
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const [search, setSearch] = useState(null) // نص البحث المبدئي وهو مفتوح
+  const [art, setArt] = useState(null) // القسم اللي صورته ظاهرة في القايمة الكبيرة
 
   const still = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -165,13 +180,14 @@ export default function EdNav() {
 
   // على الموبايل: الاسم بيلف الأول وبعدين الصفحة تفتح
   const tapGo = !still && typeof window !== 'undefined' && matchMedia('(hover: none)').matches
+  // اللينكات من غير href (فالمتصفح مايطلعش خانة الرابط تحت)، والتنقّل من هنا
   const go = (e, to) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
     if (!tapGo) {
       if (open) toggleMenu(false)
+      navigate(to)
       return
     }
-    e.preventDefault()
     const a = e.currentTarget
     a.classList.add('tap')
     setTimeout(() => {
@@ -184,7 +200,7 @@ export default function EdNav() {
     <div className={`ed ed-chrome${look.light ? ' ed-light' : ''}`} dir="rtl" style={{ '--acc': look.acc }}>
       <header ref={navRef} className={`nav${look.drawer ? ' drawer' : ''}${open ? ' open' : ''}${closing ? ' closing' : ''}`} id="nav">
         <div className="wrap">
-          <Link className="logo split" to="/" aria-label="قاسمز، الرئيسية" onClick={(e) => go(e, '/')}>
+          <a className="logo split" role="link" tabIndex={0} aria-label="قاسمز، الرئيسية" onClick={(e) => go(e, '/')} onKeyDown={(e) => e.key === 'Enter' && go(e, '/')}>
             <span className="lg-a">
               <BrandLogo className="lg-svg" />
             </span>
@@ -195,24 +211,30 @@ export default function EdNav() {
               <BrandLogo className="lg-svg" title="" />
             </span>
             <i className="lg-blade" aria-hidden="true" />
-          </Link>
+          </a>
           <ul id="menu" ref={menuRef} onPointerLeave={() => menuRef.current?.classList.remove('hovering')}>
             <li className="pill" aria-hidden="true" ref={pillRef} />
             {MOBILE.map((s) => (
               <li key={s.k} className={LINKS.includes(s) ? undefined : 'm-only'} style={{ '--lc': s.c }}>
-                <Link
-                  to={s.to}
+                <a
+                  role="link"
+                  tabIndex={0}
                   aria-current={cur === s.k ? 'page' : undefined}
-                  onPointerEnter={onEnter}
+                  onPointerEnter={(e) => {
+                    setArt(s.k)
+                    onEnter(e)
+                  }}
                   onFocus={(e) => {
+                    setArt(s.k)
                     place(e.currentTarget)
                     menuRef.current?.classList.add('hovering')
                   }}
                   onBlur={() => menuRef.current?.classList.remove('hovering')}
                   onClick={(e) => go(e, s.to)}
+                  onKeyDown={(e) => e.key === 'Enter' && go(e, s.to)}
                 >
                   <Roll>{s.n}</Roll>
-                </Link>
+                </a>
               </li>
             ))}
             <li className="m-only m-cta">
@@ -250,6 +272,23 @@ export default function EdNav() {
             <i />
             <i />
           </button>
+        </div>
+        <div className="menu-art" aria-hidden="true">
+          {MOBILE.map((s) => (
+            <div key={s.k} className="ma-item" data-on={(art || cur || 'videos') === s.k || undefined}>
+              {ART[s.k] ? (
+                <img src={ART[s.k]} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span className="ma-logo">
+                  <BrandLogo />
+                </span>
+              )}
+              <span className="ma-cap">
+                <b>{s.n}</b>
+                {s.d}
+              </span>
+            </div>
+          ))}
         </div>
         <span className="nav-progress" aria-hidden="true" />
       </header>

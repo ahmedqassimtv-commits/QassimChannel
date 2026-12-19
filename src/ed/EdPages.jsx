@@ -31,11 +31,11 @@ export function Page({ k, children }) {
   )
 }
 
-export function Phero({ kicker, title, lead, children, noise = false, crumbs }) {
+export function Phero({ kicker, title, lead, children, noise = false, crumbs, accent }) {
   const ref = useRef(null)
   useEffect(() => (noise ? mountFluid(ref.current) : undefined), [noise])
   return (
-    <section className="phero" data-noise={noise ? '' : undefined} ref={ref}>
+    <section className="phero" data-noise={noise ? '' : undefined} ref={ref} style={accent ? { '--acc': accent, '--mc': accent } : undefined}>
       <div className="wrap">
         {crumbs}
         <p className="kicker">{kicker}</p>
@@ -421,7 +421,7 @@ export function EdOnAir() {
   const cinema = useCinema()
   return (
     <Page k="onair">
-      <Phero noise kicker="أون إير" title="على الهوا، كل يوم." lead="مساحة بتلمّ منشورات قاسم اليومية ومقتطفاته وآخر الحلقات، وبتتحدّث كل ما حاجة جديدة تطلع على الهوا.">
+      <Phero noise accent="#F3743F" kicker="أون إير" title="على الهوا، كل يوم." lead="مساحة بتلمّ منشورات قاسم اليومية ومقتطفاته وآخر الحلقات، وبتتحدّث كل ما حاجة جديدة تطلع على الهوا.">
         <div className="row">
           <button type="button" className="btn" onClick={() => cinema?.open?.(videos[0])} data-qz-silent>
             شغّل آخر حلقة

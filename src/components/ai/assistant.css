@@ -175,22 +175,6 @@
 .qza-panel[data-closing] > :nth-child(1) {
   animation-delay: 0.12s;
 }
-@keyframes qza-oval-in {
-  from {
-    clip-path: ellipse(20% 0% at 50% 100%);
-  }
-  to {
-    clip-path: ellipse(100% 120% at 50% 100%);
-  }
-}
-@keyframes qza-oval-out {
-  from {
-    clip-path: ellipse(100% 120% at 50% 100%);
-  }
-  to {
-    clip-path: ellipse(20% 0% at 50% 100%);
-  }
-}
 @keyframes qza-row-in {
   from {
     opacity: 0;
@@ -664,4 +648,32 @@
 }
 .qza-hello > p.qza-hello-say {
   max-width: 34ch;
+}
+
+/* ══ المساعد بيتفتح من نفس مكان زرّاره ويتقفل فيه ══ */
+.qza-panel {
+  --ox: calc(100% - 72px);
+  --oy: calc(100% - 25px);
+}
+@keyframes qza-oval-in {
+  from {
+    clip-path: circle(0 at var(--ox) var(--oy));
+  }
+  to {
+    clip-path: circle(150% at var(--ox) var(--oy));
+  }
+}
+@keyframes qza-oval-out {
+  from {
+    clip-path: circle(150% at var(--ox) var(--oy));
+  }
+  to {
+    clip-path: circle(0 at var(--ox) var(--oy));
+  }
+}
+@media (max-width: 640px) {
+  .qza-panel {
+    --ox: calc(100% - 42px);
+    --oy: calc(100% - 42px);
+  }
 }

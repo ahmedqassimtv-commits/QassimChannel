@@ -98,8 +98,14 @@ export default function EdFooter() {
       <footer className="gf" ref={ref}>
         <div className="gf-panel">
           <div className="gf-top">
-            <BrandLogo className="gf-logo" />
-            <h2 aria-label={HEAD}>
+            <span className="gsw gf-logo-w" style={{ '--sw': '#E8C96A', '--d': '0s' }}>
+              <span className="gf-rise">
+                <BrandLogo className="gf-logo" />
+              </span>
+              <i className="bar" aria-hidden="true" />
+            </span>
+            <h2 aria-label={HEAD} className="gsw" style={{ '--sw': '#D08A5A', '--d': '.15s' }}>
+              <i className="bar" aria-hidden="true" />
               {HEAD.split(' ').map((w, i) => (
                 <Fragment key={i}>
                   <span className="gw" aria-hidden="true" style={{ '--i': i }}>
@@ -116,6 +122,9 @@ export default function EdFooter() {
               <L to={SK.videos.to}>{SK.videos.n}</L>
               <L to={SK.onair.to}>{SK.onair.n}</L>
               <L to={SK.ahmed.to}>{SK.ahmed.n}</L>
+              <L to={SK.books.to} gold>
+                {SK.books.n}
+              </L>
             </nav>
             <Countdown />
             <nav className="gf-col" aria-label="الأقسام">
