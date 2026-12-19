@@ -212,6 +212,12 @@ export default function EdNav() {
             </span>
             <i className="lg-blade" aria-hidden="true" />
           </a>
+          {look.drawer && SK[cur] && (
+            <p className="nav-crumb" aria-hidden="true">
+              <b>{SK[cur].n}</b>
+              <span>{SK[cur].d}</span>
+            </p>
+          )}
           <ul id="menu" ref={menuRef} onPointerLeave={() => menuRef.current?.classList.remove('hovering')}>
             <li className="pill" aria-hidden="true" ref={pillRef} />
             {MOBILE.map((s) => (

@@ -2178,3 +2178,63 @@ body::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
+
+/* الصفحات اللي من غير بار: في نص الهيدر اسم القسم ووصفه بدل الفراغ، والمسافة لأول الصفحة أقل */
+.ed .nav-crumb {
+  display: none;
+}
+@media (min-width: 901px) {
+  .ed .nav.drawer .nav-crumb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(26, 20, 8, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(232, 201, 106, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    white-space: nowrap;
+    font-size: 13.5px;
+    animation: ed-navin 0.9s var(--ease) 0.3s backwards;
+  }
+  .ed .nav.drawer .nav-crumb b {
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .ed .nav.drawer .nav-crumb span {
+    color: var(--sub);
+  }
+  .ed .nav.drawer .nav-crumb b::after {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin-inline-start: 12px;
+    border-radius: 50%;
+    background: rgba(232, 201, 106, 0.5);
+    vertical-align: middle;
+  }
+  .ed .nav.drawer.open .nav-crumb {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .ed-chrome.ed-light .nav.drawer .nav-crumb {
+    background: rgba(250, 246, 238, 0.7);
+    box-shadow: inset 0 0 0 1px rgba(27, 24, 20, 0.12);
+  }
+  .ed-chrome.ed-light .nav.drawer .nav-crumb b {
+    color: #8a6420;
+  }
+  .ed-chrome.ed-light .nav.drawer .nav-crumb span {
+    color: #5e574d;
+  }
+  .ed .phero {
+    padding-top: 92px;
+  }
+}
