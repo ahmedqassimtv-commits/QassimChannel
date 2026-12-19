@@ -2238,3 +2238,81 @@ body::-webkit-scrollbar {
     padding-top: 92px;
   }
 }
+
+/* ══ اللوجو في النافبار بلون الهوية (ذهبي) ══ */
+.ed-chrome:not(.ed-light) .logo.split .lg-svg {
+  color: var(--gold);
+}
+
+/* ══ الصورتين: التلوين القديم (ذهبي على أبيض وأسود)، من غير تدريج تحت، والنويز عليهم هما بس ══ */
+.ed .hero-duo .hd {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.ed .hero-duo .hd img {
+  filter: grayscale(1) contrast(1.1) brightness(0.95);
+}
+.ed .hero-duo .hd-tone {
+  display: block;
+}
+.ed .hero-duo .hd-grain {
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+}
+.ed .hero-pin::after {
+  display: none;
+}
+
+/* ══ مفيش قطع بين الأقسام: كل الأقسام على نفس الخلفية ══ */
+.ed .alt,
+.ed .all,
+.ed .ai {
+  background: none;
+}
+
+/* ══ الفوتر: لوح زجاج مدموج في الخلفية (بلور وشفافية) بدل القطعة التقيلة والبرواز الذهبي ══ */
+.ed .gf {
+  padding: 0 24px 18px;
+  background: none;
+}
+.ed .gf-panel {
+  max-width: 1180px;
+  margin: 0 auto;
+  border-radius: 32px;
+  background: rgba(26, 20, 8, 0.45);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 201, 106, 0.14),
+    0 40px 80px -40px rgba(0, 0, 0, 0.6);
+}
+.ed .gf-panel::before {
+  display: none;
+}
+.ed .gf-base {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 28px 4px;
+  color: var(--dim);
+}
+.ed .gf-base a {
+  color: var(--sub);
+}
+@media (min-width: 901px) {
+  .ed .gf-base {
+    padding-inline-start: 28px;
+    padding-inline-end: 200px;
+  }
+}
+/* النسب: العواميد أقرب للنص والمسافات على قد المحتوى */
+.ed .gf-grid {
+  max-width: 860px;
+  gap: 20px 40px;
+  padding-block: clamp(18px, 3vh, 32px) clamp(14px, 2.4vh, 26px);
+}
+.ed .gf-top {
+  padding-top: clamp(26px, 4vh, 44px);
+}
+.ed .gf-sched {
+  margin: 0 32px;
+}

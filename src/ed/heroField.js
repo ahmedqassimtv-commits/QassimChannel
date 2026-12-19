@@ -44,10 +44,7 @@ void main(){
   float w = fwidth(g);
   float line = 1. - smoothstep(0., w * 1.6, min(f, 1. - f));
   float shade = .5 + .5 * sin(lv * 1.9 + 1.3);
-  vec3 col = tint * (.07 + .2 * shade) + tint * line * (.55 + .45 * bump) + tint * bump * .16;
-  float lift = 1. - smoothstep(.5, .85, prog);
-  col *= 1. + lift * 1.1;
-  col = max(col, tint * .3 * lift); // اللوجو فوق مايختفيش في أي حتة غامقة من الخريطة
+  vec3 col = tint * (.13 + .27 * shade) + tint * line * (.55 + .45 * bump) + tint * bump * .16;
   float gr = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + time * 3.1) * 43758.5453);
   col += (gr - .5) * .03;
   o = vec4(col, 1.);
