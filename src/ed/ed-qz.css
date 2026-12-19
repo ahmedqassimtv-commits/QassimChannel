@@ -1986,3 +1986,42 @@
 .ed button:focus-visible .roll > .rb {
   transform: none;
 }
+
+/* ══ صورتين أحمد في الافتتاحية (في وش بعض) ══ */
+.ed .hero-duo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: var(--duo, 0);
+}
+.ed .hero-duo img {
+  position: absolute;
+  bottom: 0;
+  height: min(84vh, 920px);
+  width: auto;
+  will-change: transform;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55));
+}
+.ed .hero-duo .hd-l {
+  left: max(-4vw, calc(50vw - 46vh - 40vw));
+  transform: translate3d(calc(-45% * (1 - var(--duo, 0)) + var(--mx, 0) * -14px), calc(12% * (1 - var(--duo, 0)) + var(--my, 0) * -6px), 0);
+}
+.ed .hero-duo .hd-r {
+  right: max(-4vw, calc(50vw - 46vh - 40vw));
+  transform: translate3d(calc(45% * (1 - var(--duo, 0)) + var(--mx, 0) * -14px), calc(12% * (1 - var(--duo, 0)) + var(--my, 0) * -6px), 0);
+}
+.ed .hero-end {
+  z-index: 4;
+}
+@media (max-width: 760px) {
+  .ed .hero-duo img {
+    height: 52vh;
+  }
+  .ed .hero-duo .hd-l {
+    left: -18vw;
+  }
+  .ed .hero-duo .hd-r {
+    right: -18vw;
+  }
+}

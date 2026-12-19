@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Award, Check, Sparkles } from 'lucide-react'
 import { LOGO_PATH } from '../components/brand/BrandLogo.jsx'
@@ -37,6 +37,12 @@ export const More = ({ to, children }) => (
 
 /* ── الافتتاحية: خريطة كنتور حيّة بلون واحد جوه لوجو قاسمز، واللوجو بيتفتح مع السكرول ── */
 function Hero() {
+  // ريفرش الصفحة: نبدأ من فوق دايمًا (مايرجعش لنص الافتتاحية واللوجو متكبّر)
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    window.__qzLenis?.scrollTo?.(0, { immediate: true })
+    window.scrollTo(0, 0)
+  }, [])
   const heroRef = useRef(null)
   const pinRef = useRef(null)
   const photoRef = useRef(null)
@@ -74,6 +80,8 @@ function Hero() {
       x += (tx - x) * k
       y += (ty - y) * k
       glow.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
+      pin.style.setProperty('--mx', ((x / innerWidth) * 2 - 1).toFixed(3))
+      pin.style.setProperty('--my', ((y / innerHeight) * 2 - 1).toFixed(3))
       const cw = card.offsetWidth || 320
       const ch = card.offsetHeight || 160
       const cx = touch ? innerWidth / 2 - cw / 2 : Math.min(innerWidth - cw - 16, Math.max(16, x - cw - 28))
@@ -145,6 +153,7 @@ function Hero() {
       clip.setAttribute('transform', `translate(${(cx - FX * size).toFixed(2)} ${(cy - FY * size * AR_).toFixed(2)}) scale(${k.toFixed(5)})`)
       pin.style.setProperty('--p', p.toFixed(3))
       pin.dataset.figs = p > 0.74 && p < 0.97 ? 'on' : ''
+      pin.style.setProperty('--duo', Math.min(1, Math.max(0, (p - 0.58) / 0.3)).toFixed(3))
       field?.setProgress(p)
     }
     const loop = (t) => {
@@ -232,6 +241,11 @@ function Hero() {
               <Roll>اقرأ المقالات</Roll>
             </Link>
           </div>
+        </div>
+        {/* صورتين أحمد في وش بعض: بيدخلوا من الجنبين لما اللوجو يتفتح، وبيتحركوا مع الماوس */}
+        <div className="hero-duo" aria-hidden="true">
+          <img className="hd-l" src="/images/ed/ahmed-right.webp" alt="" width="705" height="1500" decoding="async" />
+          <img className="hd-r" src="/images/ed/ahmed-left.webp" alt="" width="705" height="1500" decoding="async" />
         </div>
         <figure className="hero-fig" ref={figRef} aria-live="polite">
           <div key={fig} className="hero-fig-in">
