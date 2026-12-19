@@ -3,8 +3,12 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import GlassBackground from './components/glass/GlassBackground.jsx'
-import HomeTopNav from './components/liquid/HomeTopNav.jsx'
-import CompactNav from './components/liquid/CompactNav.jsx'
+import EdNav from './ed/EdNav.jsx'
+import EdFooter from './ed/EdFooter.jsx'
+import EdHome from './ed/EdHome.jsx'
+import { EdArticle, EdArticles, EdBooks, EdOnAir, EdStories, EdVideos } from './ed/EdPages.jsx'
+import './ed/ed-base.css'
+import './ed/ed-qz.css'
 import { useLabNav } from './components/liquid/labMode.js'
 import { buildSearchIndex } from './components/nav/searchIndex.js'
 import FloatingHost from './components/ai/FloatingHost.jsx'
@@ -138,19 +142,19 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait" initial={false} onExitComplete={settleScroll}>
       <motion.div key={pageKey} variants={variants} initial="initial" animate="enter" exit="exit">
         <Routes location={location}>
-          <Route path="/" element={<HomeRoute />} />
-          <Route path="/videos" element={<Videos />} />
-          <Route path="/videos/shorts" element={<Videos shorts />} />
+          <Route path="/" element={<EdHome />} />
+          <Route path="/videos" element={<EdVideos />} />
+          <Route path="/videos/shorts" element={<EdVideos shorts />} />
           <Route path="/verdict/movies" element={<Reviews defaultTab="فيلم" />} />
           <Route path="/verdict/series" element={<Reviews defaultTab="مسلسل" />} />
           <Route path="/reviews" element={<Navigate to="/verdict/movies" replace />} />
-          <Route path="/stories" element={<Stories />} />
-          <Route path="/articles" element={<Articles />} />
-          <Route path="/articles/:slug" element={<ArticleView />} />
+          <Route path="/stories" element={<EdStories />} />
+          <Route path="/articles" element={<EdArticles />} />
+          <Route path="/articles/:slug" element={<EdArticle />} />
           <Route path="/ideas" element={<IdeasCastle />} />
           <Route path="/masaha/ideas" element={<IdeasCastle />} />
-          <Route path="/masaha/on-air" element={<OnAir />} />
-          <Route path="/masaha/books" element={<Books />} />
+          <Route path="/masaha/on-air" element={<EdOnAir />} />
+          <Route path="/masaha/books" element={<EdBooks />} />
           <Route path="/masaha/ahmed" element={<AboutAhmed />} />
           <Route path="/masaha/about" element={<Navigate to="/masaha/ahmed" replace />} />
           <Route path="/on-air" element={<Navigate to="/masaha/on-air" replace />} />
@@ -181,10 +185,16 @@ function AnimatedRoutes() {
 
 function AppShell({ lenisRef }) {
   const { pathname } = useLocation()
-  // الرئيسية بعرض الشاشة كله (شاشة الفيديو بتكبر لحد الحواف)، والأقسام جواها ليها عرضها
-  const isHome = pathname === '/'
-  const searchIndex = useMemo(buildSearchIndex, [])
+  // صفحات نظام EffectDraft: بعرض الشاشة، ومعاها فوتر EffectDraft
+  const isEd =
+    pathname === '/' ||
+    pathname.startsWith('/videos') ||
+    pathname.startsWith('/stories') ||
+    pathname.startsWith('/articles') ||
+    pathname === '/masaha/on-air' ||
+    pathname === '/masaha/books'
   const isImmersive =
+    isEd ||
     pathname === '/masaha/ahmed' ||
     pathname === '/masaha/on-air' ||
     pathname === '/lab' ||
@@ -203,30 +213,21 @@ function AppShell({ lenisRef }) {
       </a>
       <LiquidGlassFilters />
       <GlassBackground />
-      {/* الرئيسية: الأقسام فوق خالص من غير بار. باقي الأقسام: زرار القايمة بس (هوية كل قسم) */}
-      {isHome && (
-        <>
-          {/* خلفية الرئيسية: أخضر غابة غامق بنور هادي في النص */}
-          <div className="qz-home-bg" aria-hidden="true" />
-          <HomeTopNav />
-        </>
-      )}
-      <CompactNav searchIndex={searchIndex} home={isHome} />
+      {/* نافبار EffectDraft على كل الصفحات */}
+      <EdNav />
       <main
         id="main"
         className={
           isImmersive
             ? 'qz-main qz-main-immersive relative z-10 min-h-dvh w-full'
-            : isHome
-              ? 'qz-main relative z-10 w-full pb-20'
-              : 'qz-main relative z-10 mx-auto min-h-[80vh] w-full max-w-[1320px] px-[var(--qz-page-x)] pb-20 pt-28 lg:pt-32'
+            : 'qz-main relative z-10 mx-auto min-h-[80vh] w-full max-w-[1320px] px-[var(--qz-page-x)] pb-20 pt-28 lg:pt-32'
         }
       >
         <RouteErrorBoundary resetKey={pathname}>
           <AnimatedRoutes />
         </RouteErrorBoundary>
       </main>
-      {!isImmersive && <Footer />}
+      {isEd ? <EdFooter /> : !isImmersive && <Footer />}
       <FloatingHost />
       {!isImmersive && (
         <div className="hidden lg:block">

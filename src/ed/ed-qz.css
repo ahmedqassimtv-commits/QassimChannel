@@ -1,0 +1,539 @@
+/* ══ EffectDraft بهوية قاسمز: الخطوط واللوجو والصور ═══════════════════════
+   ed-base.css هو ستايل EffectDraft نفسه (متحصور جوه .ed). هنا بس اللي بيختلف. */
+
+.ed {
+  --head: 'Thmanyah Sans', system-ui, sans-serif;
+  --body: 'Thmanyah Sans', system-ui, sans-serif;
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.75;
+  background: var(--bg);
+  color: var(--ink);
+}
+.ed-chrome {
+  /* النافبار والفوتر ملهمش خلفية تغطي الصفحة */
+  background: none;
+  font-size: 16px;
+}
+.ed-page {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+.ed h1,
+.ed h2,
+.ed h3 {
+  font-family: var(--head);
+}
+.ed .num,
+.ed .facts b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* اللوجو في النافبار: لوجو قاسمز، ونفس شقّة EffectDraft على خط مايل */
+.ed .logo.split .lg-svg {
+  display: block;
+  height: 24px;
+  width: auto;
+  color: var(--ink);
+}
+.ed .nav.compact .logo.split .lg-svg {
+  height: 22px;
+}
+.ed .foot .foot-logo {
+  display: block;
+  height: 26px;
+  width: auto;
+  color: var(--ink);
+}
+.ed .nav .lang svg {
+  width: 16px;
+  height: 16px;
+}
+.ed .nav .lang {
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+
+/* الافتتاحية: الحيطة بتبان من جوه لوجو قاسمز (clip-path متجه، حاد في أي مقاس) */
+.ed .hero-clip-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.ed .hero-photo {
+  clip-path: url(#qzHeroClip);
+}
+.ed .hero-photo.open {
+  clip-path: none;
+}
+.ed .wall img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: cover;
+  border-radius: 22.3%;
+  position: relative;
+  background: #16161a;
+}
+.ed .wall.drifting > img {
+  display: none;
+}
+.ed .wall .strip img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 22.3%;
+  background: #16161a;
+}
+.ed .hero-copy h1 {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+/* صورة المحتوى بشكل البلاطة */
+.ed .qz-thumb {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 22.3%;
+  background: #16161a;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.ed .qz-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ed .app i {
+  max-width: 40%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ed button.app {
+  border: 0;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ed .app span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ed a.plan {
+  color: inherit;
+}
+
+/* علامة القناة جنب العنوان: لوجو قاسمز */
+.ed .suite .mark {
+  width: auto;
+  height: auto;
+  display: block;
+}
+.ed .suite .mark svg {
+  display: block;
+  width: clamp(120px, 14vw, 180px);
+  height: auto;
+  color: var(--sky);
+}
+.ed .splash img {
+  max-height: 440px;
+  width: 100%;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 45%, rgb(243 116 63 / 0.18), transparent 62%), var(--card);
+}
+.ed .stage .win img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* الخطوط في عينة الحكايات */
+.ed .fonts .word {
+  white-space: normal;
+  line-height: 1.35;
+  min-height: 2.7em;
+  display: flex;
+  align-items: center;
+}
+
+/* البحث */
+.ed-search {
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f4f4f5;
+  overflow: visible;
+}
+.ed-search::backdrop {
+  background: rgb(9 9 11 / 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.ed-search-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 22px;
+  background: #151518;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+  animation: ed-rise 0.5s cubic-bezier(0.2, 0.75, 0.15, 1) both;
+}
+.ed-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #09090b;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.ed-search-field:focus-within {
+  box-shadow:
+    inset 0 0 0 1.5px #f4f4f5,
+    0 0 0 4px rgb(255 255 255 / 0.06);
+}
+.ed-search-field svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #a1a1aa;
+}
+.ed-search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.ed-search-field kbd {
+  font: 600 11px 'Thmanyah Sans', system-ui;
+  color: #71717a;
+  padding: 3px 7px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.ed-search-res {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.ed-search-res button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+}
+.ed-search-res button:hover,
+.ed-search-res button:focus-visible {
+  background: rgb(255 255 255 / 0.06);
+  outline: none;
+}
+.ed-search-res img,
+.ed-search-ic {
+  width: 64px;
+  height: 40px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #1c1c20;
+}
+.ed-search-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.ed-search-res span {
+  display: grid;
+  min-width: 0;
+}
+.ed-search-res b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.ed-search-res small {
+  color: #a1a1aa;
+  font-size: 12.5px;
+}
+.ed-search-empty {
+  padding: 12px;
+  color: #a1a1aa;
+}
+.ed-search-sugg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 4px 6px;
+}
+.ed-search-sugg button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #a1a1aa;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  font: inherit;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.ed-search-sugg button:hover {
+  color: #f4f4f5;
+  box-shadow: inset 0 0 0 1px var(--c);
+}
+
+/* المساحة فوق أول قسم في الصفحات الداخلية مكان النافبار الثابت */
+.ed .phero {
+  position: relative;
+}
+.ed .rows {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.ed .rows .row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 18px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.ed .rows .row:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+.ed .rows .row b {
+  font: 600 clamp(17px, 1.8vw, 21px) / 1.4 var(--head);
+}
+.ed .rows .row .rn {
+  color: var(--dim);
+  font-size: 13px;
+}
+.ed .rows .row .rc,
+.ed .rows .row .rd {
+  color: var(--sub);
+  font-size: 14px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .ed .rows .row {
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+  }
+  .ed .rows .row .rc,
+  .ed .rows .row .rd {
+    display: none;
+  }
+}
+
+/* قارئ الحكايات */
+.ed .ed-reader {
+  width: min(1100px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--line2),
+    0 40px 90px -30px rgb(0 0 0 / 0.85);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ed .ed-reader::backdrop {
+  background: rgb(9 9 11 / 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.ed .ed-reader-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  animation: ed-rise 0.6s var(--ease) both;
+}
+.ed .ed-reader-card > img {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  object-fit: cover;
+}
+.ed .ed-reader-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(24px, 4vw, 44px);
+}
+.ed .ed-reader-meta {
+  color: var(--dim);
+  font-size: 14px;
+}
+.ed .ed-reader-text h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.ed .ed-reader-cap {
+  color: var(--sub);
+  font-size: 17px;
+}
+.ed .ed-reader-body {
+  line-height: 1.95;
+}
+.ed .ed-reader-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.ed .ed-reader-x {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(9 9 11 / 0.6);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.ed .ed-reader-x svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 800px) {
+  .ed .ed-reader-card {
+    grid-template-columns: 1fr;
+  }
+  .ed .ed-reader-card > img {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* نجوم الكتب */
+.ed .ed-stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.ed .ed-stars svg {
+  width: 12px;
+  height: 12px;
+  color: var(--dim);
+}
+.ed .ed-stars svg.on {
+  color: var(--c);
+  fill: currentColor;
+}
+
+/* كلام المقال */
+.ed .ed-md {
+  font-size: 18px;
+  line-height: 2;
+  color: #d4d4d8;
+}
+.ed .ed-md > * + * {
+  margin-top: 1.1em;
+}
+.ed .ed-md h2,
+.ed .ed-md h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin-top: 1.8em;
+  scroll-margin-top: 90px;
+}
+.ed .ed-md h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.ed .ed-md h3 {
+  font-size: 21px;
+}
+.ed .ed-md a {
+  color: var(--acc);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ed .ed-md img {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--line2);
+}
+.ed .ed-md blockquote {
+  margin-inline: 0;
+  padding-inline-start: 20px;
+  border-inline-start: 2px solid var(--acc);
+  color: var(--ink);
+  font-size: 1.1em;
+}
+.ed .ed-md ul,
+.ed .ed-md ol {
+  padding-inline-start: 1.3em;
+}
+.ed .ed-md p {
+  margin: 0;
+}
+
+.ed .hero-copy h1 {
+  font-size: clamp(34px, 4vw, 58px);
+}
+.ed-chrome .foot {
+  background: var(--bg);
+}
+@media (max-width: 759px) {
+  .ed .gallery {
+    grid-auto-columns: 86%;
+  }
+}

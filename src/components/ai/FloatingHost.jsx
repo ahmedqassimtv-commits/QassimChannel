@@ -71,6 +71,13 @@ export default function FloatingHost() {
     }
   }, [reduce])
 
+  // أي زرار في الصفحة يقدر يفتح قاسم (حدث qz:host)
+  useEffect(() => {
+    const onAsk = () => setOpen(true)
+    window.addEventListener('qz:host', onAsk)
+    return () => window.removeEventListener('qz:host', onAsk)
+  }, [])
+
   // دوسة برا اللوح والزرار بتقفله
   useEffect(() => {
     if (!open) return undefined
