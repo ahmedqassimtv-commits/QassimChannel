@@ -7,7 +7,7 @@ import EdFooter from './ed/EdFooter.jsx'
 import SiteField from './ed/SiteField.jsx'
 import EdHome from './ed/EdHome.jsx'
 import { EdArticle, EdArticles, EdBooks, EdOnAir, EdStories, EdVideos } from './ed/EdPages.jsx'
-import EdIdeas from './ed/EdIdeas.jsx'
+import IdeasCastle from './pages/IdeasCastle.jsx'
 import './ed/ed-base.css'
 import './ed/ed-qz.css'
 import { useLabNav } from './components/liquid/labMode.js'
@@ -151,8 +151,8 @@ function AnimatedRoutes() {
           <Route path="/stories" element={<EdStories />} />
           <Route path="/articles" element={<EdArticles />} />
           <Route path="/articles/:slug" element={<EdArticle />} />
-          <Route path="/ideas" element={<EdIdeas />} />
-          <Route path="/masaha/ideas" element={<EdIdeas />} />
+          <Route path="/ideas" element={<IdeasCastle />} />
+          <Route path="/masaha/ideas" element={<IdeasCastle />} />
           <Route path="/masaha/on-air" element={<EdOnAir />} />
           <Route path="/masaha/books" element={<EdBooks />} />
           <Route path="/masaha/ahmed" element={<AboutAhmed />} />
@@ -192,9 +192,7 @@ function AppShell({ lenisRef }) {
     pathname.startsWith('/stories') ||
     pathname.startsWith('/articles') ||
     pathname === '/masaha/on-air' ||
-    pathname === '/masaha/books' ||
-    pathname.startsWith('/ideas') ||
-    pathname === '/masaha/ideas'
+    pathname === '/masaha/books'
   const isImmersive =
     isEd ||
     pathname === '/masaha/ahmed' ||

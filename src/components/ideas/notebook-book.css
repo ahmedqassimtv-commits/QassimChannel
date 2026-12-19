@@ -1,0 +1,245 @@
+/* ── الكتاب المفتوح ── */
+.nbk {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: none;
+  --bk: 0;
+}
+.nbk .bk-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 7, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: var(--bk);
+}
+.nbk .bk-box {
+  position: fixed;
+  direction: ltr;
+  will-change: transform;
+}
+.nbk .bk-sheet {
+  position: absolute;
+  top: 0;
+  width: var(--pw);
+  height: var(--ph);
+  border-radius: 6px 3px 3px 6px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(42, 36, 30, 0.07) 31px 32px),
+    #f6f1e7;
+  color: #2a241e;
+  box-shadow:
+    -1px 0 0 rgba(0, 0, 0, 0.05),
+    -3px 3px 0 -1px #e6dfd1,
+    -6px 6px 0 -2px #d9d1c1,
+    0 40px 80px -30px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.nbk .bk-left {
+  left: 0;
+}
+.nbk .bk-under {
+  display: none;
+}
+.nbk .bk-one {
+  left: 0;
+  border-radius: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nbk .bk-leaf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--pw);
+  height: var(--ph);
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+.nbk .bk-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 3px 6px 6px 3px;
+  overflow: hidden;
+}
+.nbk .bk-front .nb-cover {
+  border-radius: 1.4cqw 3cqw 3cqw 1.4cqw;
+}
+.nbk .bk-backface {
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(42, 36, 30, 0.07) 31px 32px),
+    #f8f4eb;
+  color: #2a241e;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+}
+.nbk .bk-blank {
+  background: color-mix(in srgb, var(--nb) 20%, #f6f1e7);
+}
+.nbk .bk-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--pw);
+  height: var(--ph);
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 40%, rgba(0, 0, 0, 0.55));
+  opacity: 0;
+}
+.nbk .bk-page {
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(20px, 7%, 36px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nbk .bk-one .bk-page {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+.nbk .bk-one .bk-notes {
+  border-top: 1px dashed rgba(42, 36, 30, 0.25);
+}
+.nbk .bk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(42, 36, 30, 0.15);
+}
+.nbk .bk-head h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.nbk .bk-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #2a241e;
+  color: #f6f1e7;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nbk .bk-close svg {
+  width: 15px;
+  height: 15px;
+}
+.nbk .bk-close:focus-visible {
+  outline: 2px solid #2a241e;
+  outline-offset: 3px;
+}
+.nbk .bk-list {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+.nbk .bk-list li {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.nbk .bk-list li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 5px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #2a241e;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.nbk .bk-sign {
+  margin-top: 18px;
+  color: #8a7f72;
+  font-size: 13.5px;
+}
+.nbk .bk-pfoot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(42, 36, 30, 0.12);
+  color: #8a7f72;
+  font-size: 12.5px;
+}
+.nbk .bk-cap {
+  color: #b8673a;
+  font-size: 14px;
+}
+.nbk .bk-first h2 {
+  margin-top: 12px;
+  font-size: clamp(22px, 2.3vw, 28px);
+  font-weight: 700;
+  line-height: 1.45;
+  color: #2a241e;
+}
+.nbk .bk-by {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 2px 12px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px rgba(42, 36, 30, 0.4);
+  font-size: 12.5px;
+}
+.nbk .bk-first p {
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+.nbk .bk-first blockquote {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(42, 36, 30, 0.06);
+  border-inline-start: 3px solid #b8673a;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.nbk {
+  font-family: 'Thmanyah Sans', system-ui, sans-serif;
+}
+.nbk .bk-cov {
+  transform-origin: 0 0;
+}
+.nbk .nbk-vars {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  width: 100%;
+  height: 100%;
+}
+.nbk .bk-cov > *,
+.nbk .nbk-vars > * {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+.nbk .bk-front {
+  border-radius: 14px;
+}
+
+.nbk .bk-face.bk-front {
+  overflow: visible;
+}

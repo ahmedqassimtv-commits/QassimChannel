@@ -33,8 +33,8 @@ const activeKey = (p) => {
 
 // شكل النافبار في كل قسم: لونه، وفاتح ولا غامق، وفي الفِردِكت القايمة المنسدلة على الديسكتوب كمان
 const navLook = (p, cur) => ({
-  acc: SK[cur]?.c || '#f4f4f5',
-  light: cur === 'ahmed',
+  acc: '#e8c96a',
+  light: cur === 'ahmed' || cur === 'ideas',
   drawer: cur === 'verdict' || cur === 'ideas',
 })
 

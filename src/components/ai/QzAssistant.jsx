@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUp, ArrowUpLeft, BookOpen, Check, Clapperboard, Lightbulb, Play, SquarePen, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowUp, ArrowUpLeft, BookOpen, Check, Clapperboard, Lightbulb, Play, SquarePen, X } from 'lucide-react'
 import { AI_ENDPOINT, ask, GREETING, localReply } from './brain.js'
 import { runActions } from './actions.js'
-import { playVoice, unlockVoice } from './voice.js'
 import { useCinema } from '../qz/CinemaPlayer.jsx'
 import './assistant.css'
 
@@ -12,10 +11,10 @@ import './assistant.css'
    زرار صغير تحت في الركن: كرة ناعمة بتتنفّس وجنبها «اسأل قاسمز».
    بيفتح لوح محادثة نضيف: ترحيب واقتراحات، والرسايل بتنزل تحت بعض،
    وخانة كتابة تحت. بيفهم الكلام ويدير الموقع (يفتح، يشغّل، يدوّر).
-   الكرة ليها عينين بتبص ناحية الماوس وبترمش، وبتتكلم: بصوت أحمد في الردود
-   المسجّلة، وبصوت عربي من المتصفح في الباقي. زرار السماعة بيقفل الصوت. */
+   الكرة ليها عينين بتبص ناحية الماوس وبترمش، وبتتحرك كأنها بتتكلم وهي بتكتب الرد.
+   مفيش صوت دلوقتي: مكانه جاهز لنموذج صوتي حقيقي. اللوح بيتفتح ويتقفل بحركة
+   البيضاوي بتاعة قايمة الموبايل (من تحت لفوق) والمحتوى بيطلع ورا بعضه. */
 
-const SOUND_KEY = 'qz-ai-sound'
 const SUGGEST = [
   { id: 'video', label: 'شغّلي أحدث حلقة', hint: 'من الفيديوهات', Icon: Play },
   { id: 'verdict', label: 'إيه آخر حُكم؟', hint: 'من الفِردِكت', Icon: Clapperboard },
@@ -26,14 +25,6 @@ const SUGGEST = [
 // المحادثة بتفضل طول الزيارة، حتى لو اللوح اتقفل واتفتح
 const thread = []
 let seq = 0
-
-const soundOn = () => {
-  try {
-    return localStorage.getItem(SOUND_KEY) !== '0'
-  } catch {
-    return true
-  }
-}
 
 // الكرة ليها عينين: بتبص ناحية الماوس، بترمش، وبتتنطط وهي بتتكلم
 export function Orb({ size = 32, state = 'idle', className = '' }) {
@@ -88,21 +79,6 @@ const setLevel = (v) => {
   for (const o of document.querySelectorAll('.qza-orb')) o.style.setProperty('--lvl', v.toFixed(3))
 }
 
-// صوت عربي من المتصفح للردود اللي مالهاش تسجيل بصوت أحمد
-let arVoice
-const pickVoice = () => {
-  if (!('speechSynthesis' in window)) return null
-  if (arVoice) return arVoice
-  const vs = speechSynthesis.getVoices()
-  arVoice = vs.find((v) => /^ar[-_]EG/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null
-  return arVoice
-}
-if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  speechSynthesis.addEventListener?.('voiceschanged', () => {
-    arVoice = undefined
-    pickVoice()
-  })
-}
 
 export default function QzAssistant() {
   const [open, setOpen] = useState(false)
@@ -125,10 +101,7 @@ export default function QzAssistant() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={open ? 'اقفل قاسمز AI' : 'اسأل قاسمز AI'}
-        onClick={() => {
-          unlockVoice()
-          setOpen((o) => !o)
-        }}
+        onClick={() => setOpen((o) => !o)}
       >
         <Orb size={30} />
         <span className="qza-launch-t">اسأل قاسمز</span>
@@ -153,7 +126,6 @@ function Panel({ onClose }) {
   const [msgs, setMsgs] = useState(() => [...thread])
   const [busy, setBusy] = useState(false)
   const [text, setText] = useState('')
-  const [sound, setSound] = useState(soundOn)
   const [closing, setClosing] = useState(false)
   const [talking, setTalking] = useState(false)
   const [hello, setHello] = useState(0) // كام كلمة من الترحيب اتقالت
@@ -178,7 +150,7 @@ function Panel({ onClose }) {
       stopRef.current?.()
       if (still) return onClose(refocus)
       setClosing(true)
-      setTimeout(() => onClose(refocus), 220)
+      setTimeout(() => onClose(refocus), 760)
     },
     [onClose, still],
   )
@@ -227,8 +199,7 @@ function Panel({ onClose }) {
       return next
     })
 
-  // الرد بيتكتب كلمة كلمة وقاسمز بيقوله: بصوت أحمد لو متسجّل، وإلا بصوت عربي من المتصفح،
-  // ولو مفيش صوت خالص بيحرّك بُقه (الكرة) مع الكلام
+  // الرد بيتكتب كلمة كلمة والكرة بتتحرك كأنها بتقوله (مكان الصوت الحقيقي بعدين)
   const talk = (r, onShown) => {
     const words = r.text.split(/\s+/)
     const n = words.length
@@ -250,79 +221,24 @@ function Panel({ onClose }) {
       onShown(n)
     }
     const wobble = () => {
-      // حركة كلام هادية لما مفيش مستوى صوت حقيقي
       const t = performance.now() / 1000
       setLevel(0.35 + 0.3 * Math.abs(Math.sin(t * 9.3)) * Math.abs(Math.sin(t * 3.1)))
       pulse = requestAnimationFrame(wobble)
     }
-    const byClock = (withWobble = true) => {
-      let t = 0
-      words.forEach((w, i) => {
-        timers.push(setTimeout(() => !stopped && onShown(i + 1), t))
-        t += 150 + w.length * 42
-      })
-      timers.push(setTimeout(end, t + 200))
-      if (withWobble) wobble()
-    }
-    stopRef.current = () => {
-      if (stopped) return
-      try {
-        speechSynthesis.cancel()
-      } catch {
-        /* ignore */
-      }
-      stopVoice?.()
-      end()
-    }
-    let stopVoice = null
+    stopRef.current = end
     setTalking(true)
-    if (!sound) {
-      byClock(true)
-      return
-    }
-    if (r.voice) {
-      const times = r.voice.times || []
-      stopVoice = playVoice(r.voice.name, {
-        onFrame: ({ level, t }) => {
-          setLevel(Math.min(1, level * 1.6))
-          let said = 0
-          while (said < times.length && times[said] <= t + 0.05) said++
-          onShown(times.length ? Math.round((said * n) / times.length) : 0)
-        },
-        onEnd: end,
-        onError: () => byClock(true),
-      })
-      return
-    }
-    const v = pickVoice()
-    if (!v) {
-      byClock(true)
-      return
-    }
-    try {
-      const u = new SpeechSynthesisUtterance(r.text)
-      u.voice = v
-      u.lang = v.lang
-      u.rate = 1.04
-      let i = 0
-      u.onboundary = (e) => {
-        if (e.name === 'word' || e.name === undefined) onShown(++i)
-      }
-      u.onend = end
-      u.onerror = () => !stopped && byClock(true)
-      speechSynthesis.cancel()
-      speechSynthesis.speak(u)
-      wobble()
-      // لو المتصفح مابيبعتش حدود الكلمات، الكلام بيظهر على الوقت
-      timers.push(setTimeout(() => i === 0 && !stopped && byClock(false), 900))
-    } catch {
-      byClock(true)
-    }
+    let t = 0
+    words.forEach((w, i) => {
+      timers.push(setTimeout(() => !stopped && onShown(i + 1), t))
+      t += 110 + w.length * 30
+    })
+    timers.push(setTimeout(end, t + 200))
+    wobble()
   }
 
   const reveal = (id, r) => talk(r, (k) => patch(id, (m) => ({ shown: Math.max(m.shown, k) })))
 
-  // أول ما اللوح يفتح فاضي: قاسمز بيسلّم بصوت أحمد
+  // أول ما اللوح يفتح فاضي: قاسمز بيسلّم
   useEffect(() => {
     if (thread.length) return undefined
     const t = setTimeout(() => talk(GREETING, (k) => setHello((h) => Math.max(h, k))), 420)
@@ -341,7 +257,7 @@ function Panel({ onClose }) {
     const history = base.slice(-8).map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text }))
     history.pop()
     const local = intent ? localReply(intent) : null
-    const r = local && (local.voice || !AI_ENDPOINT) ? local : await ask(q, history, { path: pathname })
+    const r = local && !AI_ENDPOINT ? local : await ask(q, history, { path: pathname })
     if (!alive.current) return
     let actions = r.actions ?? []
     if (local && r === local && local.link) actions = [{ type: 'navigate', to: local.link.to }]
@@ -361,17 +277,6 @@ function Panel({ onClose }) {
     inputRef.current?.focus()
   }
 
-  const toggleSound = () => {
-    const next = !sound
-    setSound(next)
-    try {
-      localStorage.setItem(SOUND_KEY, next ? '1' : '0')
-    } catch {
-      /* التصفح الخاص */
-    }
-    if (!next) stopRef.current?.()
-  }
-
   const empty = msgs.length === 0
 
   return (
@@ -388,9 +293,6 @@ function Panel({ onClose }) {
               <SquarePen aria-hidden="true" />
             </button>
           )}
-          <button type="button" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'اقفل صوت أحمد' : 'شغّل صوت أحمد في الردود'} title={sound ? 'الصوت شغّال' : 'الصوت مقفول'}>
-            {sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-          </button>
           <button type="button" onClick={() => close(true)} aria-label="اقفل">
             <X aria-hidden="true" />
           </button>

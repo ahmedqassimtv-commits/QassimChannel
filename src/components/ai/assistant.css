@@ -1,14 +1,15 @@
 /* ══ قاسمز AI: كرة + لوح محادثة نضيف ══════════════════════════════════ */
 
 .qza {
-  --qa-bg: #0f0f12;
-  --qa-card: #18181c;
-  --qa-card2: #212126;
-  --qa-line: rgba(255, 255, 255, 0.08);
-  --qa-line2: rgba(255, 255, 255, 0.14);
-  --qa-ink: #f4f4f5;
-  --qa-sub: #a1a1aa;
-  --qa-dim: #71717a;
+  --qa-bg: #1a1408;
+  --qa-card: #251c0e;
+  --qa-card2: #30251a;
+  --qa-line: rgba(232, 201, 106, 0.12);
+  --qa-line2: rgba(232, 201, 106, 0.24);
+  --qa-ink: #fff8e8;
+  --qa-sub: #d8c69c;
+  --qa-dim: #9d8b63;
+  --qa-gold: #e8c96a;
   --qa-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
   font-family: 'Thmanyah Sans', system-ui, sans-serif;
   color: var(--qa-ink);
@@ -23,11 +24,11 @@
   border-radius: 50%;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #eef1f6 26%, #c9d2df 58%, #8c97a8 100%);
+  background: radial-gradient(circle at 34% 28%, #fffaf0 0%, #f6e3a6 24%, #e0bd5e 56%, #8a6d3b 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.35),
-    inset calc(var(--s) * -0.08) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(40, 48, 64, 0.45),
-    0 calc(var(--s) * 0.12) calc(var(--s) * 0.5) -0.2em rgba(180, 196, 220, 0.35);
+    inset calc(var(--s) * -0.08) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(70, 48, 12, 0.5),
+    0 calc(var(--s) * 0.12) calc(var(--s) * 0.5) -0.2em rgba(232, 201, 106, 0.35);
 }
 .qza-orb i {
   position: absolute;
@@ -44,7 +45,7 @@
 }
 .qza-orb i:nth-child(2) {
   inset: 35% -25% -25% 30%;
-  background: radial-gradient(circle, #6f82a6 0%, transparent 70%);
+  background: radial-gradient(circle, #9a6f22 0%, transparent 70%);
   mix-blend-mode: normal;
   opacity: 0.6;
   animation-duration: 12s;
@@ -86,7 +87,7 @@
   padding-inline: 10px 18px;
   border: 0;
   border-radius: 999px;
-  background: rgba(24, 24, 28, 0.82);
+  background: rgba(26, 20, 8, 0.85);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   box-shadow:
@@ -108,7 +109,7 @@
     0 22px 48px -18px rgba(0, 0, 0, 0.9);
 }
 .qza-launch:focus-visible {
-  outline: 2px solid #f4f4f5;
+  outline: 2px solid var(--qa-gold);
   outline-offset: 3px;
 }
 .qza-launch[data-open] {
@@ -139,16 +140,74 @@
     inset 0 0 0 1px var(--qa-line2),
     0 40px 90px -30px rgba(0, 0, 0, 0.85);
   overflow: hidden;
-  transform-origin: bottom right;
-  animation: qza-pop 0.42s var(--qa-ease) both;
+  animation: qza-oval-in 0.86s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.qza-panel > * {
+  animation: qza-row-in 0.8s cubic-bezier(0.8, 0, 0.5, 0.95) both;
+}
+.qza-panel > :nth-child(1) {
+  animation-delay: 0.26s;
+}
+.qza-panel > :nth-child(2) {
+  animation-delay: 0.34s;
+}
+.qza-panel > :nth-child(3) {
+  animation-delay: 0.42s;
+}
+.qza-panel > :nth-child(4) {
+  animation-delay: 0.5s;
+}
+.qza-panel[data-closing] {
+  animation: qza-oval-out 0.56s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+}
+.qza-panel[data-closing] > * {
+  animation: qza-row-out 0.36s cubic-bezier(0.5, 0.05, 0.2, 1) both;
+}
+.qza-panel[data-closing] > :nth-child(4) {
+  animation-delay: 0s;
+}
+.qza-panel[data-closing] > :nth-child(3) {
+  animation-delay: 0.04s;
+}
+.qza-panel[data-closing] > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.qza-panel[data-closing] > :nth-child(1) {
+  animation-delay: 0.12s;
+}
+@keyframes qza-oval-in {
+  from {
+    clip-path: ellipse(20% 0% at 50% 100%);
+  }
+  to {
+    clip-path: ellipse(100% 120% at 50% 100%);
+  }
+}
+@keyframes qza-oval-out {
+  from {
+    clip-path: ellipse(100% 120% at 50% 100%);
+  }
+  to {
+    clip-path: ellipse(20% 0% at 50% 100%);
+  }
+}
+@keyframes qza-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes qza-row-out {
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 [dir='rtl'] .qza-panel,
 .qza[dir='rtl'] .qza-panel {
   transform-origin: bottom right;
 }
-.qza-panel[data-closing] {
-  animation: qza-out 0.22s ease-in both;
-}
+
 @keyframes qza-pop {
   from {
     opacity: 0;
@@ -410,8 +469,8 @@
   padding: 8px 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--qa-ink);
-  color: #0b0b0d;
+  background: var(--qa-gold);
+  color: #1a1408;
   font: 600 13.5px/1 'Thmanyah Sans', system-ui, sans-serif;
   cursor: pointer;
 }
@@ -459,8 +518,8 @@
   height: 36px;
   border: 0;
   border-radius: 50%;
-  background: var(--qa-ink);
-  color: #0b0b0d;
+  background: var(--qa-gold);
+  color: #1a1408;
   cursor: pointer;
   transition:
     background 0.2s,
@@ -519,6 +578,7 @@
   .qza-hello-orb,
   .qza-launch,
   .qza-panel,
+  .qza-panel > *,
   .qza-sugg li,
   .qza-me,
   .qza-shimmer {
@@ -552,7 +612,7 @@
   height: calc(var(--s) * 0.24);
   min-width: 2px;
   border-radius: 999px;
-  background: #1c2433;
+  background: #1a1408;
   box-shadow: inset 0 calc(var(--s) * 0.03) 0 rgba(255, 255, 255, 0.18);
   transform-origin: 50% 60%;
   animation: qza-blink 4.6s infinite;

@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import NotebookBook from '../components/ideas/NotebookBook.jsx'
 import BrandLogo from '../components/brand/BrandLogo.jsx'
 import { IDEAS_NOTEBOOKS } from '../data/ideasNotebooks.js'
-import { lockScroll, unlockScroll } from '../lib/scroll.js'
 import { playGlassTap } from '../utils/glassSound.js'
 
 /* ══ قاع الأفكار — Superr Full-Page Notebook Experience ═════════════════
@@ -254,29 +253,35 @@ function getCoverPalette(style) {
   }
 }
 
-function ProductNotebookCard({ notebook, isLifted = false, onOpen }) {
+function ProductNotebookCard({ notebook, onOpen, face = false }) {
   const cover = getCoverPalette(notebook.coverStyle)
+  // face: نفس الغلاف بالظبط من غير ميلان ولا ضغط (ده اللي بيتفتح ككتاب)
+  const act = face
+    ? { 'aria-hidden': true }
+    : {
+        'data-nb': notebook.id,
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': `افتح دفتر ${notebook.title}`,
+        onClick: (e) => {
+          playGlassTap()
+          onOpen(notebook, e.currentTarget)
+        },
+        onKeyDown: (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onOpen(notebook, e.currentTarget)
+          }
+        },
+      }
   return (
     <div
       className="qz-superr-notebook"
-      data-lifted={isLifted ? 'true' : undefined}
       style={{
         ...cover,
-        transform: `rotate(${notebook.tilt || '-6deg'})`,
+        transform: face ? 'none' : `rotate(${notebook.tilt || '-6deg'})`,
       }}
-      onClick={(e) => {
-        playGlassTap()
-        onOpen(notebook, e.currentTarget)
-      }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onOpen(notebook, e.currentTarget)
-        }
-      }}
-      aria-label={`افتح دفتر ${notebook.title}`}
+      {...act}
     >
       {/* قلم الألوان المرفق بجانب الدفتر */}
       <span
@@ -331,41 +336,25 @@ function ProductNotebookCard({ notebook, isLifted = false, onOpen }) {
 export default function IdeasCastle() {
   const notebooks = IDEAS_NOTEBOOKS
   const [activeCategory, setActiveCategory] = useState('كل الدفاتر')
-  const [selectedBook, setSelectedBook] = useState(null)
-  const [liftedBookId, setLiftedBookId] = useState(null)
-  const [bookSettled, setBookSettled] = useState(false)
-  const [originFlight, setOriginFlight] = useState({ x: 0, y: 24, scale: 0.72, rotate: -6 })
+  // الدفتر المفتوح: { book, el } — el هو الغلاف اللي اتداس عليه (بيستخبى مكانه لحد ما الكتاب يرجع)
+  const [opened, setOpened] = useState(null)
   const [newIdeaOpen, setNewIdeaOpen] = useState(false)
 
-  const handleCloseBook = () => {
-    setBookSettled(false)
-    setSelectedBook(null)
-  }
-
   const handleOpenBook = (book, cardEl) => {
-    setBookSettled(false)
-    if (cardEl && typeof window !== 'undefined') {
-      const rect = cardEl.getBoundingClientRect()
-      const unrotatedW = cardEl.offsetWidth || rect.width
-      const stageW = Math.min(920, window.innerWidth * 0.92, (window.innerHeight * 0.8 * 6) / 3.9)
-      const scale = Math.min(1.05, Math.max(0.5, unrotatedW / (stageW * 0.5)))
-      const closedCenterX = window.innerWidth / 2 - stageW * 0.25 * scale
-      const closedCenterY = window.innerHeight / 2
-      const cardCenterX = rect.left + rect.width / 2
-      const cardCenterY = rect.top + rect.height / 2
-      const tiltNum = parseFloat(book.tilt || '-5') || 0
-      setOriginFlight({
-        x: Math.round(cardCenterX - closedCenterX),
-        y: Math.round(cardCenterY - closedCenterY),
-        scale: Number(scale.toFixed(4)),
-        rotate: tiltNum,
-      })
-    } else {
-      setOriginFlight({ x: 0, y: 24, scale: 0.78, rotate: -5 })
-    }
-    setLiftedBookId(book.id)
-    setSelectedBook(book)
+    const el = cardEl || document.querySelector(`[data-nb="${book.id}"]`)
+    if (!el || opened) return
+    el.dataset.lifted = 'true'
+    setOpened({ book, el })
   }
+  const handleClosed = useCallback(() => {
+    setOpened((o) => {
+      if (o?.el) {
+        delete o.el.dataset.lifted
+        o.el.focus({ preventScroll: true })
+      }
+      return null
+    })
+  }, [])
   const [guideOpen, setGuideOpen] = useState(false)
   const [ideaTitle, setIdeaTitle] = useState('')
   const [ideaCat, setIdeaCat] = useState('بذور الحلقات')
@@ -375,20 +364,6 @@ export default function IdeasCastle() {
   const [ideaRefs, setIdeaRefs] = useState('')
   const [sendStatus, setSendStatus] = useState('idle') // 'idle' | 'sending' | 'sent' | 'fallback'
   const [sendFeedback, setSendFeedback] = useState('')
-
-  // إيقاف التمرير الخلفي عبر القفل الموحّد وإغلاق الدفتر بزر Escape عند الفتح
-  useEffect(() => {
-    if (!selectedBook) return undefined
-    lockScroll()
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') handleCloseBook()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      unlockScroll()
-    }
-  }, [selectedBook])
 
   const heroBrown = notebooks[0]
   const blueBook = notebooks[1] || notebooks[0]
@@ -782,7 +757,6 @@ export default function IdeasCastle() {
 
             <ProductNotebookCard
               notebook={heroBrown}
-              isLifted={liftedBookId === heroBrown.id}
               onOpen={handleOpenBook}
             />
           </div>
@@ -801,7 +775,6 @@ export default function IdeasCastle() {
               </div>
               <ProductNotebookCard
                 notebook={blueBook}
-                isLifted={liftedBookId === blueBook.id}
                 onOpen={handleOpenBook}
               />
             </div>
@@ -833,7 +806,6 @@ export default function IdeasCastle() {
               </div>
               <ProductNotebookCard
                 notebook={pinkBook}
-                isLifted={liftedBookId === pinkBook.id}
                 onOpen={handleOpenBook}
               />
             </div>
@@ -930,7 +902,6 @@ export default function IdeasCastle() {
                 </div>
                 <ProductNotebookCard
                   notebook={nb}
-                  isLifted={liftedBookId === nb.id}
                   onOpen={handleOpenBook}
                 />
               </div>
@@ -983,239 +954,20 @@ export default function IdeasCastle() {
         </div>
       </footer>
 
-      {/* ── الكتاب المفتوح ثلاثي الأبعاد: يرتفع من مكانه ويفتح 180° ثم ينغلق ويرجع لمكانه ── */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence onExitComplete={() => setLiftedBookId(null)}>
-            {selectedBook && (() => {
-              const bookCover = getCoverPalette(selectedBook.coverStyle)
-              const rightPageContent = (
-                <div className="qz-book3d-page qz-book3d-page-right" data-lenis-prevent>
-                  <div>
-                    <div className="flex items-center justify-between gap-3 border-b border-[#2b2723]/15 pb-3">
-                      <span className="qz-superr-caption !text-[15px]">
-                        {selectedBook.handCaption} · #{selectedBook.rollNo}
-                      </span>
-                      <span
-                        className="inline-flex items-center rounded-full border border-[#2b2723]/30 bg-[#f2ece3] px-2.5 py-1 text-[#2b2723]"
-                        aria-hidden="true"
-                      >
-                        <BrandLogo variant="solid" className="h-3.5 w-auto" />
-                      </span>
-                    </div>
-
-                    <h2 className="mt-4 font-[family-name:var(--font-gelica)] text-[clamp(22px,2.4vw,28px)] font-semibold leading-[1.52] text-[#33251a]">
-                      {selectedBook.title}
-                    </h2>
-
-                    {selectedBook.suggestedBy && (
-                      <p className="mt-2 inline-block rounded-full border border-[#2b2723]/40 bg-[#f2ece3] px-3 py-0.5 font-[family-name:var(--font-geist)] text-[12px] font-semibold text-[#33251a]">
-                        فكرة المتابع: {selectedBook.suggestedBy}
-                      </p>
-                    )}
-
-                    <p className="qz-superr-body mt-4">{selectedBook.summary}</p>
-
-                    <div className="qz-superr-card mt-5 !p-4">
-                      <span className="qz-superr-caption !text-[16px]">اقتباس على الهامش</span>
-                      <blockquote className="mt-2 font-[family-name:var(--font-body-ar)] text-[18px] font-medium leading-[1.78] text-[#33251a]">
-                        {selectedBook.sketchQuote}
-                      </blockquote>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between border-t border-[#2b2723]/12 pt-2.5 font-[family-name:var(--font-geist)] text-[12px] text-[#33251a]/65">
-                    <span>{selectedBook.category}</span>
-                    <span>صفحة ٠١</span>
-                  </div>
-                </div>
-              )
-              return (
-                <motion.div
-                  key={selectedBook.id}
-                  role="dialog"
-                  aria-modal="false"
-                  aria-label={selectedBook.title}
-                  data-lenis-prevent
-                  className="qz-superr-modal-backdrop"
-                  initial={{ opacity: 1 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 1, transition: { duration: 0.88 } }}
-                  onClick={handleCloseBook}
-                >
-                  <motion.div
-                    data-lenis-prevent
-                    data-settled={bookSettled ? 'true' : undefined}
-                    className="qz-book3d-stage"
-                    dir="rtl"
-                    initial={{
-                      x: originFlight.x,
-                      y: originFlight.y,
-                      scale: originFlight.scale,
-                      rotate: originFlight.rotate,
-                    }}
-                    animate={{
-                      x: 0,
-                      y: 0,
-                      scale: 1,
-                      rotate: 0,
-                      transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
-                    }}
-                    exit={{
-                      x: originFlight.x,
-                      y: originFlight.y,
-                      scale: originFlight.scale,
-                      rotate: originFlight.rotate,
-                      transition: { delay: 0.38, duration: 0.48, ease: [0.4, 0, 0.2, 1] },
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {/* النصف الأيسر الثابت (الصفحة 02 — الملاحظات والهامش وزر الإغلاق) */}
-                    <div
-                      className="qz-book3d-base"
-                      style={{ backgroundColor: bookCover.backgroundColor }}
-                    >
-                      <div className="qz-book3d-page qz-book3d-page-left" data-lenis-prevent>
-                        <div>
-                          <div className="flex items-center justify-between gap-3 border-b border-[#2b2723]/15 pb-3">
-                            <h3 className="font-[family-name:var(--font-gelica)] text-[19px] font-semibold leading-[1.5] text-[#33251a]">
-                              الملاحظات المسطّرة بالداخل
-                            </h3>
-                            <button
-                              type="button"
-                              className="qz-superr-btn !px-3.5 !py-1 !text-[13px]"
-                              onClick={handleCloseBook}
-                            >
-                              <span>إغلاق الدفتر ×</span>
-                            </button>
-                          </div>
-
-                          <ul className="mt-5 space-y-3.5">
-                            {selectedBook.marginNotes.map((note, i) => (
-                              <li
-                                key={i}
-                                className="flex items-start gap-2.5 font-[family-name:var(--font-body-ar)] text-[15.5px] leading-[1.82] text-[#33251a]"
-                              >
-                                <span className="mt-1 inline-grid size-5 shrink-0 place-items-center rounded-full border border-[#2b2723] bg-[#f2ece3] font-[family-name:var(--font-geist)] text-[11px] font-semibold text-[#2b2723]">
-                                  {i + 1}
-                                </span>
-                                <span>{note}</span>
-                              </li>
-                            ))}
-                          </ul>
-
-                          <div className="mt-6">
-                            <NameLabelSticker
-                              name={selectedBook.studentName}
-                              classLabel={selectedBook.classLabel}
-                              rollNo={selectedBook.rollNo}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between border-t border-[#2b2723]/12 pt-2.5 font-[family-name:var(--font-geist)] text-[12px] text-[#33251a]/65">
-                          <span>{selectedBook.pages}</span>
-                          <span>صفحة ٠٢</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* النصف الأيمن المسطّح 2D بعد الاستقرار — دقة 4K حادة 100% بلا أي بلور */}
-                    {bookSettled && (
-                      <div
-                        className="qz-book3d-right-static"
-                        style={{ backgroundColor: bookCover.backgroundColor }}
-                      >
-                        {rightPageContent}
-                      </div>
-                    )}
-
-                    {/* الورقة المفصلية 3D: تعمل أثناء حركة الفتح والإغلاق ثم تختفي عند الاستقرار لمنع البلور */}
-                    <motion.div
-                      className="qz-book3d-leaf"
-                      style={{
-                        visibility: bookSettled ? 'hidden' : 'visible',
-                        pointerEvents: bookSettled ? 'none' : 'auto',
-                      }}
-                      initial={{ rotateY: 0, z: 2 }}
-                      animate={{
-                        rotateY: 180,
-                        z: 2,
-                        transition: { delay: 0.14, duration: 0.66, ease: [0.22, 1, 0.36, 1] },
-                      }}
-                      exit={{
-                        rotateY: 0,
-                        z: 2,
-                        transition: { delay: 0, duration: 0.44, ease: [0.4, 0, 0.2, 1] },
-                      }}
-                      onAnimationComplete={(def) => {
-                        if (def && def.rotateY === 180) setBookSettled(true)
-                      }}
-                    >
-                      {/* الوجه الأمامي: نفس غلاف الدفتر بالضبط بدون أي اختلاف عند الفتح أو الإغلاق */}
-                      <div
-                        className="qz-book3d-face qz-book3d-front"
-                        style={bookCover}
-                        aria-hidden="true"
-                      >
-                        <span
-                          className="qz-superr-pencil"
-                          style={{ backgroundColor: selectedBook.pencilColor || '#c86d3b' }}
-                          aria-hidden="true"
-                        />
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-block rounded-[20px] border border-[#2b2723] bg-[#faf7f2] px-3 py-0.5 font-[family-name:var(--font-geist)] text-[13px] font-medium text-[#2b2723]">
-                              {selectedBook.category}
-                            </span>
-                            <span className="qz-superr-stamp">
-                              <BrandLogo variant="solid" className="h-3.5 w-auto" />
-                            </span>
-                          </div>
-
-                          <h3 className="mt-5 font-[family-name:var(--font-gelica)] text-[25px] font-semibold leading-[1.52]">
-                            {selectedBook.title}
-                          </h3>
-
-                          {selectedBook.suggestedBy && (
-                            <p className="mt-2 inline-block rounded-full border border-current/35 px-3 py-0.5 font-[family-name:var(--font-geist)] text-[12px] font-semibold">
-                              فكرة المتابع: {selectedBook.suggestedBy}
-                            </p>
-                          )}
-
-                          <p className="mt-3 font-[family-name:var(--font-body-ar)] text-[15px] leading-[1.82] opacity-90">
-                            {selectedBook.summary}
-                          </p>
-                        </div>
-
-                        <div className="mt-6 space-y-3">
-                          <NameLabelSticker
-                            name={selectedBook.studentName}
-                            classLabel={selectedBook.classLabel}
-                            rollNo={selectedBook.rollNo}
-                          />
-                          <div className="flex items-center justify-between font-[family-name:var(--font-geist)] text-[13px] font-medium opacity-90">
-                            <span>{selectedBook.pages}</span>
-                            <span className="underline underline-offset-4">افتح الدفتر ←</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* الوجه الخلفي: الصفحة اليمنى أثناء الانقلاب 3D */}
-                      <div
-                        className="qz-book3d-face qz-book3d-back"
-                        style={{ backgroundColor: bookCover.backgroundColor }}
-                      >
-                        {rightPageContent}
-                      </div>
-                    </motion.div>
-                  </motion.div>
-                </motion.div>
-              )
-            })()}
-          </AnimatePresence>,
-          document.body,
-        )}
+      {/* ── الدفتر المفتوح: بيترفع من مكانه ويتفتح، والقفل نفس المشوار بالعكس ── */}
+      {opened && (
+        <NotebookBook
+          key={opened.book.id}
+          book={opened.book}
+          from={opened.el}
+          onClosed={handleClosed}
+          renderCover={(b) => (
+            <div className="qz-superr-page nbk-vars">
+              <ProductNotebookCard notebook={b} face />
+            </div>
+          )}
+        />
+      )}
     </div>
   )
 }

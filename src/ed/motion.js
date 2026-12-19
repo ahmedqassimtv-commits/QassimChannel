@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { PALETTE, SEL } from './sections.js'
+import { SEL } from './sections.js'
 
 /* ══ حركات EffectDraft (smooth.js + common.js) جوه صفحة React ════════════
    نفس الكود بالظبط، بس بيشتغل جوه root (الصفحة) ومعاه تنظيف لما الصفحة
@@ -42,7 +42,7 @@ export function useEdMotion(rootRef, key) {
     paintSel(root)
 
     // الأقسام بتلف على ألوان الأقسام (في الصفحات العامة بس)
-    if (!root.style.getPropertyValue('--acc')) $$(':scope > section').forEach((sec, i) => sec.style.setProperty('--mc', PALETTE[(i * 3) % PALETTE.length]))
+    $$(':scope > section').forEach((sec) => sec.style.setProperty('--mc', '#e8c96a'))
 
     // العدّ
     const cnt = new IntersectionObserver(

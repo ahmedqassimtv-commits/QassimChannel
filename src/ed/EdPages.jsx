@@ -25,7 +25,7 @@ export function Page({ k, children }) {
   const root = useRef(null)
   useEdMotion(root, k)
   return (
-    <div className="ed ed-page" dir="rtl" ref={root} style={{ '--acc': SK[k]?.c }}>
+    <div className="ed ed-page" dir="rtl" ref={root}>
       {children}
     </div>
   )

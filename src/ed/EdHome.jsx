@@ -102,7 +102,7 @@ function Hero() {
       }
     }
 
-    field = mountHeroField(wall, { tint: '#F0A34A' })
+    field = mountHeroField(wall, { tint: '#E8C96A' })
 
     measure()
     const onResize = () => {
