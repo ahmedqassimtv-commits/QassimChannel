@@ -1822,3 +1822,119 @@
 .ed-chrome.ed-light .nav.drawer .menu-btn i {
   box-shadow: none;
 }
+
+/* الفوتر: اللوجو والعنوان بنفس حركة عناوين الموقع (شريط لون يكشف وبعدين ينسحب)، واللوجو مستقيم */
+.ed .gsl {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) var(--d);
+}
+.ed .gsl.go {
+  clip-path: inset(0 0 0 0);
+}
+.ed .gsl > .bar {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--c);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.3, 1) calc(var(--d) + 0.3s);
+  pointer-events: none;
+}
+.ed .gsl.go > .bar {
+  transform: scaleX(0);
+}
+.ed .gf-logo {
+  transform: none !important;
+}
+.ed .gf-top .gsl .gf-logo {
+  display: block;
+}
+.ed .gf-top h2 .gsl {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed .gsl {
+    clip-path: none;
+    transition: none;
+  }
+  .ed .gsl > .bar {
+    display: none;
+  }
+}
+
+/* الفوتر كله بيدخل في الشاشة تحت النافبار (المقاسات بتصغر مع طول الشاشة) */
+.ed .gf-top {
+  padding-top: clamp(28px, 5vh, 56px);
+}
+.ed .gf-logo {
+  height: clamp(28px, 4.2vh, 38px);
+}
+.ed .gf-top h2 {
+  margin-top: clamp(6px, 1.4vh, 14px);
+  font-size: clamp(26px, min(3.2vw, 5.6vh), 50px);
+}
+.ed .gf-grid {
+  padding-block: clamp(20px, 4vh, 44px) clamp(16px, 3vh, 34px);
+}
+.ed .gf-col a {
+  font-size: clamp(18px, min(1.7vw, 3vh), 26px);
+}
+.ed .gf-col a.is-gold {
+  margin-top: clamp(4px, 1vh, 10px);
+}
+.ed .gf-eyebrow {
+  margin-bottom: clamp(6px, 1.2vh, 12px);
+}
+.ed .gf-count > span {
+  padding-block: clamp(8px, 1.4vh, 12px) clamp(6px, 1vh, 9px);
+}
+.ed .gf-count b {
+  font-size: clamp(26px, min(2.8vw, 4.6vh), 42px);
+}
+.ed .gf-sched {
+  padding-top: clamp(10px, 1.8vh, 16px);
+}
+.ed .gf-strip {
+  padding-block: clamp(8px, 1.4vh, 12px) clamp(10px, 2vh, 18px);
+}
+.ed .gf-cta {
+  margin-block: 0 clamp(16px, 3vh, 28px);
+}
+.ed .gf-base {
+  padding-block: 12px 14px;
+}
+
+/* ══ خلفية الموقع الحيّة (نفس ستايل أون إير) بلون ذهبي ثابت ══ */
+.qz-site-bg .noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.qz-site-bg .noise.live {
+  opacity: 0.55;
+}
+/* لو مفيش WebGL أو الحركة مقفولة: الخطوط الثابتة */
+.qz-site-bg:not(:has(.noise))::after {
+  opacity: 0.11;
+}
+.qz-site-bg:has(.noise)::after {
+  display: none;
+}
+/* أون إير: لونه البرتقالي مدموج في الصفحة من كل الجهات، مفيش حافة مقطوعة */
+.ed .phero .noise {
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 45%, transparent 100%);
+}
+.ed .phero[data-noise] {
+  overflow: visible;
+}

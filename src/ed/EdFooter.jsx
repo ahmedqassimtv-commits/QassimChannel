@@ -67,16 +67,19 @@ export default function EdFooter() {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
+    // كل عنصر بيتحرك لما يبان هو نفسه فعلًا (مش أول ما طرف الفوتر يدخل الشاشة)
     const io = new IntersectionObserver(
-      (es) => {
-        if (es[0].isIntersecting) {
-          el.classList.add('in')
-          io.disconnect()
-        }
-      },
-      { threshold: 0.2 },
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return
+          e.target.querySelectorAll('.gsl').forEach((x) => x.classList.add('go'))
+          io.unobserve(e.target)
+        }),
+      { threshold: 0.5, rootMargin: '0px 0px -6% 0px' },
     )
-    io.observe(el)
+    // بنراقب الحاوية (العنصر نفسه مقصوص بالـ clip-path فمساحته الظاهرة صفر)
+    io.observe(el.querySelector('.gf-top'))
+    el.classList.add('in')
     return () => io.disconnect()
   }, [])
   const times = [0, 1, 2, 3].flatMap((r) =>
@@ -98,21 +101,20 @@ export default function EdFooter() {
       <footer className="gf" ref={ref}>
         <div className="gf-panel">
           <div className="gf-top">
-            <span className="gsw gf-logo-w" style={{ '--sw': '#E8C96A', '--d': '0s' }}>
-              <span className="gf-rise">
-                <BrandLogo className="gf-logo" />
-              </span>
+            {/* اللوجو والعنوان بنفس حركة عناوين الموقع: شريط لون بيكشفهم وبعدين بينسحب */}
+            <span className="gsl" style={{ '--c': '#E8C96A', '--d': '0ms' }}>
+              <BrandLogo className="gf-logo" />
               <i className="bar" aria-hidden="true" />
             </span>
-            <h2 aria-label={HEAD} className="gsw" style={{ '--sw': '#D08A5A', '--d': '.15s' }}>
-              <i className="bar" aria-hidden="true" />
-              {HEAD.split(' ').map((w, i) => (
-                <Fragment key={i}>
-                  <span className="gw" aria-hidden="true" style={{ '--i': i }}>
-                    <span className={GOLD_WORDS.has(w) ? 'is-gold' : undefined}>{w}</span>
-                  </span>{' '}
-                </Fragment>
-              ))}
+            <h2 aria-label={HEAD}>
+              <span className="gsl" aria-hidden="true" style={{ '--c': '#D08A5A', '--d': '150ms' }}>
+                {HEAD.split(' ').map((w, i) => (
+                  <Fragment key={i}>
+                    <span className={GOLD_WORDS.has(w) ? 'is-gold' : undefined}>{w}</span>{' '}
+                  </Fragment>
+                ))}
+                <i className="bar" aria-hidden="true" />
+              </span>
             </h2>
           </div>
           <div className="gf-grid">

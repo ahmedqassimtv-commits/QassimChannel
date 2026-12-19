@@ -270,10 +270,12 @@ export function mountFluid(host) {
   const sleep = () => { if (raf) cancelAnimationFrame(raf); raf = 0; if (!noise) host.classList.remove('live'); };
 
   const at = e => { const r = host.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height]; };
-  on(host, 'pointermove', e => { pointer = at(e); if (!last) last = [...pointer]; moved = performance.now(); wake(); }, { passive: true });
-  on(host, 'pointerdown', e => { pointer = at(e); last = [...pointer]; moved = performance.now(); wake(); }, { passive: true });
-  ['pointerleave', 'pointercancel'].forEach(n => on(host, n, () => { pointer = null; }));
-  on(host, 'click', e => { if (e.target.closest('a, button')) return; if (waveAt < 0) { waveAt = performance.now(); wake(); } });
+  // خلفية الموقع كلها (data-global): بتسمع للماوس من الصفحة كلها، من غير موجة الضغط
+  const global = host.hasAttribute('data-global'), src = global ? window : host;
+  on(src, 'pointermove', e => { if (global && e.pointerType === 'touch') return; pointer = at(e); if (!last) last = [...pointer]; moved = performance.now(); wake(); }, { passive: true });
+  if (!global) on(host, 'pointerdown', e => { pointer = at(e); last = [...pointer]; moved = performance.now(); wake(); }, { passive: true });
+  ['pointerleave', 'pointercancel'].forEach(n => on(global ? document.documentElement : host, n, () => { pointer = null; }));
+  if (!global) on(host, 'click', e => { if (e.target.closest('a, button')) return; if (waveAt < 0) { waveAt = performance.now(); wake(); } });
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) wake(); else sleep(); }); io.observe(host); offs.push(() => io.disconnect());
   let rz; const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { size(); }, 120); }); ro.observe(host); offs.push(() => { ro.disconnect(); clearTimeout(rz); });
   size();
