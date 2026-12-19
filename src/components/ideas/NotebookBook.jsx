@@ -58,9 +58,21 @@ export default function NotebookBook({ book, from, onClosed, renderCover }) {
     const { p } = st.current
     const f = ease(clamp01(p / 0.42))
     const o = ease(clamp01((p - 0.42) / 0.58))
-    const { cx, cy } = card
-    const tilt = parseFloat(book.tilt) || -5
-    const s0 = card.w / g.pw
+    // مكان الغلاف على الرف بيتقري كل فريم (ميلانه الحقيقي ومكانه)، فالرجوع بيقع عليه بالظبط
+    const r = from.getBoundingClientRect()
+    const cx = r.width ? r.left + r.width / 2 : card.cx
+    const cy = r.height ? r.top + r.height / 2 : card.cy
+    const mt = getComputedStyle(from).transform
+    let tilt = parseFloat(book.tilt) || -5
+    let cs = 1
+    if (mt && mt !== 'none') {
+      const v = mt.match(/matrix\(([^)]+)\)/)?.[1].split(',').map(Number)
+      if (v) {
+        tilt = (Math.atan2(v[1], v[0]) * 180) / Math.PI
+        cs = Math.hypot(v[0], v[1])
+      }
+    }
+    const s0 = (card.w * cs) / g.pw
     const half = g.wide ? g.pw / 2 : 0
     // نقطة الارتكاز: نص الدفتر المقفول (الصفحة اللي عليها الغلاف)
     const ox = g.wide ? g.vw / 2 - g.pw / 2 : g.vw / 2
@@ -69,9 +81,13 @@ export default function NotebookBook({ book, from, onClosed, renderCover }) {
     const rot = lerp(tilt, 0, f)
     const sc = lerp(s0, 1, f)
     boxRef.current.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) rotate(${rot.toFixed(3)}deg) scale(${sc.toFixed(4)})`
-    const moving = o > 0 && o < 1
-    boxRef.current.style.perspective = moving ? '2400px' : 'none'
+    boxRef.current.style.perspective = '2400px'
     const leaf = leafRef.current
+    // وش واحد بس بيبان في أي لحظة: الغلاف قبل نص اللفة، والصفحة بعدها (مفيش غلاف معكوس أبدًا)
+    const deg = (g.wide ? 180 : 172) * o
+    const [front, back] = leaf.children
+    front.style.visibility = deg < 90 ? 'visible' : 'hidden'
+    back.style.visibility = deg < 90 ? 'hidden' : 'visible'
     if (g.wide) {
       leaf.style.transform = `rotateY(${(180 * o).toFixed(3)}deg)`
       leaf.style.opacity = ''
@@ -84,7 +100,7 @@ export default function NotebookBook({ book, from, onClosed, renderCover }) {
     if (shadeRef.current) shadeRef.current.style.opacity = String(Math.sin(Math.PI * o) * 0.5)
     rootRef.current.style.setProperty('--bk', clamp01(p / 0.35).toFixed(3))
     rootRef.current.dataset.open = o >= 1 ? 'true' : ''
-  }, [geo, card, book])
+  }, [geo, card, book, from])
 
   const run = useCallback(() => {
     const s = st.current

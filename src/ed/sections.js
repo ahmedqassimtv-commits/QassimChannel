@@ -5,19 +5,19 @@ import { stories } from '../data/stories.js'
 import { articles } from '../data/articles.js'
 import { books } from '../data/books.js'
 
-/* ══ أقسام قاسمز بنظام EffectDraft ═══════════════════════════════════════
-   كل قسم ليه لونه زي كل برنامج في EffectDraft: الحركات في صفحته بتاخد لونه،
-   وعلى الصفحات العامة الأقسام بتلف على الألوان دي. */
+/* ══ أقسام قاسمز ══════════════════════════════════════════════════════════
+   أربع ألوان بس ماشية مع البني والذهبي: ذهبي، نحاسي، زيتوني، رملي. */
+export const PALETTE4 = ['#E8C96A', '#D08A5A', '#A9B36E', '#EADBB8']
 
 export const SECTIONS = [
-  { k: 'videos', n: 'الفيديوهات', to: '/videos', c: '#F0A34A', icon: Video, d: 'وثائقيات وحلقات ولقطات قصيرة' },
-  { k: 'verdict', n: 'الفِردِكت', to: '/verdict/movies', c: '#D65BFF', icon: Film, d: 'مراجعات الأفلام والمسلسلات' },
-  { k: 'stories', n: 'الحكايات', to: '/stories', c: '#39C9D6', icon: History, d: 'صور قديمة وحكايتها' },
-  { k: 'articles', n: 'المقالات', to: '/articles', c: '#2FB983', icon: BookOpen, d: 'قراءات عن الصورة والسينما' },
-  { k: 'ideas', n: 'قاع الأفكار', to: '/ideas', c: '#74AAFF', icon: Lightbulb, d: 'دفاتر المسودات والتجارب' },
-  { k: 'onair', n: 'أون إير', to: '/masaha/on-air', c: '#F3743F', icon: Radio, d: 'آخر ما نزل على الهوا' },
-  { k: 'books', n: 'الكتب', to: '/masaha/books', c: '#E86DB1', icon: Library, d: 'قراءات وقصص' },
-  { k: 'ahmed', n: 'عن أحمد', to: '/masaha/ahmed', c: '#9EEB50', icon: User, d: 'الحكاية ورا الصورة' },
+  { k: 'videos', n: 'الفيديوهات', to: '/videos', c: '#E8C96A', icon: Video, d: 'وثائقيات وحلقات ولقطات قصيرة' },
+  { k: 'verdict', n: 'الفِردِكت', to: '/verdict/movies', c: '#D08A5A', icon: Film, d: 'مراجعات الأفلام والمسلسلات' },
+  { k: 'stories', n: 'الحكايات', to: '/stories', c: '#A9B36E', icon: History, d: 'صور قديمة وحكايتها' },
+  { k: 'articles', n: 'المقالات', to: '/articles', c: '#EADBB8', icon: BookOpen, d: 'قراءات عن الصورة والسينما' },
+  { k: 'ideas', n: 'قاع الأفكار', to: '/ideas', c: '#E8C96A', icon: Lightbulb, d: 'دفاتر المسودات والتجارب' },
+  { k: 'onair', n: 'أون إير', to: '/masaha/on-air', c: '#D08A5A', icon: Radio, d: 'آخر ما نزل على الهوا' },
+  { k: 'books', n: 'الكتب', to: '/masaha/books', c: '#A9B36E', icon: Library, d: 'قراءات وقصص' },
+  { k: 'ahmed', n: 'عن أحمد', to: '/masaha/ahmed', c: '#EADBB8', icon: User, d: 'الحكاية ورا الصورة' },
 ]
 export const SK = Object.fromEntries(SECTIONS.map((s) => [s.k, s]))
 export const HOME = { k: 'home', n: 'الرئيسية', to: '/', c: '#f4f4f5', icon: Home }
@@ -25,10 +25,7 @@ export const MASAHA_ICON = Compass
 
 /* ألوان التحديد (selection) بتلف على عنصر بعد عنصر، زي EffectDraft */
 export const SEL = [
-  ['#F0A34A', '#0b0b0d'], ['#D65BFF', '#fff'], ['#39C9D6', '#0b0b0d'], ['#2FB983', '#0b0b0d'], ['#F3743F', '#0b0b0d'],
-  ['#E86DB1', '#0b0b0d'], ['#978DA7', '#0b0b0d'], ['#9EEB50', '#0b0b0d'], ['#D2BC8E', '#0b0b0d'], ['#C98B6B', '#0b0b0d'],
-  ['#A5A34C', '#0b0b0d'], ['#FAB7F3', '#0b0b0d'], ['#F2CF24', '#0b0b0d'], ['#62E8C0', '#0b0b0d'], ['#F8D5CF', '#0b0b0d'],
-  ['#FF5A4E', '#fff'], ['#E4F25A', '#0b0b0d'],
+  ['#E8C96A', '#1a1408'], ['#D08A5A', '#1a1408'], ['#A9B36E', '#1a1408'], ['#EADBB8', '#1a1408'],
 ]
 export const PALETTE = SECTIONS.map((s) => s.c)
 

@@ -35,7 +35,7 @@ const activeKey = (p) => {
 const navLook = (p, cur) => ({
   acc: '#e8c96a',
   light: cur === 'ahmed' || cur === 'ideas',
-  drawer: cur === 'verdict' || cur === 'ideas',
+  drawer: cur === 'verdict',
 })
 
 export default function EdNav() {
@@ -191,6 +191,10 @@ export default function EdNav() {
             <span className="lg-b" aria-hidden="true">
               <BrandLogo className="lg-svg" title="" />
             </span>
+            <span className="lg-c" aria-hidden="true">
+              <BrandLogo className="lg-svg" title="" />
+            </span>
+            <i className="lg-blade" aria-hidden="true" />
           </Link>
           <ul id="menu" ref={menuRef} onPointerLeave={() => menuRef.current?.classList.remove('hovering')}>
             <li className="pill" aria-hidden="true" ref={pillRef} />

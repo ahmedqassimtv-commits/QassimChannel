@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Check, Sparkles } from 'lucide-react'
+import { ArrowLeft, Award, Check, Sparkles } from 'lucide-react'
 import { LOGO_PATH } from '../components/brand/BrandLogo.jsx'
 import BrandLogo from '../components/brand/BrandLogo.jsx'
 import { useCinema } from '../components/qz/CinemaPlayer.jsx'
@@ -10,6 +10,7 @@ import { reviews } from '../data/reviews.js'
 import { stories } from '../data/stories.js'
 import { articles } from '../data/articles.js'
 import { books } from '../data/books.js'
+import { FIGURES } from '../data/figures.js'
 import Tile, { Thumb } from './Tile.jsx'
 import { mountFluid } from './fluid.js'
 import { mountHeroField } from './heroField.js'
@@ -39,6 +40,67 @@ function Hero() {
   const photoRef = useRef(null)
   const wallRef = useRef(null)
   const clipRef = useRef(null)
+  const glowRef = useRef(null)
+  const figRef = useRef(null)
+  const [fig, setFig] = useState(0)
+
+  /* لما اللوجو يتفتح: كل ما الماوس يعدّي على حتة جديدة من الخريطة تظهر شخصية أثّرت
+     في الصورة والحكاية، والكارت بيمشي ورا الماوس بنعومة. والنور الذهبي بيتبع الماوس فوق. */
+  useEffect(() => {
+    const pin = pinRef.current
+    const glow = glowRef.current
+    const card = figRef.current
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const touch = matchMedia('(hover: none)').matches
+    let tx = innerWidth / 2
+    let ty = innerHeight * 0.4
+    let x = tx
+    let y = ty
+    let cell = -1
+    let raf = 0
+    let visible = true
+    let auto = 0
+    const loop = () => {
+      const k = still ? 1 : 0.12
+      x += (tx - x) * k
+      y += (ty - y) * k
+      glow.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
+      const cw = card.offsetWidth || 320
+      const ch = card.offsetHeight || 160
+      const cx = touch ? innerWidth / 2 - cw / 2 : Math.min(innerWidth - cw - 16, Math.max(16, x - cw - 28))
+      const cy = touch ? innerHeight * 0.18 : Math.min(innerHeight - ch - 16, Math.max(80, y - ch / 2))
+      card.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`
+      raf = visible && (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3) ? requestAnimationFrame(loop) : 0
+    }
+    const kick = () => {
+      if (!raf && visible) raf = requestAnimationFrame(loop)
+    }
+    const onMove = (e) => {
+      if (e.pointerType === 'touch') return
+      tx = e.clientX
+      ty = e.clientY
+      const c = Math.floor((e.clientX / innerWidth) * 6) + 6 * Math.floor((e.clientY / innerHeight) * 4)
+      if (c !== cell) {
+        if (cell !== -1 && pin.dataset.figs === 'on') setFig((i) => (i + 1) % FIGURES.length)
+        cell = c
+      }
+      kick()
+    }
+    const io = new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting
+      if (visible) kick()
+    })
+    io.observe(pin)
+    addEventListener('pointermove', onMove, { passive: true })
+    if (touch && !still) auto = setInterval(() => pin.dataset.figs === 'on' && setFig((i) => (i + 1) % FIGURES.length), 3600)
+    kick()
+    return () => {
+      cancelAnimationFrame(raf)
+      clearInterval(auto)
+      io.disconnect()
+      removeEventListener('pointermove', onMove)
+    }
+  }, [])
 
   useEffect(() => {
     const hero = heroRef.current
@@ -73,6 +135,7 @@ function Hero() {
       const k = size / LOGO_W
       clip.setAttribute('transform', `translate(${(cx - FX * size).toFixed(2)} ${(cy - FY * size * AR_).toFixed(2)}) scale(${k.toFixed(5)})`)
       pin.style.setProperty('--p', p.toFixed(3))
+      pin.dataset.figs = p > 0.74 && p < 0.97 ? 'on' : ''
       field?.setProgress(p)
     }
     const loop = (t) => {
@@ -133,12 +196,22 @@ function Hero() {
         </clipPath>
       </svg>
       <div className="hero-pin" id="heroPin" ref={pinRef}>
+        <div className="hero-drift" aria-hidden="true" />
+        <div className="hero-glow" ref={glowRef} aria-hidden="true" />
         <div className="hero-photo" id="heroPhoto" ref={photoRef}>
           <canvas className="hero-field" aria-hidden="true" ref={wallRef} />
         </div>
         <div className="hero-shade" />
         <div className="hero-copy">
-          <h1 className="text-shine">مساحة للصورة، والحكاية اللي وراها.</h1>
+          <h1 className="hero-h1">
+            {'مساحة للصورة، والحكاية اللي وراها.'.split(' ').map((w, i) => (
+              <Fragment key={i}>
+                <span className="hw" style={{ '--i': i }}>
+                  <span>{w}</span>
+                </span>{' '}
+              </Fragment>
+            ))}
+          </h1>
           <p>أفلام ووثائقيات، مراجعات صادقة، ومقالات عن الحاجات اللي بتخلّي المشاهدة تجربة متتنسيش.</p>
           <div className="row">
             <Link className="btn" to="/videos">
@@ -149,6 +222,21 @@ function Hero() {
             </Link>
           </div>
         </div>
+        <figure className="hero-fig" ref={figRef} aria-live="polite">
+          <div key={fig} className="hero-fig-in">
+            <span className="hf-y">
+              {FIGURES[fig].y} · {FIGURES[fig].f}
+            </span>
+            <b className="hf-n">{FIGURES[fig].n}</b>
+            <p className="hf-d">{FIGURES[fig].did}</p>
+            {FIGURES[fig].prize && (
+              <p className="hf-p">
+                <Award aria-hidden="true" />
+                {FIGURES[fig].prize}
+              </p>
+            )}
+          </div>
+        </figure>
         <div className="hero-end">
           <div className="wrap">
             <h2>ثمانية أقسام. قناة واحدة.</h2>
