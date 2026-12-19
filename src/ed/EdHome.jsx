@@ -153,12 +153,12 @@ function Hero() {
       clip.setAttribute('transform', `translate(${(cx - FX * size).toFixed(2)} ${(cy - FY * size * AR_).toFixed(2)}) scale(${k.toFixed(5)})`)
       pin.style.setProperty('--p', p.toFixed(3))
       pin.dataset.figs = p > 0.74 && p < 0.97 ? 'on' : ''
-      // الصورتين ظاهرين من الأول، بيبعدوا للجنب وانت بتدخل جوه اللوجو، وبيرجعوا لما يتفتح
+      // الصورتين في أول الافتتاحية بس: بيبعدوا للجنب ويختفوا وانت بتدخل جوه اللوجو
       const sm = (a, b, x) => {
         const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
         return t * t * (3 - 2 * t)
       }
-      pin.style.setProperty('--out', (p < 0.6 ? sm(0.05, 0.45, p) : 1 - sm(0.62, 0.88, p)).toFixed(3))
+      pin.style.setProperty('--out', sm(0.04, 0.4, p).toFixed(3))
       photo.dataset.ready = '1'
       field?.setProgress(p)
     }

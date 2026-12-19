@@ -2100,3 +2100,53 @@
 .ed .hero-shade {
   background: linear-gradient(0deg, rgba(26, 20, 8, 0) 0%, rgba(26, 20, 8, 0.7) 30%, transparent);
 }
+
+/* شريط المحتوى: النور حوالين الكبسولة مايتقصّش من فوق وتحت */
+.ed .strip {
+  overflow: visible;
+  overflow-x: clip;
+}
+.ed .marq {
+  padding-block: 12px;
+}
+.ed .marq.rev {
+  margin-top: 2px;
+}
+
+/* الصورتين: متعدّل لونهم في الملف نفسه (ريتاتش وجريد سينمائي طبيعي)، فمن غير فلاتر هنا */
+.ed .hero-duo .hd img {
+  filter: none;
+}
+.ed .hero-duo .hd-tone {
+  display: none;
+}
+.ed .hero-duo .hd {
+  opacity: calc(1 - var(--out, 0));
+}
+/* حبيبات زي فيلم السينما: ناعمة، بلون واحد، 24 فريم في الثانية */
+.ed .hero-duo .hd-grain {
+  background-size: 256px 256px;
+  mix-blend-mode: soft-light;
+  opacity: 0.32;
+  animation: qz-grain24 0.5s steps(12) infinite;
+}
+.ed .hero-pin::after {
+  background-size: 256px 256px;
+  mix-blend-mode: soft-light;
+  opacity: 0.14;
+  animation: qz-grain24 0.5s steps(12) infinite;
+}
+@keyframes qz-grain24 {
+  0% { background-position: 0 0; }
+  8% { background-position: -91px 37px; }
+  17% { background-position: 53px -118px; }
+  25% { background-position: -140px -61px; }
+  33% { background-position: 117px 83px; }
+  42% { background-position: -29px 141px; }
+  50% { background-position: 71px -27px; }
+  58% { background-position: -113px 103px; }
+  67% { background-position: 151px -95px; }
+  75% { background-position: -67px -139px; }
+  83% { background-position: 21px 61px; }
+  92% { background-position: -157px 13px; }
+}
