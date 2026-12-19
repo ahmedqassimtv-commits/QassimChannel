@@ -12,6 +12,7 @@ import { articles } from '../data/articles.js'
 import { books } from '../data/books.js'
 import { FIGURES } from '../data/figures.js'
 import Tile, { Thumb } from './Tile.jsx'
+import Roll from './Roll.jsx'
 import { mountFluid } from './fluid.js'
 import { mountHeroField } from './heroField.js'
 import { mountDust } from './heroDust.js'
@@ -30,7 +31,7 @@ const RF = 0.0369 // نص قطر الدايرة دي كنسبة من عرض ال
 
 export const More = ({ to, children }) => (
   <Link className="more" to={to}>
-    {children} <ArrowLeft className="icon" aria-hidden="true" />
+    <Roll>{children}</Roll> <ArrowLeft className="icon" aria-hidden="true" />
   </Link>
 )
 
@@ -225,10 +226,10 @@ function Hero() {
           </p>
           <div className="row">
             <Link className="btn" to="/videos">
-              اكتشف الفيديوهات
+              <Roll>اكتشف الفيديوهات</Roll>
             </Link>
             <Link className="btn ghost" to="/articles">
-              اقرأ المقالات
+              <Roll>اقرأ المقالات</Roll>
             </Link>
           </div>
         </div>
@@ -450,10 +451,10 @@ function Channel() {
             <p className="lead">اشترك في القناة عشان كل حلقة جديدة توصلك أول ما تنزل، وتعالى هنا عشان الحكاية كاملة.</p>
             <div className="row" style={{ marginTop: 24 }}>
               <a className="btn" href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">
-                اشترك في القناة
+                <Roll>اشترك في القناة</Roll>
               </a>
               <Link className="btn ghost" to="/videos">
-                كل الفيديوهات
+                <Roll>كل الفيديوهات</Roll>
               </Link>
             </div>
           </div>
@@ -514,7 +515,7 @@ function Host() {
                 <span>{PROMPTS[pi][2]}</span>
                 <button type="button" className="btn shine" style={{ minHeight: 36, padding: '0 16px', fontSize: 14 }} onClick={() => window.dispatchEvent(new CustomEvent('qz:host'))}>
                   <Sparkles className="icon" style={{ width: 16, height: 16 }} aria-hidden="true" />
-                  اسأل قاسم
+                  <Roll>اسأل قاسم</Roll>
                 </button>
               </div>
             </div>
@@ -584,13 +585,13 @@ function Specimen() {
         </div>
         <div className="row reveal">
           <Link className="btn" to="/stories">
-            كل الحكايات
+            <Roll>كل الحكايات</Roll>
           </Link>
           <Link className="btn ghost" to="/articles">
-            المقالات
+            <Roll>المقالات</Roll>
           </Link>
           <Link className="btn ghost" to="/masaha/books">
-            الكتب
+            <Roll>الكتب</Roll>
           </Link>
         </div>
       </div>
@@ -698,10 +699,10 @@ function Numbers() {
         <FluidShot a={DESK.mono} b={DESK.color} alt="كاميرا قديمة على مكتب خشب جنب شمعة" />
         <div className="row" style={{ marginTop: 40 }}>
           <Link className="btn ghost" to="/masaha/on-air">
-            أون إير
+            <Roll>أون إير</Roll>
           </Link>
           <Link className="btn ghost" to="/masaha/ahmed">
-            عن أحمد
+            <Roll>عن أحمد</Roll>
           </Link>
         </div>
       </div>
@@ -758,10 +759,10 @@ export function Subscribe() {
       </div>
       <div className="row">
         <a className="btn wlb" href={`${YOUTUBE_CONFIG.channelUrl}?sub_confirmation=1`} target="_blank" rel="noreferrer">
-          اشترك على يوتيوب
+          <Roll>اشترك على يوتيوب</Roll>
         </a>
         <Link className="btn ghost" to="/videos">
-          كل الفيديوهات
+          <Roll>كل الفيديوهات</Roll>
         </Link>
       </div>
     </div>

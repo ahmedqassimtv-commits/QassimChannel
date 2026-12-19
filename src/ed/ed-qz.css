@@ -1970,3 +1970,19 @@
 .ed .hero-copy .row {
   animation: none;
 }
+
+/* الأزرار بتلف حرف حرف لما الماوس يعدّي، زي أسامي القايمة (للأزرار من نوع button كمان) */
+@media (hover: hover) {
+  .ed button:hover .roll > .ra {
+    transform: translateY(-125%);
+  }
+  .ed button:hover .roll > .rb {
+    transform: none;
+  }
+}
+.ed button:focus-visible .roll > .ra {
+  transform: translateY(-125%);
+}
+.ed button:focus-visible .roll > .rb {
+  transform: none;
+}

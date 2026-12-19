@@ -12,6 +12,7 @@ import { articles, useArticle } from '../data/articles.js'
 import { books } from '../data/books.js'
 import NotFound from '../pages/NotFound.jsx'
 import Tile, { Thumb } from './Tile.jsx'
+import Roll from './Roll.jsx'
 import { mountFluid } from './fluid.js'
 import { useEdMotion } from './motion.js'
 import { ALL, DESK, SECTIONS, SK, sized, yt } from './sections.js'
@@ -129,10 +130,10 @@ export function EdVideos({ shorts = false }) {
         <div className="row">
           <button type="button" className="btn" onClick={() => cinema?.open?.(latest)} data-qz-silent>
             <Play className="icon" style={{ width: 16, height: 16, fill: 'currentColor' }} aria-hidden="true" />
-            شغّل آخر حلقة
+            <Roll>شغّل آخر حلقة</Roll>
           </button>
           <a className="btn ghost" href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">
-            القناة على يوتيوب
+            <Roll>القناة على يوتيوب</Roll>
           </a>
         </div>
       </Phero>
@@ -242,10 +243,10 @@ function Reader({ i, setI }) {
           <p className="ed-reader-body">{s.story}</p>
           <div className="ed-reader-nav">
             <button type="button" className="btn ghost" onClick={() => go(-1)}>
-              الحكاية اللي فاتت
+              <Roll>الحكاية اللي فاتت</Roll>
             </button>
             <button type="button" className="btn" onClick={() => go(1)}>
-              الحكاية اللي بعدها
+              <Roll>الحكاية اللي بعدها</Roll>
             </button>
           </div>
         </div>
@@ -280,7 +281,7 @@ export function EdArticles() {
                 <p className="lead reveal">{top.excerpt}</p>
                 <div className="row" style={{ marginTop: 24 }}>
                   <Link className="btn" to={`/articles/${top.slug}`}>
-                    اقرا المقال
+                    <Roll>اقرا المقال</Roll>
                   </Link>
                 </div>
               </div>
@@ -424,10 +425,10 @@ export function EdOnAir() {
       <Phero noise accent="#F3743F" kicker="أون إير" title="على الهوا، كل يوم." lead="مساحة بتلمّ منشورات قاسم اليومية ومقتطفاته وآخر الحلقات، وبتتحدّث كل ما حاجة جديدة تطلع على الهوا.">
         <div className="row">
           <button type="button" className="btn" onClick={() => cinema?.open?.(videos[0])} data-qz-silent>
-            شغّل آخر حلقة
+            <Roll>شغّل آخر حلقة</Roll>
           </button>
           <a className="btn ghost" href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">
-            القناة على يوتيوب
+            <Roll>القناة على يوتيوب</Roll>
           </a>
         </div>
       </Phero>
