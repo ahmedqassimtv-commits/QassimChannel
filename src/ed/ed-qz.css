@@ -2165,3 +2165,16 @@
 .ed .hero-pin::after {
   opacity: 0.06;
 }
+
+/* شريط التمرير بتاع الصفحة نفسها مخفي (التمرير شغال عادي بالماوس واللمس والكيبورد) */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
