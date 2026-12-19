@@ -2318,70 +2318,160 @@ body::-webkit-scrollbar {
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   الفوتر بنفس تقسيمة «عن أحمد» — نفس الـ mask والطبقات والمقاسات
+   الفوتر بنفس تقسيمة «عن أحمد» (مكتوب هنا من الأول)
    ══════════════════════════════════════════════════════════════════════ */
 .ed.qf {
   position: relative;
   z-index: 10;
   background: transparent;
+  --qg: clamp(14px, 1.4vw, 24px);
 }
 .ed .qf-sec {
   position: relative;
+  padding: var(--qg) var(--qg) 0;
   overflow: clip;
-  padding: clamp(72px, 10vw, 150px) clamp(14px, 1.4vw, 24px) 0;
 }
-/* الذهبي المتوهج ورا اللوح من تحت (زي gradient الصفحة الأصلية) */
+/* الذهبي: نور ناعم ورا اللوح من الجنبين وتحت (مش برواز) */
 .ed .qf-glow {
   position: absolute;
-  inset: auto 0 0;
-  height: 100%;
-  z-index: 0;
+  inset: 0;
   pointer-events: none;
-  transform-origin: 50% 100%;
   background: radial-gradient(circle farthest-corner at 50% -190%, rgba(232, 201, 106, 0) 68%, #e8c96a 83%);
 }
 .ed .qf-wrap {
   position: relative;
-  z-index: 1;
   max-width: 1880px;
   margin: 0 auto;
-  padding-bottom: 1.5rem;
+  padding-bottom: calc(var(--qg) * 1.6);
 }
-/* نقطة تعليق الصورة على حافة اللوح السفلية (الصورة تطلع منها ولا تأثر على الحقوق) */
-.ed .qf-under {
-  position: relative;
-  height: 0;
-}
-/* اللوح الغامق بالـ mask الأصلي */
 .ed .qf-clip {
   position: relative;
   width: 100%;
-  aspect-ratio: 1688 / 896;
+  height: min(calc((100vw - var(--qg) * 2) * 896 / 1688), calc(100vh - 86px));
+  min-height: 560px;
   background: #17120a;
   color: var(--ink);
-  -webkit-mask: url('/images/ed/footer-mask-desktop.svg') 0 0 / 100% 100% no-repeat;
-  mask: url('/images/ed/footer-mask-desktop.svg') 0 0 / 100% 100% no-repeat;
-  overflow: hidden;
+  -webkit-mask: url('/images/ed/footer-shape.svg') 0 0 / 100% 100% no-repeat;
+  mask: url('/images/ed/footer-shape.svg') 0 0 / 100% 100% no-repeat;
+  isolation: isolate;
 }
 .ed .qf-pattern {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  background: url('/images/ed/footer-pattern.svg') center / cover no-repeat;
+  z-index: -1;
+  background: url('/images/ed/contour.svg') center / cover no-repeat;
   opacity: 0.12;
+}
+/* فوق في النص: التوقيع والعنوان */
+.ed .qf-statement {
+  position: absolute;
+  inset: 8% 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 6;
+}
+.ed .qf-sign {
+  display: block;
+  height: clamp(52px, 8.5vh, 78px);
+  width: auto;
+}
+.ed .qf-statement h2 {
+  width: min(48rem, 88%);
+  margin-top: clamp(4px, 1vh, 10px);
+  font-size: clamp(1.65rem, 3.1vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+}
+.ed .qf-statement h2 .gsl {
+  display: inline-block;
+}
+.ed .qf-statement em {
+  font-style: normal;
+  color: var(--gold);
+}
+/* على الجنبين: عمودين روابط */
+.ed .qf-links {
+  position: absolute;
+  inset: auto 0 25%;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 12.5%;
   pointer-events: none;
 }
-/* شريط المواعيد فوق جوّه اللوح */
+.ed .qf-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+.ed .qf-eyebrow {
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ed .qf-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2px, 0.5vh, 6px);
+  margin: 1rem 0 1.6rem;
+}
+.ed .qf-col a {
+  color: var(--ink);
+  font-size: clamp(22px, 1.85vw, 32px);
+  font-weight: 700;
+  line-height: 1.3;
+  transition: color 0.3s;
+}
+.ed .qf-col a:hover {
+  color: var(--gold);
+}
+.ed .qf-col a.is-gold {
+  color: var(--gold);
+  font-size: clamp(17px, 1.3vw, 22px);
+}
+/* تحت في النص: صورة أحمد طالعة من الحافة وعليها الزرار */
+.ed .qf-photo {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.ed .qf-photo img {
+  display: block;
+  height: 80%;
+  max-height: 41rem;
+  height: min(41rem, 80vh);
+  width: auto;
+  max-width: min(94vw, 58rem);
+  object-fit: contain;
+  object-position: bottom center;
+}
+.ed .qf-cta {
+  position: absolute;
+  bottom: 4%;
+  pointer-events: auto;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-size: 15.5px;
+}
+/* ورا الصورة: مواعيد عرض الحلقات */
 .ed .qf-marquee {
   position: absolute;
-  top: 3rem;
-  left: 0;
-  right: 0;
+  inset: auto 0 7.5%;
   z-index: 1;
   height: 2.625rem;
   overflow: hidden;
   direction: ltr;
-  pointer-events: none;
 }
 .ed .qf-marq {
   display: flex;
@@ -2411,124 +2501,14 @@ body::-webkit-scrollbar {
 .ed .qf-slot span {
   color: var(--sub);
 }
-/* التوقيع والعنوان في النص */
-.ed .qf-statement {
-  position: absolute;
-  top: 7.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  width: min(48rem, 88%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.ed .qf-sign {
-  display: block;
-  height: clamp(52px, 8.5vh, 78px);
-  width: auto;
-}
-.ed .qf-statement h2 {
-  margin-top: clamp(4px, 1vh, 10px);
-  font-size: clamp(1.65rem, 3.1vw, 3.1rem);
-  font-weight: 700;
-  line-height: 1.38;
-  color: var(--ink);
-}
-.ed .qf-statement h2 .gsl {
-  display: inline-block;
-}
-.ed .qf-statement em {
-  font-style: normal;
-  color: var(--gold);
-}
-/* عمودين الروابط على الجنبين */
-.ed .qf-links {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 22%;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  padding-inline: 12.5%;
-}
-.ed .qf-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.ed .qf-eyebrow {
-  color: var(--gold);
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-.ed .qf-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(2px, 0.5vh, 6px);
-  margin: 1rem 0 1.6rem;
-}
-.ed .qf-col a {
-  color: var(--ink);
-  font-size: clamp(22px, 1.85vw, 32px);
-  font-weight: 700;
-  line-height: 1.3;
-  transition: color 0.3s;
-}
-.ed .qf-col a:hover {
-  color: var(--gold);
-}
-.ed .qf-col a.is-gold {
-  color: var(--gold);
-  font-size: clamp(17px, 1.3vw, 22px);
-}
-/* صورة أحمد طالعة من الحافة السفلية وعليها الزرار */
-.ed .qf-helmet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2rem;
-  z-index: 3;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-.ed .qf-photo {
-  position: relative;
-  height: 24rem;
-}
-.ed .qf-photo img {
-  display: block;
-  height: 100%;
-  width: auto;
-  max-width: min(94vw, 58rem);
-  object-fit: contain;
-  object-position: bottom center;
-}
-.ed .qf-cta {
-  position: absolute;
-  bottom: 1.1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  min-height: 46px;
-  padding: 0 22px;
-  border-radius: 12px;
-  font-size: 15.5px;
-  white-space: nowrap;
-}
-/* الحقوق تحت اللوح في الركنين، على الذهبي */
+/* الحقوق في الركنين تحت اللوح (على النور الذهبي) */
 .ed .qf-legal {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  inset: auto 0 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 3rem 0.5rem 0;
+  padding: 0 calc(var(--qg) * 0.8) calc(var(--qg) * 0.35);
   color: #1a1408;
   font-size: 0.72rem;
   white-space: nowrap;
@@ -2540,48 +2520,66 @@ body::-webkit-scrollbar {
   color: #1a1408;
   font-weight: 700;
 }
-@media (max-width: 767px) {
-  .ed .qf-sec {
-    padding-top: 48px;
+@media (min-width: 701px) {
+  .ed .qf-legal {
+    padding-inline-start: max(calc(var(--qg) * 0.8), 170px);
   }
+}
+/* الموبايل: كل حاجة ورا بعض */
+@media (max-width: 700px) {
   .ed .qf-clip {
-    aspect-ratio: 381.94 / 627.49;
-    -webkit-mask: url('/images/ed/footer-mask-mobile.svg') 0 0 / 100% 100% no-repeat;
-    mask: url('/images/ed/footer-mask-mobile.svg') 0 0 / 100% 100% no-repeat;
-  }
-  .ed .qf-marquee {
-    top: 1.6rem;
+    height: auto;
+    min-height: 0;
+    padding-bottom: 0;
+    -webkit-mask-image: url('/images/ed/footer-shape-m.svg');
+    mask-image: url('/images/ed/footer-shape-m.svg');
   }
   .ed .qf-statement {
-    top: 14%;
-    width: 90%;
+    position: relative;
+    inset: auto;
+    padding-top: 48px;
   }
   .ed .qf-statement h2 {
     font-size: clamp(1.5rem, 7vw, 2.2rem);
   }
   .ed .qf-links {
-    bottom: 12%;
-    padding-inline: 6%;
+    position: relative;
+    inset: auto;
+    padding: 36px 8px 0;
   }
-  .ed .qf-col a {
-    font-size: 19px;
+  .ed .qf-col {
+    width: 50%;
+  }
+  .ed .qf-marquee {
+    position: relative;
+    inset: auto;
+    margin: 8px 0 0;
   }
   .ed .qf-photo {
-    height: 19rem;
+    position: relative;
+    inset: auto;
+    margin-top: 8px;
   }
-  .ed .qf-helmet {
-    bottom: -2rem;
+  .ed .qf-photo img {
+    height: 24rem;
   }
   .ed .qf-legal {
-    flex-direction: column;
+    position: relative;
     justify-content: center;
-    gap: 10px;
-    padding-top: 3.4rem;
-    text-align: center;
+    gap: 16px;
+    padding: 12px 8px 70px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .ed .qf-marq {
     animation: none;
+  }
+}
+.ed .qf-statement h2 {
+  width: min(60rem, 90%);
+}
+@media (max-width: 700px) {
+  .ed .qf-photo img {
+    height: 19rem;
   }
 }
