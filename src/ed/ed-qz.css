@@ -1987,41 +1987,116 @@
   transform: none;
 }
 
-/* ══ صورتين أحمد في الافتتاحية (في وش بعض) ══ */
+/* ══ صورتين أحمد في الافتتاحية (في وش بعض): تلوين ذهبي بني + حبيبات فيلم ══ */
+.ed .hero-photo:not([data-ready]) {
+  visibility: hidden;
+}
 .ed .hero-duo {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  opacity: var(--duo, 0);
 }
-.ed .hero-duo img {
+.ed .hero-duo .hd {
   position: absolute;
   bottom: 0;
-  height: min(84vh, 920px);
-  width: auto;
+  height: min(80vh, 880px);
+  aspect-ratio: 705 / 1500;
   will-change: transform;
-  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55));
+  opacity: calc(1 - var(--out, 0) * 0.85);
+  animation: qz-duo-in 1.4s cubic-bezier(0.2, 0.75, 0.15, 1) 0.3s both;
+}
+.ed .hero-duo .hd img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Color grading: أبيض وأسود بتباين سينمائي */
+  filter: grayscale(1) contrast(1.12) brightness(0.92);
+}
+/* التلوين: طبقة ذهبي/بني بتتلوّن بيها الصورة بس (ماسك بنفس الصورة) */
+.ed .hero-duo .hd-tone,
+.ed .hero-duo .hd-grain {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+.ed .hero-duo .hd-tone {
+  background: linear-gradient(180deg, #e8c96a 0%, #a77d3c 55%, #3d2e14 100%);
+  mix-blend-mode: color;
+  opacity: 0.85;
+}
+/* حبيبات الفيلم بتترعش */
+.ed .hero-duo .hd-grain {
+  background: url('/images/ed/grain.png') 0 0 / 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.38;
+  animation: qz-grain 0.6s steps(6) infinite;
+}
+@keyframes qz-grain {
+  0% { background-position: 0 0; }
+  17% { background-position: -60px 40px; }
+  33% { background-position: 40px -70px; }
+  50% { background-position: -90px -20px; }
+  67% { background-position: 70px 60px; }
+  83% { background-position: -20px 90px; }
+}
+@keyframes qz-duo-in {
+  from {
+    opacity: 0;
+    translate: 0 8%;
+  }
 }
 .ed .hero-duo .hd-l {
-  left: max(-4vw, calc(50vw - 46vh - 40vw));
-  transform: translate3d(calc(-45% * (1 - var(--duo, 0)) + var(--mx, 0) * -14px), calc(12% * (1 - var(--duo, 0)) + var(--my, 0) * -6px), 0);
+  left: -3vw;
+  transform: translate3d(calc(-40% * var(--out, 0) + var(--mx, 0) * -12px), calc(var(--my, 0) * -6px), 0);
 }
 .ed .hero-duo .hd-r {
-  right: max(-4vw, calc(50vw - 46vh - 40vw));
-  transform: translate3d(calc(45% * (1 - var(--duo, 0)) + var(--mx, 0) * -14px), calc(12% * (1 - var(--duo, 0)) + var(--my, 0) * -6px), 0);
+  right: -3vw;
+  transform: translate3d(calc(40% * var(--out, 0) + var(--mx, 0) * -12px), calc(var(--my, 0) * -6px), 0);
+}
+/* حبيبات خفيفة على الافتتاحية كلها كمان */
+.ed .hero-pin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: url('/images/ed/grain.png') 0 0 / 200px 200px;
+  mix-blend-mode: overlay;
+  opacity: 0.08;
+  animation: qz-grain 0.7s steps(6) infinite;
 }
 .ed .hero-end {
   z-index: 4;
 }
 @media (max-width: 760px) {
-  .ed .hero-duo img {
-    height: 52vh;
+  .ed .hero-duo .hd {
+    height: 46vh;
   }
   .ed .hero-duo .hd-l {
-    left: -18vw;
+    left: -16vw;
   }
   .ed .hero-duo .hd-r {
-    right: -18vw;
+    right: -16vw;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed .hero-duo .hd,
+  .ed .hero-duo .hd-grain,
+  .ed .hero-pin::after {
+    animation: none;
+  }
+}
+
+/* آخر الافتتاحية بيدوب في القسم اللي بعده: الخلفية بتشف لتحت، والصورتين بيبهتوا من تحت */
+.ed .hero-pin {
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 62%, rgba(26, 20, 8, 0) 100%);
+}
+.ed .hero-duo .hd {
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+.ed .hero-shade {
+  background: linear-gradient(0deg, rgba(26, 20, 8, 0) 0%, rgba(26, 20, 8, 0.7) 30%, transparent);
 }

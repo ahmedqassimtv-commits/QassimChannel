@@ -153,7 +153,13 @@ function Hero() {
       clip.setAttribute('transform', `translate(${(cx - FX * size).toFixed(2)} ${(cy - FY * size * AR_).toFixed(2)}) scale(${k.toFixed(5)})`)
       pin.style.setProperty('--p', p.toFixed(3))
       pin.dataset.figs = p > 0.74 && p < 0.97 ? 'on' : ''
-      pin.style.setProperty('--duo', Math.min(1, Math.max(0, (p - 0.58) / 0.3)).toFixed(3))
+      // الصورتين ظاهرين من الأول، بيبعدوا للجنب وانت بتدخل جوه اللوجو، وبيرجعوا لما يتفتح
+      const sm = (a, b, x) => {
+        const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+      }
+      pin.style.setProperty('--out', (p < 0.6 ? sm(0.05, 0.45, p) : 1 - sm(0.62, 0.88, p)).toFixed(3))
+      photo.dataset.ready = '1'
       field?.setProgress(p)
     }
     const loop = (t) => {
@@ -244,8 +250,16 @@ function Hero() {
         </div>
         {/* صورتين أحمد في وش بعض: بيدخلوا من الجنبين لما اللوجو يتفتح، وبيتحركوا مع الماوس */}
         <div className="hero-duo" aria-hidden="true">
-          <img className="hd-l" src="/images/ed/ahmed-right.webp" alt="" width="705" height="1500" decoding="async" />
-          <img className="hd-r" src="/images/ed/ahmed-left.webp" alt="" width="705" height="1500" decoding="async" />
+          {[
+            ['hd-l', '/images/ed/ahmed-right.webp'],
+            ['hd-r', '/images/ed/ahmed-left.webp'],
+          ].map(([c, src]) => (
+            <div key={c} className={`hd ${c}`} style={{ '--src': `url(${src})` }}>
+              <img src={src} alt="" width="705" height="1500" decoding="async" />
+              <i className="hd-tone" />
+              <i className="hd-grain" />
+            </div>
+          ))}
         </div>
         <figure className="hero-fig" ref={figRef} aria-live="polite">
           <div key={fig} className="hero-fig-in">
