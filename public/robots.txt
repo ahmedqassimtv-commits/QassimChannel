@@ -4,4 +4,49 @@ Disallow: /admin/
 Disallow: /about-ahmed/
 Disallow: /lab
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /about-ahmed/
+Disallow: /lab
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /about-ahmed/
+Disallow: /lab
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /about-ahmed/
+Disallow: /lab
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /about-ahmed/
+Disallow: /lab
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /about-ahmed/
+Disallow: /lab
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
 Sitemap: https://qassimz.com/sitemap.xml
