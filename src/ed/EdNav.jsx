@@ -45,11 +45,11 @@ const activeKey = (p) => {
   return ''
 }
 
-// شكل النافبار في كل قسم: لونه، وفاتح ولا غامق، وفي الفِردِكت القايمة المنسدلة على الديسكتوب كمان
+// شكل النافبار: في الرئيسية البار الكامل، وفي باقي الصفحات علامة القايمة بس واللوجو جزء من الصفحة
 const navLook = (p, cur) => ({
   acc: '#e8c96a',
   light: cur === 'ahmed' || cur === 'ideas',
-  drawer: cur === 'verdict',
+  drawer: p !== '/',
 })
 
 export default function EdNav() {

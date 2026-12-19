@@ -1572,40 +1572,27 @@
   object-fit: cover;
 }
 
-/* ══ ظهور الصور والكروت بلون من الباليت: شريط لون بيغطي وبعدين بينسحب ويبان المحتوى ══ */
-.ed .wipe:not(img) {
-  position: relative;
+/* ══ ظهور الصور زي صفحة «عن أحمد»: بيضاوي بيتفتح من فوق لتحت والصورة بتستقر من تكبير خفيف ══ */
+.ed .wipe {
+  clip-path: ellipse(100% 0% at 50% 0%);
+  transition: clip-path 1.25s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.ed .wipe:not(img)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  border-radius: inherit;
-  background: var(--sw, var(--gold));
-  transform: scaleX(0);
-  transform-origin: right center;
-  pointer-events: none;
+.ed .wipe.in {
+  clip-path: ellipse(150% 160% at 50% 0%);
 }
-.ed .wipe.in:not(img)::after {
-  animation: qz-bar 1.15s cubic-bezier(0.7, 0, 0.3, 1) both;
+.ed .wipe img {
+  transform: scale(1.08);
+  transition: transform 1.6s cubic-bezier(0.2, 0.75, 0.15, 1) 0.1s;
 }
-@keyframes qz-bar {
-  0% {
-    transform: scaleX(0);
-    transform-origin: right center;
+.ed .wipe.in img {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed .wipe {
+    clip-path: none;
   }
-  48% {
-    transform: scaleX(1);
-    transform-origin: right center;
-  }
-  52% {
-    transform: scaleX(1);
-    transform-origin: left center;
-  }
-  100% {
-    transform: scaleX(0);
-    transform-origin: left center;
+  .ed .wipe img {
+    transform: none;
   }
 }
 
@@ -1648,7 +1635,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ed .wipe:not(img)::after,
   .ed .gsw > .bar {
     display: none;
   }
@@ -1830,4 +1816,9 @@
   .ed .nav ul {
     padding-inline-end: calc(42vw + 48px) !important;
   }
+}
+
+/* علامة القايمة على الصفحات الفاتحة: خطوط غامقة من غير ضل */
+.ed-chrome.ed-light .nav.drawer .menu-btn i {
+  box-shadow: none;
 }
