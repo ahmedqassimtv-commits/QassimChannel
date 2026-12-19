@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { mountFluid } from './fluid.js'
+import { mountLines } from './siteLines.js'
 
-/* خلفية الموقع: نفس خطوط الكنتور الحيّة بتاعة أون إير، بلون واحد (ذهبي) ثابت ورا كل الصفحات.
-   بتتني حوالين الماوس، والمكان اللي الماوس عدّى عليه بيتملي. مع تقليل الحركة: خطوط ثابتة. */
+/* خلفية الموقع: خطوط كنتور ذهبية رفيعة بتتحرك ببطء ورا كل الصفحات (خطوط بس، من غير ملو ولا ماوس) */
 export default function SiteField() {
   const ref = useRef(null)
-  useEffect(() => mountFluid(ref.current), [])
-  return <div ref={ref} className="qz-site-bg" data-noise="" data-global="" aria-hidden="true" style={{ '--acc': '#E8C96A' }} />
+  useEffect(() => mountLines(ref.current.querySelector('canvas')), [])
+  return (
+    <div ref={ref} className="qz-site-bg" aria-hidden="true">
+      <canvas className="qz-lines" />
+    </div>
+  )
 }

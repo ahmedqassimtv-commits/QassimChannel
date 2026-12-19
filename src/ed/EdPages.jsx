@@ -14,7 +14,7 @@ import NotFound from '../pages/NotFound.jsx'
 import Tile, { Thumb } from './Tile.jsx'
 import { mountFluid } from './fluid.js'
 import { useEdMotion } from './motion.js'
-import { ALL, SECTIONS, SK, sized, yt } from './sections.js'
+import { ALL, DESK, SECTIONS, SK, sized, yt } from './sections.js'
 import { ContentCards, Filters, FluidShot, More, Subscribe } from './EdHome.jsx'
 
 /* ══ الصفحات الداخلية بنظام EffectDraft ══════════════════════════════════
@@ -493,7 +493,7 @@ export function EdOnAir() {
               <span>كل حاجة بتتنقل لقسمها: الفيديوهات أو الفِردِكت أو الحكايات.</span>
             </div>
           </div>
-          <FluidShot a="/images/ed/shots/desk-mono.jpg" b="/images/ed/shots/desk.jpg" alt="مكتب المونتاج من فوق" />
+          <FluidShot a={DESK.mono} b={DESK.color} alt="كاميرا قديمة على مكتب خشب جنب شمعة" />
         </div>
       </section>
       <section className="sec plans">

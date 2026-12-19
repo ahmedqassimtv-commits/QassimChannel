@@ -16,7 +16,7 @@ import { mountFluid } from './fluid.js'
 import { mountHeroField } from './heroField.js'
 import { mountDust } from './heroDust.js'
 import { useEdMotion } from './motion.js'
-import { ALL, SECTIONS, SK, shot, sized, unsplash, yt } from './sections.js'
+import { ALL, DESK, SECTIONS, SK, shot, sized, unsplash, yt } from './sections.js'
 
 /* ══ الرئيسية: نفس صفحة EffectDraft الرئيسية بهوية قاسمز ═════════════════ */
 
@@ -44,6 +44,11 @@ function Hero() {
   const glowRef = useRef(null)
   const dustRef = useRef(null)
   useEffect(() => mountDust(dustRef.current), [])
+  // كلام الافتتاحية بيظهر بنفس حركة عناوين الموقع (شريط لون يكشفه وبعدين ينسحب)
+  useEffect(() => {
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => pinRef.current?.querySelectorAll('.hero-copy .gsl').forEach((x) => x.classList.add('go'))))
+    return () => cancelAnimationFrame(r)
+  }, [])
   const figRef = useRef(null)
   const [fig, setFig] = useState(0)
 
@@ -207,15 +212,17 @@ function Hero() {
         <div className="hero-shade" />
         <div className="hero-copy">
           <h1 className="hero-h1">
-            {'مساحة للصورة، والحكاية اللي وراها.'.split(' ').map((w, i) => (
-              <Fragment key={i}>
-                <span className="hw" style={{ '--i': i }}>
-                  <span>{w}</span>
-                </span>{' '}
-              </Fragment>
-            ))}
+            <span className="gsl" style={{ '--c': '#E8C96A', '--d': '250ms' }}>
+              مساحة للصورة، والحكاية اللي وراها.
+              <i className="bar" aria-hidden="true" />
+            </span>
           </h1>
-          <p>أفلام ووثائقيات، مراجعات صادقة، ومقالات عن الحاجات اللي بتخلّي المشاهدة تجربة متتنسيش.</p>
+          <p>
+            <span className="gsl" style={{ '--c': '#D08A5A', '--d': '520ms' }}>
+              أفلام ووثائقيات، مراجعات صادقة، ومقالات عن الحاجات اللي بتخلّي المشاهدة تجربة متتنسيش.
+              <i className="bar" aria-hidden="true" />
+            </span>
+          </p>
           <div className="row">
             <Link className="btn" to="/videos">
               اكتشف الفيديوهات
@@ -657,7 +664,7 @@ export function FluidShot({ a, b, alt }) {
   useEffect(() => mountFluid(ref.current), [])
   return (
     <div className="engine shot" data-fluid={b} ref={ref}>
-      <img src={a} alt={alt} loading="lazy" width="1536" height="1024" />
+      <img src={a} alt={alt} loading="lazy" width="1920" height="1280" crossOrigin="anonymous" />
     </div>
   )
 }
@@ -688,7 +695,7 @@ function Numbers() {
             <span>حلقات ولقطات على الهوا</span>
           </div>
         </div>
-        <FluidShot a={shot('desk-mono.jpg')} b={shot('desk.jpg')} alt="مكتب المونتاج من فوق: نيجاتيف وأقلام ومَت تقطيع" />
+        <FluidShot a={DESK.mono} b={DESK.color} alt="كاميرا قديمة على مكتب خشب جنب شمعة" />
         <div className="row" style={{ marginTop: 40 }}>
           <Link className="btn ghost" to="/masaha/on-air">
             أون إير

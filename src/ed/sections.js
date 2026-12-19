@@ -34,6 +34,9 @@ export const yt = (id, q = 'hqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jp
 export const unsplash = (id, w = 1600, h = 1000) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=75&auto=format`
 export const reviewImg = (r, w, h) => (r.imageId ? unsplash(r.imageId, w, h) : yt(r.youtubeId, 'hqdefault'))
 export const shot = (name) => `/images/ed/shots/${name}`
+// صورة تجريبية للمكتب (كاميرا قديمة من Unsplash): نسخة أبيض وأسود ونسخة ملوّنة للتأثير السائل
+const DESK_ID = '1483006117034-88fb35988047'
+export const DESK = { mono: `${unsplash(DESK_ID, 1920, 1280)}&sat=-100`, color: unsplash(DESK_ID, 1920, 1280) }
 
 /* كل المحتوى في مكان واحد (للحيطة والشريط والشبكة) */
 export const ALL = [
