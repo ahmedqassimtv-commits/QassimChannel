@@ -1,16 +1,19 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarClock, Clapperboard, Clock, Radio } from 'lucide-react'
-import BrandLogo from '../components/brand/BrandLogo.jsx'
 import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
 import { nextEpisode, SCHEDULE, timeLabel } from '../data/schedule.js'
 import Roll from './Roll.jsx'
 import { SK } from './sections.js'
 
-/* الفوتر بنفس شكل فوتر «عن أحمد»: لوح بني غامق بحواف مدوّرة جوه برواز ذهبي.
-   فوق: توقيع قاسمز الذهبي والعنوان الكبير (الكلمات بتطلع ورا بعض لما يبان).
-   على الجنبين: عنوان ذهبي صغير وتحته روابط كبيرة بتلف حرف حرف لما الماوس يعدّي.
-   في النص: الحلقة الجاية بعد قد إيه. تحت: شريط مواعيد عرض الحلقات ماشي، وزرار ذهبي. */
+/* ══ الفوتر بنفس تقسيمة فوتر «عن أحمد» ═══════════════════════════════════
+   لوح غامق بشكله (لسان في النص فوق وحافة أعمق تحت)، والذهبي نور ناعم ورا اللوح
+   من الجنبين ومن تحت (مش برواز). جوّه:
+   فوق في النص: توقيع «أحمد» الذهبي وتحته العنوان، والكلمات الذهبي متمّيزة.
+   على الجنبين قريب من تحت: عمودين روابط كبيرة تحت عنوان ذهبي صغير، بتلف حرف حرف.
+   في النص من تحت: صورة أحمد طالعة من الحافة، وعليها زرار «اشترك في القناة».
+   ورا الصورة: شريط مواعيد عرض الحلقات ماشي. والحقوق في الركنين تحت اللوح.
+   الشكل والمقاسات معمولين هنا من الأول على نفس التقسيمة (من غير نقل كود الصفحة). */
 
 const L = ({ to, children, gold }) => {
   const inner = <Roll>{children}</Roll>
@@ -25,49 +28,22 @@ const L = ({ to, children, gold }) => {
   )
 }
 
-const HEAD = 'مساحة للصورة، والحكاية اللي وراها.'
-const GOLD_WORDS = new Set(['للصورة،', 'وراها.'])
 const iconOf = (w) => (w === 'حلقة جديدة' ? Clapperboard : w === 'أون إير' ? Radio : Clock)
 
-function Countdown() {
+function useNext() {
   const [n, setN] = useState(nextEpisode)
   useEffect(() => {
     const t = setInterval(() => setN(nextEpisode()), 30000)
     return () => clearInterval(t)
   }, [])
-  if (!n) return null
-  const d = Math.floor(n.mins / 1440)
-  const h = Math.floor((n.mins % 1440) / 60)
-  const m = n.mins % 60
-  return (
-    <div className="gf-next">
-      <span className="gf-eyebrow">
-        <CalendarClock aria-hidden="true" /> الحلقة الجاية
-      </span>
-      <div className="gf-count" aria-label={`بعد ${d} يوم و${h} ساعة و${m} دقيقة`}>
-        {[
-          [d, 'يوم'],
-          [h, 'ساعة'],
-          [m, 'دقيقة'],
-        ].map(([v, u]) => (
-          <span key={u}>
-            <b>{v}</b>
-            <i>{u}</i>
-          </span>
-        ))}
-      </div>
-      <p>
-        {n.e.day} · {timeLabel(n.e)} بتوقيت القاهرة
-      </p>
-    </div>
-  )
+  return n
 }
 
 export default function EdFooter() {
   const ref = useRef(null)
+  const next = useNext()
   useEffect(() => {
     const el = ref.current
-    // كل عنصر بيتحرك لما يبان هو نفسه فعلًا (مش أول ما طرف الفوتر يدخل الشاشة)
     const io = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
@@ -75,86 +51,94 @@ export default function EdFooter() {
           e.target.querySelectorAll('.gsl').forEach((x) => x.classList.add('go'))
           io.unobserve(e.target)
         }),
-      { threshold: 0.5, rootMargin: '0px 0px -6% 0px' },
+      { threshold: 0.4 },
     )
-    // بنراقب الحاوية (العنصر نفسه مقصوص بالـ clip-path فمساحته الظاهرة صفر)
-    io.observe(el.querySelector('.gf-top'))
-    el.classList.add('in')
+    io.observe(el.querySelector('.qf-statement'))
     return () => io.disconnect()
   }, [])
-  const times = [0, 1, 2, 3].flatMap((r) =>
-    SCHEDULE.map((e, i) => {
-      const Icon = iconOf(e.what)
-      return (
-        <span key={`${r}-${i}`} className="gf-slot" aria-hidden={r ? 'true' : undefined}>
-          <Icon aria-hidden="true" />
-          <b>{e.what}</b>
-          <span>
-            {e.day} · {timeLabel(e)}
-          </span>
-        </span>
-      )
-    }),
+
+  const items = [
+    next && { k: 'next', Icon: CalendarClock, b: 'الحلقة الجاية', s: `بعد ${Math.floor(next.mins / 1440)} يوم و${Math.floor((next.mins % 1440) / 60)} ساعة` },
+    ...SCHEDULE.map((e, i) => ({ k: i, Icon: iconOf(e.what), b: e.what, s: `${e.day} · ${timeLabel(e)}` })),
+  ].filter(Boolean)
+  const strip = [0, 1, 2].flatMap((r) =>
+    items.map(({ k, Icon, b, s }) => (
+      <span key={`${r}-${k}`} className="qf-slot">
+        <Icon aria-hidden="true" />
+        <b>{b}</b>
+        <span>{s}</span>
+      </span>
+    )),
   )
+
   return (
-    <div className="ed ed-chrome gf-frame" dir="rtl">
-      <footer className="gf" ref={ref}>
-        <div className="gf-panel">
-          <div className="gf-top">
-            {/* اللوجو والعنوان بنفس حركة عناوين الموقع: شريط لون بيكشفهم وبعدين بينسحب */}
-            <span className="gsl" style={{ '--c': '#E8C96A', '--d': '0ms' }}>
-              <BrandLogo className="gf-logo" />
-              <i className="bar" aria-hidden="true" />
-            </span>
-            <h2 aria-label={HEAD}>
-              <span className="gsl" aria-hidden="true" style={{ '--c': '#D08A5A', '--d': '150ms' }}>
-                {HEAD.split(' ').map((w, i) => (
-                  <Fragment key={i}>
-                    <span className={GOLD_WORDS.has(w) ? 'is-gold' : undefined}>{w}</span>{' '}
-                  </Fragment>
-                ))}
+    <div className="ed ed-chrome qf" dir="rtl">
+      <footer className="qf-sec" ref={ref}>
+        <div className="qf-glow" aria-hidden="true" />
+        <div className="qf-wrap">
+          <div className="qf-clip">
+            <div className="qf-pattern" aria-hidden="true" />
+
+            <div className="qf-statement">
+              <span className="gsl qf-sign-w" style={{ '--c': '#E8C96A', '--d': '0ms' }}>
+                <img className="qf-sign" src="/images/ed/qz-signature.svg" alt="" width="300" height="112" />
                 <i className="bar" aria-hidden="true" />
               </span>
-            </h2>
-          </div>
-          <div className="gf-grid">
-            <nav className="gf-col" aria-label="روابط سريعة">
-              <p className="gf-eyebrow">روابط سريعة</p>
-              <L to={YOUTUBE_CONFIG.channelUrl}>يوتيوب</L>
-              <L to={SK.videos.to}>{SK.videos.n}</L>
-              <L to={SK.onair.to}>{SK.onair.n}</L>
-              <L to={SK.ahmed.to}>{SK.ahmed.n}</L>
-              <L to={SK.books.to} gold>
-                {SK.books.n}
-              </L>
-            </nav>
-            <Countdown />
-            <nav className="gf-col" aria-label="الأقسام">
-              <p className="gf-eyebrow">الأقسام</p>
-              <L to="/">الرئيسية</L>
-              <L to={SK.stories.to}>{SK.stories.n}</L>
-              <L to={SK.articles.to}>{SK.articles.n}</L>
-              <L to="/verdict/movies">{SK.verdict.n}</L>
-              <L to={SK.ideas.to} gold>
-                {SK.ideas.n}
-              </L>
-            </nav>
-          </div>
-          <div className="gf-sched">
-            <p className="gf-sched-t">مواعيد عرض الحلقات</p>
-            <div className="gf-strip">
-              <div className="gf-marq">{times}</div>
+              <h2>
+                <span className="gsl" style={{ '--c': '#D08A5A', '--d': '160ms' }}>
+                  مساحة <em>للصورة</em>، والحكاية اللي <em>وراها</em>.
+                  <i className="bar" aria-hidden="true" />
+                </span>
+              </h2>
+            </div>
+
+            <div className="qf-links">
+              <nav className="qf-col" aria-label="روابط سريعة">
+                <p className="qf-eyebrow">روابط سريعة</p>
+                <div className="qf-list">
+                  <L to={YOUTUBE_CONFIG.channelUrl}>يوتيوب</L>
+                  <L to={SK.videos.to}>{SK.videos.n}</L>
+                  <L to={SK.articles.to}>{SK.articles.n}</L>
+                  <L to={SK.onair.to}>{SK.onair.n}</L>
+                </div>
+                <L to={SK.ahmed.to} gold>
+                  {SK.ahmed.n}
+                </L>
+              </nav>
+              <nav className="qf-col" aria-label="الأقسام">
+                <p className="qf-eyebrow">الأقسام</p>
+                <div className="qf-list">
+                  <L to="/">الرئيسية</L>
+                  <L to={SK.stories.to}>{SK.stories.n}</L>
+                  <L to="/verdict/movies">{SK.verdict.n}</L>
+                  <L to={SK.books.to}>{SK.books.n}</L>
+                </div>
+                <L to={SK.ideas.to} gold>
+                  {SK.ideas.n}
+                </L>
+              </nav>
+            </div>
+
+            <div className="qf-marquee" aria-label="مواعيد عرض الحلقات">
+              <div className="qf-marq">{strip}</div>
+            </div>
+
+            <div className="qf-photo">
+              <img src="/images/ed/ahmed-footer.webp" alt="أحمد قاسم" width="1400" height="1045" loading="lazy" decoding="async" />
+              <a className="btn qf-cta" href={`${YOUTUBE_CONFIG.channelUrl}?sub_confirmation=1`} target="_blank" rel="noreferrer">
+                <Roll>اشترك في القناة</Roll>
+              </a>
             </div>
           </div>
-          <a className="btn gf-cta" href={`${YOUTUBE_CONFIG.channelUrl}?sub_confirmation=1`} target="_blank" rel="noreferrer">
-            <Roll>اشترك في القناة</Roll>
-          </a>
-        </div>
-        <div className="gf-base">
-          <span>© {new Date().getFullYear()} قاسمز. كل الحقوق محفوظة.</span>
-          <a href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer" dir="ltr">
-            {YOUTUBE_CONFIG.channelHandle}
-          </a>
+
+          <div className="qf-legal">
+            <span>
+              <b>© {new Date().getFullYear()} قاسمز.</b> كل الحقوق محفوظة
+            </span>
+            <a href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer" dir="ltr">
+              {YOUTUBE_CONFIG.channelHandle}
+            </a>
+          </div>
         </div>
       </footer>
     </div>
