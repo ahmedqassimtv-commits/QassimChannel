@@ -7,9 +7,6 @@
      يشغّل فيديو، يفتح مراجعة أو مقال، يدوّر، يطلع أو ينزل). الأوامر بتتنفّذ في
      المتصفح بعد ما تتراجع على قايمة مسموحة (src/components/ai/actions.js).
 
-   POST /api/speak — صوت الرد بالمصري (ElevenLabs عن طريق Workers AI):
-     بياخد نص الرد ويرجّع ملف mp3. الصوت (VOICE_ID) متعرّف في wrangler.jsonc.
-
    حماية الحصة: حد أقصى للطلبات لكل زائر في الدقيقة (HOST_LIMIT)، والطلب لازم
    يكون من الموقع نفسه، وحجم المحادثة والرد محدودين. */
 
@@ -20,10 +17,6 @@ const ALLOWED_ORIGINS = ['https://qassimz.com', 'https://www.qassimz.com']
 const MAX_BODY = 16_000
 const MAX_TURNS = 8
 const MAX_CHARS = 600
-// الصوت: ElevenLabs Multilingual v2 (عربي) — صوت مصري ذكر من مكتبة ElevenLabs
-const TTS_MODEL = 'elevenlabs/eleven-multilingual-v2'
-const DEFAULT_VOICE = 'B1W8tTuESCJzhOnd15nC'
-const MAX_SPEAK = 600
 
 export const PAGES = [
   { to: '/', label: 'الرئيسية' },
@@ -226,8 +219,9 @@ async function runModel(env, model, messages) {
   ])
 }
 
-/* الحماية المشتركة: الطلب لازم يكون من الموقع نفسه، وحد أقصى للطلبات لكل زائر */
-async function guard(request, env) {
+export async function handleHost(request, env) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405)
+
   const origin = request.headers.get('Origin') || ''
   const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
   // روابط المعاينة بتاعة نفس الـ Worker (Worker Previews على workers.dev)
@@ -239,13 +233,6 @@ async function guard(request, env) {
     const { success } = await env.HOST_LIMIT.limit({ key: ip })
     if (!success) return json({ error: 'busy', reply: 'استنى ثانية بس، الأسئلة جت ورا بعض بسرعة. جرّب تاني كمان شوية.' }, 429)
   }
-  return null
-}
-
-export async function handleHost(request, env) {
-  if (request.method !== 'POST') return json({ error: 'method' }, 405)
-  const denied = await guard(request, env)
-  if (denied) return denied
 
   const text = await request.text()
   if (text.length > MAX_BODY) return json({ error: 'size' }, 413)
@@ -279,54 +266,10 @@ export async function handleHost(request, env) {
   return json({ reply, actions: result.actions })
 }
 
-/* الصوت: بياخد نص الرد، وبيرجّع mp3 بصوت مصري */
-export async function handleSpeak(request, env) {
-  if (request.method !== 'POST') return json({ error: 'method' }, 405)
-  const denied = await guard(request, env)
-  if (denied) return denied
-  if (!env.AI) return json({ error: 'ai' }, 503)
-
-  let data
-  try {
-    data = JSON.parse(await request.text())
-  } catch {
-    return json({ error: 'json' }, 400)
-  }
-  const text = clip(data?.text, MAX_SPEAK)
-  if (!text) return json({ error: 'empty' }, 400)
-
-  const audioHeaders = { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' }
-  let out
-  try {
-    out = await Promise.race([
-      env.AI.run(TTS_MODEL, {
-        text,
-        voice_id: env.VOICE_ID || DEFAULT_VOICE,
-        language_code: 'ar',
-        output_format: 'mp3_44100_128',
-      }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 20_000)),
-    ])
-  } catch {
-    return json({ error: 'tts' }, 502)
-  }
-
-  // الـ binding بيرجّع رابط للملف، أو الـ bytes نفسها
-  if (out instanceof ReadableStream || out instanceof ArrayBuffer || ArrayBuffer.isView(out)) {
-    return new Response(out, { headers: audioHeaders })
-  }
-  const url = out?.result?.audio ?? out?.audio
-  if (typeof url !== 'string' || !/^https:\/\//.test(url)) return json({ error: 'tts' }, 502)
-  const file = await fetch(url)
-  if (!file.ok || !file.body) return json({ error: 'tts' }, 502)
-  return new Response(file.body, { headers: audioHeaders })
-}
-
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url)
     if (pathname === '/api/host') return handleHost(request, env)
-    if (pathname === '/api/speak') return handleSpeak(request, env)
     if (pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404)
     return env.ASSETS.fetch(request)
   },

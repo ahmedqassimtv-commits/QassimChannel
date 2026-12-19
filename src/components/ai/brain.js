@@ -14,26 +14,6 @@ import { books } from '../../data/books.js'
 
 export const AI_ENDPOINT = import.meta.env.VITE_QZ_AI_ENDPOINT ?? '/api/host'
 
-/* الصوت: الرد بيتقري بصوت مصري من /api/speak (ElevenLabs على Workers AI).
-   بيرجّع عنصر صوت جاهز، أو null لو الصوت مش متاح (الكلام بيفضل مكتوب). */
-const SPEAK_ENDPOINT = AI_ENDPOINT.replace(/\/api\/host$/, '/api/speak')
-export async function speakText(text) {
-  try {
-    const res = await fetch(SPEAK_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
-    })
-    if (!res.ok) return null
-    const src = URL.createObjectURL(await res.blob())
-    const audio = new Audio(src)
-    audio.preload = 'auto'
-    return { audio, src }
-  } catch {
-    return null
-  }
-}
-
 /* تسجيلات أحمد بصوته (public/avatar/voice). times = بداية كل كلمة في التسجيل
    بالثانية (متاخدة من تفريغ التسجيل)، عشان الكلام يظهر على الشاشة مع الصوت. */
 export const VOICES = {
