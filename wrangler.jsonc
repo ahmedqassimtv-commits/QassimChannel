@@ -13,8 +13,8 @@
     "binding": "ASSETS",
     // أي مسار مش ملف حقيقي بيرجع index.html، وReact Router بيعرض الصفحة المناسبة (أو صفحة 404)
     "not_found_handling": "single-page-application",
-    // /api/* بس اللي بيعدّي على الكود، والباقي ملفات على طول
-    "run_worker_first": ["/api/*"]
+    // /api/* وصفحات الموقع بيعدّوا على الكود (الصفحات عشان SEO من السيرفر)، والباقي ملفات على طول
+    "run_worker_first": ["/api/*", "/", "/videos", "/videos/*", "/verdict/*", "/reviews", "/stories", "/articles", "/articles/*", "/ideas", "/masaha/*", "/on-air", "/about", "/ahmed"]
   },
   // Workers AI: النموذج اللي بيرد ويدير الصفحة
   "ai": { "binding": "AI" },

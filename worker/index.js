@@ -266,11 +266,101 @@ export async function handleHost(request, env) {
   return json({ reply, actions: result.actions })
 }
 
+/* ══ SEO من السيرفر ═══════════════════════════════════════════════════
+   كل صفحة ومقالة ليها عنوان ووصف وcanonical وبيانات منظّمة خاصة بيها
+   في HTML اللي بيوصّل للزواحف، بدل عنوان واحد لكل الموقع. التصميم
+   والمحتوى زي ما هم؛ التعديل في <head> بس. */
+const SITE = 'https://qassimz.com'
+const SEO_PAGES = {
+  '/': ['قاسمز | مساحة للصورة والحكاية', 'قاسمز منصة عربية لأحمد قاسم عن الأفلام والوثائقيات والمراجعات والمقالات والحكايات — مساحة للصورة، والحكاية التي وراءها.'],
+  '/videos': ['الفيديوهات | قاسمز', 'حلقات قاسمز عن الأفلام والوثائقيات والحكايات المصوّرة، في مكان واحد.'],
+  '/videos/shorts': ['الشورتس | قاسمز', 'فيديوهات قصيرة من قاسمز: لقطات وحكايات سريعة عن الصورة والسينما.'],
+  '/verdict/movies': ['الفِردِكت — مراجعات الأفلام | قاسمز', 'حُكم قاسمز على الأفلام: مراجعات وتقييمات صريحة لأفلام تستحق وقتك.'],
+  '/verdict/series': ['الفِردِكت — مراجعات المسلسلات | قاسمز', 'حُكم قاسمز على المسلسلات: مراجعات وتقييمات صريحة لمسلسلات تستحق وقتك.'],
+  '/reviews': ['المراجعات | قاسمز', 'مراجعات قاسمز للأفلام والمسلسلات في الفِردِكت.'],
+  '/stories': ['أرشيف الحكايات | قاسمز', 'حكايات مصوّرة من زمن تاني: صور وأماكن وذكريات من أرشيف قاسمز.'],
+  '/articles': ['المقالات | قاسمز', 'مقالات قاسمز عن السينما والصورة والحكاية: تأملات وقراءات في الفن البصري.'],
+  '/ideas': ['قاع الأفكار | قاسمز', 'دفاتر مسودات قاسمز: أفكار ومشاريع في طريقها للنور.'],
+  '/masaha/on-air': ['ON AIR | قاسمز', 'بث قاسمز والموسيقى: أون إير من مساحة قاسمز.'],
+  '/masaha/books': ['الكتب والقصص | قاسمز', 'كتب وقصص مختارة من مكتبة قاسمز.'],
+  '/masaha/ahmed': ['عن أحمد قاسم | قاسمز', 'أحمد قاسم، صانع محتوى ومنصة قاسمز عن الأفلام والوثائقيات والحكايات.'],
+  '/masaha/about': ['عن أحمد قاسم | قاسمز', 'أحمد قاسم، صانع محتوى ومنصة قاسمز عن الأفلام والوثائقيات والحكايات.'],
+  '/about': ['عن أحمد قاسم | قاسمز', 'أحمد قاسم، صانع محتوى ومنصة قاسمز عن الأفلام والوثائقيات والحكايات.'],
+  '/ahmed': ['عن أحمد قاسم | قاسمز', 'أحمد قاسم، صانع محتوى ومنصة قاسمز عن الأفلام والوثائقيات والحكايات.'],
+  '/on-air': ['ON AIR | قاسمز', 'بث قاسمز والموسيقى: أون إير من مساحة قاسمز.'],
+  '/masaha/ideas': ['قاع الأفكار | قاسمز', 'دفاتر مسودات قاسمز: أفكار ومشاريع في طريقها للنور.'],
+}
+/* المقالات: نفس بيانات src/content/articles/*.md — حدّثها مع أي مقال جديد */
+const SEO_ARTICLES = {
+  'architecture-of-silence': { title: 'الموسيقى التي لا نسمعها: هندسة الصمت في الوثائقيات', date: '2026-01-28', category: 'صناعة الحكاية', excerpt: 'كيف يصنع صوت خطوات الأقدام وحفيف الهواء تأثيراً درامياً يتفوق على الأوركسترا الكاملة؟', cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80' },
+  'backstreet-cinema': { title: 'سينما الشوارع الخلفية: حكايات المدن التي لا تظهر في البطاقات البريدية', date: '2026-01-15', category: 'أرشيف المدن', excerpt: 'بحث بصري في الأزقة والمقاهي القديمة حيث تختبئ القصص الواقعية الأكثر صدقاً ودفئاً.', cover: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80' },
+  'first-article': { title: 'حين تصبح اللقطة حكاية', date: '2026-02-20', category: 'الصورة والسينما', excerpt: 'تأملات في التفاصيل الصامتة التي تجعل الكادر السينمائي قادراً على أن يحكي أكثر مما تقوله الحوارات.', cover: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80' },
+  'long-take-philosophy': { title: 'زمن اللقطة الطويلة: فلسفة الصبر في عصر المقاطع السريعة', date: '2026-02-11', category: 'تأملات بصرية', excerpt: 'ماذا يحدث لعقل المشاهد حين ترفض الكاميرا أن تقطع المشهد لمدة خمس دقائق متواصلة؟', cover: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1200&q=80' },
+  'neon-memory': { title: 'ذاكرة النيون: كيف ترسم الإضاءة عزلة المدن في السينما؟', date: '2026-03-14', category: 'الصورة والسينما', excerpt: 'من شوارع وونغ كار واي الممطرة إلى ليالي القاهرة الشتوية: قراءة في سيكولوجيا اللون والظل على الشاشة.', cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80' },
+  'paper-archaeology': { title: 'أركيولوجيا الورق: لماذا نعود دائماً إلى الأرشيف المطبوع؟', date: '2026-03-02', category: 'أرشيف المدن', excerpt: 'جولة بين الجرائد الصفراء والصور الفوتوغرافية المطبوعة التي حفظت ملامح الناس قبل عصر الشاشات.', cover: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1200&q=80' },
+}
+const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+export function seoFor(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  const m = path.match(/^\/articles\/([^/]+)$/)
+  if (m) {
+    const a = SEO_ARTICLES[decodeURIComponent(m[1])]
+    if (!a) return { status: 404, title: 'الصفحة غير موجودة | قاسمز', description: 'هذه الصفحة غير موجودة على قاسمز.', canonical: SITE + path, noindex: true }
+    const url = `${SITE}/articles/${m[1]}`
+    return {
+      status: 200, title: `${a.title} | قاسمز`, description: a.excerpt, canonical: url, image: a.cover, type: 'article',
+      schema: { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.excerpt, image: a.cover, datePublished: a.date, dateModified: a.date, articleSection: a.category, inLanguage: 'ar', mainEntityOfPage: url, author: { '@id': `${SITE}/#person` }, publisher: { '@id': `${SITE}/#person` }, isPartOf: { '@id': `${SITE}/#website` } },
+    }
+  }
+  const p = SEO_PAGES[path]
+  if (!p) return null
+  const url = SITE + (path === '/' ? '/' : path)
+  return {
+    status: 200, title: p[0], description: p[1], canonical: url, type: 'website',
+    schema: { '@context': 'https://schema.org', '@type': 'WebPage', name: p[0], description: p[1], url, inLanguage: 'ar', isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#person` } },
+  }
+}
+
+export function injectSeo(html, seo) {
+  const set = (re, tag) => { html = re.test(html) ? html.replace(re, tag) : html.replace('</head>', `${tag}\n  </head>`) }
+  set(/<title>[^<]*<\/title>/, `<title>${esc(seo.title)}</title>`)
+  set(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(seo.description)}" />`)
+  set(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${esc(seo.canonical)}" />`)
+  set(/<meta property="og:type" content="[^"]*" \/>/, `<meta property="og:type" content="${seo.type || 'website'}" />`)
+  set(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(seo.title)}" />`)
+  set(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(seo.description)}" />`)
+  set(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${esc(seo.title)}" />`)
+  set(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${esc(seo.description)}" />`)
+  if (seo.image) {
+    set(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${esc(seo.image)}" />`)
+    set(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${esc(seo.image)}" />`)
+  }
+  const extra = [
+    `<meta property="og:url" content="${esc(seo.canonical)}" />`,
+    seo.noindex ? '<meta name="robots" content="noindex" />' : '',
+    seo.schema ? `<script type="application/ld+json">${JSON.stringify(seo.schema)}</script>` : '',
+  ].filter(Boolean).join('\n    ')
+  return html.replace('</head>', `    ${extra}\n  </head>`)
+}
+
+async function handleSeo(request, env, pathname) {
+  const seo = seoFor(pathname)
+  if (!seo) return env.ASSETS.fetch(request)
+  const asset = await env.ASSETS.fetch(new Request(new URL('/', request.url), { headers: request.headers }))
+  const html = await asset.text()
+  const headers = new Headers(asset.headers)
+  headers.set('Content-Type', 'text/html; charset=utf-8')
+  headers.delete('Content-Length')
+  return new Response(request.method === 'HEAD' ? null : injectSeo(html, seo), { status: seo.status, headers })
+}
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url)
     if (pathname === '/api/host') return handleHost(request, env)
     if (pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404)
+    if (request.method === 'GET' || request.method === 'HEAD') return handleSeo(request, env, pathname)
     return env.ASSETS.fetch(request)
   },
 }
