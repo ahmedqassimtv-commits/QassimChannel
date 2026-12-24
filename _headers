@@ -1,0 +1,32 @@
+# رؤوس HTTP لكل ملفات الموقع على Cloudflare.
+
+# ملفات البناء أسماؤها فيها hash، فتتخزن عند الزائر سنة كاملة
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# الخطوط والصور والخلفيات نادراً ما تتغير
+/fonts/*
+  Cache-Control: public, max-age=2592000
+/fractal/*
+  Cache-Control: public, max-age=2592000
+/images/*
+  Cache-Control: public, max-age=604800
+
+# حماية أساسية لكل الصفحات
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# لوحة الكتابة وصفحات الإطار/التجربة مش لجوجل
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+
+/about-ahmed/*
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'self'
+
+/lab
+  X-Robots-Tag: noindex, nofollow

@@ -1,0 +1,985 @@
+/* ══════════════════════════════════════════════════════════════════════
+   QASSIMZ THEME ADAPTER — صفحة «عن أحمد»
+   - يطبّق ثيمات قاسمز الثلاثة (green | red | gold)
+   - يعتمد خطوط ثمانية الثلاثة (Display / Text / Sans) بكل أوزانها وبأبعاد عربية دقيقة
+   - يمنع تماماً أي تمطيط (stretch) في الصور أو النصوص
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root,
+html[data-qz-theme='green'] {
+  color-scheme: dark;
+
+  --qz-ink: #051f20;
+  --qz-deep: #0b2b26;
+  --qz-forest: #163832;
+  --qz-moss: #235347;
+  --qz-sage: #8eb69b;
+  --qz-mint: #daf1de;
+  --qz-x7: #eef8f0;
+  --qz-accent: #8ef0d2;
+  --qz-accent-soft: #5ec9a8;
+
+  --color--black: #031415;
+  --color--dark-green: #051f20;
+  --color--dark-green-tint-1: #0b2b26;
+  --color--dark-green-tint-2: #235347;
+  --color--lime: #8ef0d2;
+  --color--lime-off: #5ec9a8;
+  --color--lime-zero: #8ef0d200;
+  --color--white: #eef8f0;
+  --color--cream: #e1f2e6;
+  --color--green-light: #daf1de;
+  --color--green-off-white-1: #c2e2cc;
+  --color--green-off-white-2: #8eb69b;
+  --color--grey-1: #daf1de;
+  --color--grey-2: #8eb69b;
+  --color--grey-on-track: #8eb69b;
+  --color--orange: #8ef0d2;
+
+  --qz-rive-accent-filter: hue-rotate(92deg) saturate(0.86) brightness(1.06);
+  --qz-rive-muted-filter: hue-rotate(84deg) saturate(0.55) brightness(1.04);
+}
+
+html[data-qz-theme='red'] {
+  color-scheme: dark;
+
+  --qz-ink: #1a0a07;
+  --qz-deep: #261009;
+  --qz-forest: #3b160c;
+  --qz-moss: #8a2a12;
+  --qz-sage: #f2a65a;
+  --qz-mint: #ffe7c2;
+  --qz-x7: #fff4e3;
+  --qz-accent: #ffa046;
+  --qz-accent-soft: #f2672b;
+
+  --color--black: #120604;
+  --color--dark-green: #1a0a07;
+  --color--dark-green-tint-1: #261009;
+  --color--dark-green-tint-2: #8a2a12;
+  --color--lime: #ffa046;
+  --color--lime-off: #f2672b;
+  --color--lime-zero: #ffa04600;
+  --color--white: #fff4e3;
+  --color--cream: #fbead2;
+  --color--green-light: #ffe7c2;
+  --color--green-off-white-1: #f3ce9d;
+  --color--green-off-white-2: #f2a65a;
+  --color--grey-1: #ffe7c2;
+  --color--grey-2: #f2a65a;
+  --color--grey-on-track: #e2ac72;
+  --color--orange: #f2672b;
+
+  --qz-rive-accent-filter: hue-rotate(-46deg) saturate(1.18) brightness(1.02);
+  --qz-rive-muted-filter: hue-rotate(-42deg) saturate(0.95) brightness(1.02);
+}
+
+html[data-qz-theme='gold'] {
+  color-scheme: dark;
+
+  --qz-ink: #1a1408;
+  --qz-deep: #2a1f0e;
+  --qz-forest: #3d2e14;
+  --qz-moss: #8a6d3b;
+  --qz-sage: #c9a54e;
+  --color--white: #fff8e8;
+  --qz-mint: #f5e6c0;
+  --qz-x7: #fff8e8;
+  --qz-accent: #e8c96a;
+  --qz-accent-soft: #c9a54e;
+
+  --color--black: #0e0b04;
+  --color--dark-green: #1a1408;
+  --color--dark-green-tint-1: #2a1f0e;
+  --color--dark-green-tint-2: #8a6d3b;
+  --color--lime: #e8c96a;
+  --color--lime-off: #c9a54e;
+  --color--lime-zero: #e8c96a00;
+  --color--cream: #f7ebd0;
+  --color--green-light: #f5e6c0;
+  --color--green-off-white-1: #e4ce99;
+  --color--green-off-white-2: #c9a54e;
+  --color--grey-1: #f5e6c0;
+  --color--grey-2: #c9a54e;
+  --color--grey-on-track: #d4b76a;
+  --color--orange: #c9a54e;
+
+  --qz-rive-accent-filter: hue-rotate(-26deg) saturate(0.76) brightness(0.98);
+  --qz-rive-muted-filter: hue-rotate(-24deg) saturate(0.62) brightness(1);
+}
+
+/* ── خطوط ثمانية الثلاثة بكل أوزانها (Display / Text / Sans) ── */
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Display';
+  src: url('../../fonts/thmanyahserifdisplay/woff2/thmanyahserifdisplay-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Text';
+  src: url('../../fonts/thmanyahseriftext/woff2/thmanyahseriftext-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('../../fonts/thmanyahsans/woff2/thmanyahsans-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* خلفية الصفحة الأساسية: تبقى html شفافة ليبقى WebGL (.gl-wrap) مرئياً */
+html {
+  background-color: transparent !important;
+}
+
+body {
+  background-color: var(--color--dark-green);
+  color: var(--color--white);
+  font-family: 'Thmanyah Sans', system-ui, -apple-system, sans-serif !important;
+  font-variation-settings: normal !important;
+  font-stretch: normal !important;
+  letter-spacing: 0 !important;
+  text-rendering: optimizeLegibility;
+}
+
+html.qz-theme-switching,
+html.qz-theme-switching body,
+html.qz-theme-switching .transition-w,
+html.qz-theme-switching .scroll-indicator-bar {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease,
+    filter 0.45s ease;
+}
+
+/* إخفاء شريط التنقل الداخلي حتى لا يتداخل مع شريط قاسمز الزجاجي الرئيسي */
+.nav {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* شاشة التحميل والانتقال المبدئية بشعار قاسمز المتحرك — ستارة صلبة كاملة + حركة متكررة لكل قطعة + فتح بزوم دائري من المنتصف */
+.transition-w {
+  background-color: transparent !important;
+  overflow: hidden;
+}
+
+.transition-rive {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qz-loader-curtain {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color--lime);
+  pointer-events: none;
+}
+
+.qz-loader-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(11rem, 22vw, 17.5rem);
+  color: var(--color--dark-green);
+  transform: translate3d(0, -1.6rem, 0) scale(1);
+  opacity: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.qz-loader-logo {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.qz-loader-logo .qz-lp {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* حركة متتالية واضحة ومتكررة لكل قطعة من شعار قاسمز (60fps بدون وميض أبيض) */
+.transition-w.qz-tr-initial .qz-lp-qaf,
+.transition-w.qz-tr-out .qz-lp-qaf {
+  animation: qzStrokeRight 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-body,
+.transition-w.qz-tr-out .qz-lp-body {
+  animation: qzStrokeUp 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.1s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-bar,
+.transition-w.qz-tr-out .qz-lp-bar {
+  animation: qzStrokeLeft 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.18s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-zdot,
+.transition-w.qz-tr-out .qz-lp-zdot {
+  animation: qzStrokePop 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.24s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-qdots,
+.transition-w.qz-tr-out .qz-lp-qdots {
+  animation: qzStrokePop 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.3s infinite;
+}
+
+.transition-w.qz-tr-initial .qz-lp-qtop,
+.transition-w.qz-tr-out .qz-lp-qtop {
+  animation: qzStrokeRight 1.8s cubic-bezier(0.65, 0.05, 0, 1) 0.36s infinite;
+}
+
+@keyframes qzStrokeRight {
+  0%,
+  5% {
+    opacity: 0;
+    transform: translate3d(55px, -24px, 0) scale(0.86);
+  }
+  26%,
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-32px, 16px, 0) scale(0.9);
+  }
+}
+
+@keyframes qzStrokeUp {
+  0%,
+  5% {
+    opacity: 0;
+    transform: translate3d(0, 58px, 0) scale(0.9);
+  }
+  28%,
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -32px, 0) scale(0.93);
+  }
+}
+
+@keyframes qzStrokeLeft {
+  0%,
+  5% {
+    opacity: 0;
+    transform: translate3d(-60px, 22px, 0) scale(0.86);
+  }
+  28%,
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate3d(34px, -16px, 0) scale(0.9);
+  }
+}
+
+@keyframes qzStrokePop {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translate3d(0, -38px, 0) scale(0.45);
+  }
+  30%,
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.55);
+  }
+}
+
+.transition-w .btn-w[data-theme='lime'] {
+  background-color: color-mix(in srgb, var(--color--dark-green) 14%, var(--color--lime));
+  color: var(--color--dark-green);
+  border: 1px solid color-mix(in srgb, var(--color--dark-green) 18%, transparent);
+}
+
+.transition-w .btn-w[data-theme='lime']:hover {
+  background-color: color-mix(in srgb, var(--color--dark-green) 22%, var(--color--lime));
+}
+
+.home-hero-next-race-w {
+  color: var(--color--green-off-white-2);
+}
+
+.home-hero-next-race-line {
+  background-color: var(--color--dark-green-tint-2);
+}
+
+.scroll-indicator-bar {
+  background-color: var(--color--lime);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ضبط أبعاد الخطوط العربية (الثلاثة إصدارات من ثمانية) بلا أي تمطيط أو قص
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* إلغاء أي ضغط/تمطيط أفقي أو تباعد حروف سالب موروث من الخطوط اللاتينية */
+h1,
+h2,
+h3,
+h4,
+p,
+span,
+a,
+div {
+  font-variation-settings: normal !important;
+  font-stretch: normal !important;
+  letter-spacing: 0 !important;
+}
+
+/* 1. ثمانية ديسبلاي (Thmanyah Display) — العناوين الكبرى والاقتباسات */
+.text-impact-lg-mona,
+.text-impact-lg-brier,
+.text-impact-reg-mona,
+.text-impact-reg-brier,
+.text-impact-sm-mona,
+.text-impact-sm-brier,
+.text-title-lg-mona,
+.text-title-lg-brier,
+.span-font-brier,
+.font-brier,
+.text-cta-short-intro,
+.horizontal-item-text {
+  font-family: 'Thmanyah Display', 'Thmanyah Text', serif !important;
+  text-transform: none !important;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+.text-impact-lg-mona {
+  font-weight: 900 !important;
+  font-size: clamp(2.4rem, 5.2vw, 5rem) !important;
+  line-height: 1.32 !important;
+}
+
+.text-impact-lg-mona.reduce,
+.text-impact-lg-brier {
+  font-weight: 900 !important;
+  font-size: clamp(2.2rem, 4.8vw, 4.6rem) !important;
+  line-height: 1.3 !important;
+}
+
+.text-impact-reg-mona,
+.text-impact-reg-brier {
+  font-weight: 700 !important;
+  font-size: clamp(1.9rem, 3.8vw, 3.6rem) !important;
+  line-height: 1.34 !important;
+}
+
+.text-impact-sm-mona,
+.text-impact-sm-brier {
+  font-weight: 700 !important;
+  font-size: clamp(1.65rem, 3.1vw, 3.1rem) !important;
+  line-height: 1.38 !important;
+}
+
+.text-title-lg-mona,
+.text-title-lg-brier {
+  font-weight: 700 !important;
+  font-size: clamp(2rem, 3.9vw, 3.9rem) !important;
+  line-height: 1.32 !important;
+}
+
+.text-cta-short-intro {
+  font-weight: 700 !important;
+  font-size: clamp(1.35rem, 2.2vw, 2rem) !important;
+  line-height: 1.45 !important;
+}
+
+.horizontal-item-text {
+  font-weight: 700 !important;
+  line-height: 1.38 !important;
+}
+
+/* 2. ثمانية تكست (Thmanyah Text) — الفقرات التحريرية والنصوص المقروءة */
+.text-body-reg-mona,
+.text-body-lg-mona,
+.text-body-lg-brier,
+.g-text-para-w p,
+.title-para-w p,
+.otot-home-p-w p {
+  font-family: 'Thmanyah Text', 'Thmanyah Sans', serif !important;
+  text-transform: none !important;
+  font-weight: 400 !important;
+}
+
+.text-body-reg-mona {
+  font-size: clamp(1.05rem, 1.25vw, 1.28rem) !important;
+  line-height: 1.78 !important;
+}
+
+.text-body-lg-mona,
+.text-body-lg-brier {
+  font-size: clamp(1.35rem, 2.1vw, 2rem) !important;
+  line-height: 1.58 !important;
+  font-weight: 500 !important;
+}
+
+/* 3. ثمانية سانس (Thmanyah Sans) — الأزرار والشارات والعناوين المصغّرة والتواريخ */
+.text-eyebrow,
+.btn-text,
+.text-title-small-label,
+.footer-legal-links-w,
+.footer-links-col a {
+  font-family: 'Thmanyah Sans', system-ui, sans-serif !important;
+  text-transform: none !important;
+}
+
+.text-eyebrow {
+  font-weight: 700 !important;
+  font-size: 0.78rem !important;
+  line-height: 1.4 !important;
+}
+
+.text-eyebrow.large {
+  font-weight: 700 !important;
+  font-size: 1.05rem !important;
+  line-height: 1.4 !important;
+}
+
+.btn-text {
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.text-title-small-label {
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+}
+
+.text-title-small-label.bold {
+  font-weight: 700 !important;
+}
+
+/* ضبط اتجاه RTL الصحيح لجميع الكتل العربية (بما فيها علامات الترقيم مثل النقطة في الفوتر) */
+.text-body-reg-mona,
+.text-body-lg-mona,
+.text-impact-lg-mona,
+.text-impact-reg-mona,
+.text-impact-sm-mona,
+.text-title-lg-mona,
+.text-cta-short-intro,
+.horizontal-item-text,
+.g-text-para-w,
+.title-para-w,
+.title-headline-w,
+.otot-home-p-w,
+.otot-home-layout,
+.footer-statement-w,
+.footer-statement-layout,
+.footer-links-col,
+.footer-legal-links-w,
+.callout-socials-layout,
+.helmet-grid-item-text-w,
+.home-hero-next-race-w {
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+/* منع قص الحروف العربية (الألف واللام والنقاط السفلية) أثناء حركات split-text */
+.callout-socials-layout h2.split-flex {
+  gap: 0.3em;
+  line-height: 1.48 !important;
+  overflow: visible !important;
+}
+
+.callout-socials-layout h2.split-flex > span,
+.callout-socials-layout .line,
+.callout-socials-layout .line > div,
+.footer-statement-layout .line,
+.title-headline-w .line {
+  padding-block: 0.14em;
+  overflow: visible !important;
+}
+
+.helmet-grid-item-text-w {
+  gap: 0.5rem;
+}
+
+.home-marquee .text-eyebrow {
+  color: var(--color--dark-green) !important;
+  opacity: 0.85;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   منع التمطيط (ZERO STRETCH) في جميع الصور الأصلية والتوقيع
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* صور البروفايل المتقابلة (4.png و 3.png بأبعادها الأصلية 940x2000 بدون أي قص أو تمطيط) */
+.otot-home-img-w.is-1,
+.otot-home-img-w.is-2 {
+  aspect-ratio: 940 / 2000 !important;
+  width: auto !important;
+}
+
+.otot-home-img {
+  object-fit: contain !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.otot-home-img-w.is-1 .otot-home-img {
+  object-position: left bottom !important;
+}
+
+.otot-home-img-w.is-2 .otot-home-img {
+  object-position: right bottom !important;
+}
+
+/* صورة الفوتر الأخيرة (1.png بدون كاب بأبعادها الأصلية 2000x1493 — مرفوعة للأعلى بدون أي تمطيط أو تداخل مع العنوان) */
+.footer-bg-img {
+  aspect-ratio: 2000 / 1493 !important;
+  width: auto !important;
+  height: 41rem !important;
+  max-width: min(94vw, 58rem) !important;
+  bottom: 0 !important;
+  object-fit: contain !important;
+  object-position: bottom center !important;
+}
+
+/* ضبط مسافة عنوان الفوتر بين التوقيع العلوي ورأس البورتريه بتوازن مريح */
+.footer-statement-w {
+  top: 9.75rem !important;
+}
+
+.footer-rive-w {
+  top: -6rem !important;
+}
+
+/* ضبط نص الحقوق المحفوظة بمقاس نظيف داخل الحافة السفلية بدون تداخل مع القصّة المائلة */
+.footer-legal-links-w {
+  align-items: center;
+  bottom: 0.15rem !important;
+  padding-inline: 0.25rem;
+}
+
+.footer-legal-links-w .text-title-small-label {
+  font-size: 0.68rem !important;
+  line-height: 1.25 !important;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 991px) {
+  .footer-statement-w {
+    top: 7.5rem !important;
+  }
+  .footer-rive-w {
+    top: -4.4rem !important;
+  }
+  .footer-bg-img {
+    height: 31rem !important;
+    bottom: 0 !important;
+  }
+  .footer-legal-links-w .text-title-small-label {
+    font-size: 0.78rem !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .footer-statement-w {
+    top: auto !important;
+  }
+  .footer-rive-w {
+    top: -4.2rem !important;
+  }
+  .footer-bg-img {
+    height: 24rem !important;
+    bottom: 0 !important;
+  }
+}
+
+/* توقيع «أحمد» المتحرك مع السكرول (في منتصف الصورة تماماً وبحجم أوضح) وفي الفوتر */
+.marquee-gl-rive-target .marquee-gl-rive-w {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-rive-w {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qz-sig-draw {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--color--lime);
+  overflow: visible;
+}
+
+.qz-sig-draw.is-footer-sig {
+  max-width: 12.5rem;
+  max-height: 4.8rem;
+  margin-inline: auto;
+}
+
+.qz-sig-draw.is-scroll-sig {
+  width: min(86vw, 48rem) !important;
+  max-height: 22rem !important;
+  margin-inline: auto;
+  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.38));
+}
+
+.footer-rive-w img.is-footer-rive,
+img[src*='qz-signature.svg'] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  object-fit: contain !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: 4.8rem;
+  margin-inline: auto;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   حركة تمرير النصوص العربية للروابط والأزرار بدون أي خطوط أو قص سفلي/علوي
+   ══════════════════════════════════════════════════════════════════════ */
+[split-text].btn-text,
+.btn-text {
+  text-shadow: none !important;
+  text-decoration: none !important;
+}
+
+.text-clip-w {
+  -webkit-clip-path: none !important;
+  clip-path: none !important;
+  overflow: visible !important;
+}
+
+.text-link-w,
+.btn-w {
+  text-decoration: none !important;
+}
+
+.qz-roll {
+  display: inline-grid;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1.45;
+  padding-block: 0.06em;
+  vertical-align: middle;
+}
+
+.qz-roll-a,
+.qz-roll-b {
+  grid-area: 1 / 1;
+  display: block;
+  will-change: transform;
+  transition:
+    transform 0.44s cubic-bezier(0.65, 0.05, 0, 1),
+    color 0.3s ease;
+}
+
+.qz-roll-b {
+  transform: translateY(125%);
+  color: var(--color--lime);
+}
+
+.btn-w[data-theme='lime'] .qz-roll-b,
+[data-theme='lime'] .qz-roll-b {
+  color: currentColor;
+}
+
+[data-anim='text-hover']:hover .qz-roll-a,
+[data-anim='text-hover']:focus-visible .qz-roll-a {
+  transform: translateY(-125%);
+}
+
+[data-anim='text-hover']:hover .qz-roll-b,
+[data-anim='text-hover']:focus-visible .qz-roll-b {
+  transform: translateY(0%);
+}
+
+/* إخفاء أي خطوط/فواصل علوية أو سفلية غير مرغوبة */
+.scroll-indicator-w,
+.scroll-indicator-bar,
+.home-hero-next-race-w,
+canvas[data-rive-artboard='phrase_on'],
+canvas[data-rive-artboard='collabs'],
+canvas[data-rive-artboard='off-icons'],
+canvas[data-rive-file='signature'],
+.otot-home-text-rive,
+.callout-socials-rive-w {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   بطاقات الأيقونات الجاهزة المؤقتة (لحين إرسال الصور الإضافية)
+   ══════════════════════════════════════════════════════════════════════ */
+.qz-icon-card {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color--dark-green-tint-1);
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--color--lime) 18%, transparent);
+  color: var(--color--lime);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.qz-icon-card svg {
+  width: clamp(2.5rem, 30%, 5.25rem);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
+.qz-icon-card.is-reveal {
+  background-color: var(--color--dark-green-tint-2);
+  color: var(--color--white);
+  border-color: color-mix(in srgb, var(--color--lime) 45%, transparent);
+}
+
+.qz-icon-card.is-banner {
+  min-height: 100%;
+  border-radius: 0;
+  border-inline: none;
+}
+
+.qz-icon-card.is-banner svg {
+  width: clamp(4rem, 12vw, 7rem);
+}
+
+.helmet-grid-item-reveal-img {
+  background-image: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   شريط العلامات المتحركة (Facebook, YouTube, X, Instagram) — لوجو + إنجليزي فقط
+   ══════════════════════════════════════════════════════════════════════ */
+.qz-social-badge {
+  direction: ltr;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 2.625rem;
+  width: auto !important;
+  padding-inline: 0.25rem;
+  color: var(--color--lime);
+  font-family: 'Thmanyah Sans', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+}
+
+.qz-social-badge svg {
+  width: 1.7rem !important;
+  height: 1.7rem !important;
+  flex: none;
+  display: block;
+}
+
+.home-collab-marquee-svg.qz-social-badge {
+  height: 3.2rem;
+  font-size: 1.25rem;
+  color: var(--color--dark-green);
+}
+
+.home-collab-marquee-svg.qz-social-badge svg {
+  width: 2.1rem !important;
+  height: 2.1rem !important;
+}
+
+.is-safari .footer-marquee-svg.qz-social-badge,
+.is-iphone .footer-marquee-svg.qz-social-badge,
+.is-safari .home-collab-marquee-svg.qz-social-badge,
+.is-iphone .home-collab-marquee-svg.qz-social-badge {
+  width: auto !important;
+}
+
+/* إعادة تلوين عناصر Rive والـ SVG الثابتة لتتبع الثيم النشط */
+canvas[data-rive-primary],
+canvas[data-rive-ln4],
+canvas[data-rive-file='btn-ui'],
+.is-home-marquee-sig-img,
+.home-hero-tablet-text-w img,
+img[src*='qz-signature.svg'],
+img[src*='qz-mark.svg'],
+img[src*='qz-wordmark.svg'],
+img[src*='footer-pattern.svg'] {
+  filter: var(--qz-rive-accent-filter);
+  transition: filter 0.45s ease;
+}
+
+svg [fill='#D2FF00'],
+svg [fill='#d2ff00'] {
+  fill: var(--color--lime) !important;
+}
+
+svg [stroke='#D2FF00'],
+svg [stroke='#d2ff00'] {
+  stroke: var(--color--lime) !important;
+}
+
+canvas[data-rive-file='reef'],
+canvas[data-rive-file='circuits'] {
+  filter: var(--qz-rive-muted-filter);
+  transition: filter 0.45s ease;
+}
+
+[data-theme='lime'] {
+  background-color: var(--color--lime);
+  color: var(--color--black);
+}
+
+.footer-bg-gradient {
+  background-image: radial-gradient(
+    circle farthest-corner at 50% -190%,
+    var(--color--lime-zero) 68%,
+    var(--color--lime) 83%
+  );
+}
+
+@media (forced-colors: active) {
+  .scroll-indicator-bar {
+    background-color: Highlight;
+  }
+  .btn-w {
+    border: 1px solid ButtonText;
+  }
+  :where(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.qz-theme-switching,
+  html.qz-theme-switching body,
+  html.qz-theme-switching .transition-w,
+  html.qz-theme-switching .scroll-indicator-bar,
+  .qz-loader-curtain,
+  .qz-loader-stage {
+    transition-duration: 0.01ms !important;
+  }
+  .qz-loader-logo .qz-lp,
+  .qz-loader-sheen {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

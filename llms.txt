@@ -1,0 +1,28 @@
+# قاسمز — Qassimz
+
+> قاسمز (Qassimz) منصة عربية لأحمد قاسم عن الأفلام والوثائقيات والمراجعات والمقالات والحكايات، على https://qassimz.com/ — مساحة للصورة، والحكاية التي وراءها.
+
+## أهم الصفحات
+
+- [الرئيسية](https://qassimz.com/)
+- [الفيديوهات](https://qassimz.com/videos)
+- [الفِردِكت — أفلام](https://qassimz.com/verdict/movies)
+- [الفِردِكت — مسلسلات](https://qassimz.com/verdict/series)
+- [أرشيف الحكايات](https://qassimz.com/stories)
+- [المقالات](https://qassimz.com/articles)
+- [الأفكار](https://qassimz.com/ideas)
+- [ON AIR](https://qassimz.com/masaha/on-air)
+- [الكتب](https://qassimz.com/masaha/books)
+
+## مقالات
+
+- [عمارة الصمت](https://qassimz.com/articles/architecture-of-silence)
+- [سينما الحارة الخلفية](https://qassimz.com/articles/backstreet-cinema)
+- [المقال الأول](https://qassimz.com/articles/first-article)
+- [فلسفة اللقطة الطويلة](https://qassimz.com/articles/long-take-philosophy)
+- [ذاكرة نيون](https://qassimz.com/articles/neon-memory)
+- [أركيولوجيا الورق](https://qassimz.com/articles/paper-archaeology)
+
+## ملحوظة
+
+- عند الاقتباس، اذكر «قاسمز» مع رابط الصفحة المستخدمة.
