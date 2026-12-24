@@ -1,12 +1,12 @@
 import { Fragment } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 
-/* ══ نظام الحركة ══════════════════════════════════════════════════
+/* ══ نظام الحركة ══════════════════════════════════════════════════════
    قاعدة واحدة لكل الموقع (من مبادئ Apple للحركة السلسة):
    - نوابض متخامدة تماماً (bounce 0) للظهور والانتقالات — مفيش ارتداد
      في حاجة ماحدش رماها.
-   - الظهور «تجسّد» مش مجرد fade: شفافية + إزاحة بسيطة + blur بيروح،
-     فالعنصر بيبان كأنه مادة زجاج بتوصل.
+   - الظهور «تجسّد» مش مجرد fade: شفافية + إزاحة بسيطة + blur خفيف
+     (قللنا شدة الـ blur لتحسين الأداء على الموبايل دون فقدان الإحساس).
    - مع prefers-reduced-motion كل ده بيبقى cross-fade قصير بس. */
 
 export const EASE = [0.22, 1, 0.36, 1]
@@ -21,10 +21,10 @@ export function Reveal({ as = 'div', delay = 0, y = 22, className = '', children
   return (
     <Tag
       className={className}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y, filter: 'blur(8px)' }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y, filter: 'blur(4px)' }}
       whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
       viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{ duration: reduce ? 0.2 : 0.85, delay, ease: EASE }}
+      transition={{ duration: reduce ? 0.2 : 0.75, delay, ease: EASE }}
       {...rest}
     >
       {children}
@@ -56,10 +56,10 @@ export function StaggerItem({ as = 'div', className = '', children, ...rest }) {
     <Tag
       className={className}
       variants={{
-        hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 26, filter: 'blur(6px)' },
+        hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 22, filter: 'blur(3px)' },
         show: reduce
           ? { opacity: 1, transition: { duration: 0.2 } }
-          : { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: EASE }, transitionEnd: { filter: 'none' } },
+          : { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: EASE }, transitionEnd: { filter: 'none' } },
       }}
       {...rest}
     >
@@ -94,7 +94,7 @@ export function SplitTitle({ as = 'h1', text, className = '', delay = 0, stagger
                       opacity: 1,
                       transition: reduce
                         ? { duration: 0.2, delay }
-                        : { duration: 0.95, ease: EASE, delay: delay + i * stagger },
+                        : { duration: 0.85, ease: EASE, delay: delay + i * stagger },
                     },
                   }}
                 >
@@ -111,25 +111,25 @@ export function SplitTitle({ as = 'h1', text, className = '', delay = 0, stagger
   )
 }
 
-/* انتقال الصفحات: الصفحة القديمة بتنسحب لورا (blur + تصغير بسيط) والجديدة
+/* انتقال الصفحات: الصفحة القديمة بتنسحب لورا (blur خفيف + تصغير بسيط) والجديدة
    بتتجسّد من تحت. المشهد الحي في الخلفية بيغيّر مزاجه في نفس اللحظة. */
 export const pageVariants = {
-  initial: { opacity: 0, y: 14, scale: 0.994, filter: 'blur(5px)' },
+  initial: { opacity: 0, y: 12, scale: 0.995, filter: 'blur(3px)' },
   enter: {
     opacity: 1,
     y: 0,
     scale: 1,
     filter: 'blur(0px)',
-    transition: { duration: 0.4, ease: EASE },
+    transition: { duration: 0.38, ease: EASE },
     /* إعادة filter و transform إلى none بعد الدخول لضمان ثبات العناصر fixed و sticky */
     transitionEnd: { filter: 'none', transform: 'none' },
   },
   exit: {
     opacity: 0,
-    y: -8,
-    scale: 0.996,
-    filter: 'blur(4px)',
-    transition: { duration: 0.18, ease: [0.4, 0, 1, 1] },
+    y: -6,
+    scale: 0.997,
+    filter: 'blur(2px)',
+    transition: { duration: 0.16, ease: [0.4, 0, 1, 1] },
   },
 }
 
