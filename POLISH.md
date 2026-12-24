@@ -8,4 +8,10 @@
 - Bug fixes
 
 ## Status
-Started. Keeping all existing content, features, and motion intent.
+- Branch created: `polish-v1`
+- First improvement: motion system performance (lighter blur, slightly faster timings while keeping the same materialization feel and reduced-motion support).
+
+## Next
+- Continue with more targeted cleanups and performance wins.
+- Review images and large assets.
+- Check for unused imports / dead experimental code.
