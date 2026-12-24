@@ -9,43 +9,48 @@
 
 ## Progress
 
-### 1. Animation Performance ✅
-- `src/components/motion/Motion.jsx`: lighter blur + better timings.
-- `src/pages/Home.jsx`: 
-  - Rise: blur 10px → 5px
-  - Hero: blur 14px → 6px
-  - Latest cards: blur 8px → 4px / exit 6px → 3px
-- Same visual language + reduced-motion support preserved.
+### 1. Animation Performance ✅ (ongoing)
+**Done:**
+- `src/components/motion/Motion.jsx`: lighter blur (4px/3px) + better timings.
+- `src/pages/Home.jsx`: Rise 5px, Hero 6px, cards 4px.
+
+**Remaining blur usages (recommended to lighten):**
+- `src/pages/Videos.jsx`: blur(8px) on cards
+- `src/components/ai/AiHost.jsx`: blur(8px)/blur(6px)
+- `src/pages/Stories.jsx`: blur(6px)
+- `src/components/ai/FloatingHost.jsx`: blur(4px)/blur(3px) — already light
+- `src/components/ui/GlassSwitch.jsx`: blur(3px) — already light
+- `src/components/nav/GlassNav.jsx`: blur(4px) — already light
+- Lab / experimental pages (HomeLab, liquid-glass) — lower priority
+
+**Motion Engine Recommendations:**
+1. Prefer shared components from `Motion.jsx` (Reveal, Stagger, StaggerItem) over local duplicates.
+2. Keep blur ≤ 6px for element filters on mobile.
+3. Always include `transitionEnd: { filter: 'none' }` after blur animations to avoid permanent compositing cost.
+4. Respect `prefers-reduced-motion` (already done in most places).
 
 ### 2. Experimental / Lab Pages 📝
-- `/lab` and `/lab/nav` are experimental (Liquid Glass UI).
-- Not in main navigation or sitemap.
-- Recommendation: keep for design exploration or isolate from production builds.
+- `/lab` and `/lab/nav` are experimental.
+- Not linked in main nav or sitemap.
+- Safe to keep or gate behind a flag.
 
-### 3. Organization & Motion Engine 📝
-Current state:
-- Dual systems: `src/ed/` (EffectDraft - used for main routes) + regular pages.
-- Central motion system in `Motion.jsx` (Reveal, Stagger, SplitTitle, pageVariants).
-- Local motion helpers (e.g. Rise in Home.jsx).
-- Large CSS files (`ed-base.css`, `ed-qz.css`).
-
-Recommendations for a cleaner motion engine:
-1. Prefer the shared `Motion.jsx` components over local duplicates where possible.
-2. Add more spring presets if needed (already has SPRING, SPRING_NAV, SPRING_SOFT).
-3. Consider extracting common layout patterns (section wrappers, heading styles) into reusable components.
-4. Gradually reduce reliance on heavy `filter: blur()` in favor of opacity + transform where the feel allows.
+### 3. Organization 📝
+- Dual systems: `src/ed/` (main routes) + `src/pages/`.
+- Central motion system exists and is being used.
+- Large CSS files remain.
+- Liquid Glass library is intentionally unmodified.
 
 ### 4. Image Optimization 📝
-- Audit large assets in `public/about-ahmed/` (textures, fonts, WebGL files).
-- Prefer WebP/AVIF for photos.
-- Ensure lazy loading on below-fold images.
-- External YouTube thumbnails are fine.
+Recommendations:
+- Audit `public/about-ahmed/` (WebGL textures, fonts, basis transcoder).
+- Convert large photographic images to WebP/AVIF.
+- Ensure `loading="lazy"` on below-fold images.
+- YouTube thumbnails are external (no action needed).
 
 ### 5. Bug Fixes
-- No critical issues found in scans.
+- No critical issues found.
 
-## Next Steps
-- Optional: further unify motion helpers.
-- Image size audit.
-- CSS cleanup if desired.
-- Consider consolidating the dual page systems long-term.
+## Next Autonomous Steps
+- Lighten blur in Videos.jsx, AiHost.jsx, Stories.jsx (safe targeted edits).
+- Continue documenting.
+- Optional CSS / structure notes.
