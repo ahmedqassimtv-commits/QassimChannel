@@ -9,37 +9,33 @@
 
 ## Progress
 
-### 1. Animation Performance ✅
-- Updated `src/components/motion/Motion.jsx`:
-  - Reduced blur intensity (4px / 3px instead of 8px / 6px)
-  - Slightly faster timings
-  - Same visual feel + reduced-motion support
+### 1. Animation Performance ✅ (partial)
+- Updated `src/components/motion/Motion.jsx` (lighter blur + better timings).
+- Remaining heavy `filter: blur()` usages found in:
+  - `src/pages/Home.jsx` (blur(14px) on hero, blur(8px) on cards)
+  - `src/ed/ed-qz.css` uses `backdrop-filter: blur(...)` (different, less expensive than element filter blur in many cases).
 
 ### 2. Experimental / Lab Pages 📝
-- `/lab` and `/lab/nav` are experimental (Liquid Glass UI lab + nav mode).
-- Not linked in navigation or sitemap.
-- Recommendation: keep for development, or move to a separate branch if not needed in production.
+- `/lab` and `/lab/nav` are experimental.
+- Not in main navigation or sitemap.
+- Safe to keep or isolate.
 
 ### 3. Organization 📝
-- Two parallel systems exist:
-  - `src/ed/` (EffectDraft) used for main routes (Home, Videos, Stories, Articles, OnAir, Books)
-  - Regular pages in `src/pages/`
-- Large Liquid Glass component library in `src/components/liquid-glass/` (copied, not modified).
-- Recommendation: gradually consolidate if the Ed system is the preferred direction.
+- Dual systems: `src/ed/` (active for main routes) + `src/pages/`.
+- Large CSS files: `ed-base.css` (~58KB), `ed-qz.css` (~67KB).
+- Liquid Glass library is copied and not meant to be modified.
 
 ### 4. Image Optimization 📝
-Recommendations for `public/` assets:
-- Convert large PNGs / textures to WebP or AVIF where possible.
-- Use responsive images (`srcset`) for hero and gallery images.
-- Lazy-load below-the-fold images (already partially done).
-- Compress WebGL textures and font files if not already optimized.
-- YouTube thumbnails are external (no local optimization needed).
+Recommendations:
+- Audit large assets in `public/about-ahmed/` (WebGL textures, fonts, basis transcoder).
+- Prefer WebP/AVIF for photographic images.
+- Ensure `loading="lazy"` on below-fold images (partially present).
+- External YouTube thumbs don't need local optimization.
 
 ### 5. Bug Fixes
-- No obvious TODO/FIXME found in quick scan.
-- Error boundary exists in App.jsx.
+- No critical issues found in scan.
 
-## Next Steps
-- Review large CSS files (`ed-base.css`, `ed-qz.css`) for unused rules.
-- Audit public/ images sizes.
-- Consider removing or isolating lab routes for production builds.
+## Next Safe Steps
+- Optionally lighten remaining filter blur in Home.jsx (requires careful full-file edit).
+- Review CSS for unused rules if desired.
+- Image audit of public/ folder sizes.
