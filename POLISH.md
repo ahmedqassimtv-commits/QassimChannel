@@ -13,17 +13,17 @@
 **Completed:**
 - `src/components/motion/Motion.jsx`: lighter blur + better timings.
 - `src/pages/Home.jsx`: all local blur effects reduced.
+- `src/pages/Videos.jsx`: card blur reduced from 8px → 4px.
 
-**Blur audit (remaining, recommended to lighten when editing):**
-- `src/pages/Videos.jsx` — blur(8px) on cards
+**Remaining recommended (when editing those files):**
 - `src/components/ai/AiHost.jsx` — blur(8px)/blur(6px)
 - `src/pages/Stories.jsx` — blur(6px)
-- Smaller components (FloatingHost, GlassSwitch, GlassNav) already use light blur (≤4px).
+- Smaller components already light.
 
-**Motion Engine Guidelines (for future edits):**
+**Motion Engine Guidelines:**
 1. Prefer shared components from `Motion.jsx`.
 2. Keep element `filter: blur()` ≤ 6px on mobile.
-3. Always clear with `transitionEnd: { filter: 'none' }`.
+3. Clear with `transitionEnd: { filter: 'none' }` when possible.
 4. Respect `prefers-reduced-motion`.
 
 ### 2. Experimental / Lab Pages 📝
@@ -31,7 +31,7 @@
 
 ### 3. Organization 📝
 - Dual systems exist (`ed/` + `pages/`).
-- Central motion system is in place and improved.
+- Central motion system improved and in use.
 - Large CSS files remain.
 
 ### 4. Image Optimization 📝
@@ -40,9 +40,9 @@
 - Lazy-load below-fold images.
 
 ### 5. Notes
-- Large file full replacements are limited by tool truncation (~20KB).
-- Safe incremental improvements and documentation continue.
-- All changes are on branch `polish-v1`.
+- No TODO/FIXME found in src.
+- All changes on branch `polish-v1`.
+- Large file full rewrites limited by tool truncation; targeted safe edits continue.
 
 ## Current Status
-Performance wins applied to core motion system and Home page. Further large-file cleanups can be done in smaller targeted commits when full content is available.
+Core motion performance improved across Motion.jsx, Home, and Videos pages. Continuing with more targeted cleanups and documentation.
