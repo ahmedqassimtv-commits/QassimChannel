@@ -75,9 +75,9 @@ function Gallery({ items, onPick }) {
         }}
       >
         {items.map((it, i) => (
-          <figure key={i}>
+          <figure key={it.src || it.cap}>
             <div className="shot" role={onPick ? 'button' : undefined} tabIndex={onPick ? 0 : undefined} onClick={onPick ? () => onPick(i) : undefined} onKeyDown={onPick ? (e) => e.key === 'Enter' && onPick(i) : undefined} style={{ cursor: onPick ? 'pointer' : undefined }}>
-              <img src={it.src} alt={it.cap} loading="lazy" width="1440" height="810" />
+              <img src={it.src} alt={it.cap} loading="lazy" decoding="async" width="1440" height="810" />
             </div>
             <figcaption>{it.cap}</figcaption>
           </figure>
@@ -128,7 +128,7 @@ export function EdVideos({ shorts = false }) {
     <Page k="videos">
       <Phero kicker="الفيديوهات" title="حكايات بالصوت والصورة." lead="وثائقيات وحلقات تحليلية ولقطات قصيرة. دوس على أي حلقة وتشتغل هنا من غير ما تسيب الموقع.">
         <div className="row">
-          <button type="button" className="btn" onClick={() => cinema?.open?.(latest)} data-qz-silent>
+          <button type="button" className="btn" onClick={() => latest && cinema?.open?.(latest)} data-qz-silent>
             <Play className="icon" style={{ width: 16, height: 16, fill: 'currentColor' }} aria-hidden="true" />
             <Roll>شغّل آخر حلقة</Roll>
           </button>
@@ -233,7 +233,7 @@ function Reader({ i, setI }) {
         <button type="button" className="ed-reader-x" aria-label="إغلاق" onClick={() => setI(-1)}>
           <X aria-hidden="true" />
         </button>
-        <img src={sized(s.image, 1400, 900)} alt={s.title} />
+        <img src={sized(s.image, 1400, 900)} alt={s.title} loading="eager" decoding="async" />
         <div className="ed-reader-text">
           <p className="ed-reader-meta">
             {s.year} · {s.era} · {s.location}
@@ -269,7 +269,7 @@ export function EdArticles() {
           <div className="wrap">
             <div className="splash" style={{ marginTop: 0 }}>
               <div className="shot">
-                <img src={top.cover} alt={top.title} loading="lazy" width="1440" height="900" />
+                <img src={top.cover} alt={top.title} loading="lazy" decoding="async" width="1440" height="900" />
               </div>
               <div>
                 <p className="kicker reveal">
@@ -308,20 +308,20 @@ export function EdArticles() {
 
 /* ── مقال واحد ── */
 const slugOf = (t) => String(t).trim().replace(/\s+/g, '-')
+function ArticleH2({ children }) {
+  const text = String(Array.isArray(children) ? children.join('') : children)
+  return (
+    <h2 id={slugOf(text)} className="lg-h">
+      {children}
+    </h2>
+  )
+}
 export function EdArticle() {
   const { slug } = useParams()
   const a = useArticle(slug)
   const toc = useMemo(() => (a ? [...a.body.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim()) : []), [a])
   if (!a) return <NotFound />
   const others = ALL.filter((x) => x.kind === 'articles' && x.id !== a.slug).slice(0, 4)
-  const H2 = ({ children }) => {
-    const text = String(Array.isArray(children) ? children.join('') : children)
-    return (
-      <h2 id={slugOf(text)} className="lg-h">
-        {children}
-      </h2>
-    )
-  }
   return (
     <Page k="articles">
       <Phero
@@ -339,7 +339,7 @@ export function EdArticle() {
       <section>
         <div className="wrap">
           <div className="shot">
-            <img src={a.cover} alt={a.title} width="1440" height="810" />
+            <img src={a.cover} alt={a.title} width="1440" height="810" loading="eager" decoding="async" />
           </div>
         </div>
       </section>
@@ -359,7 +359,7 @@ export function EdArticle() {
             <span />
           )}
           <article className="lg-body ed-md">
-            <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h2: H2 }}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h2: ArticleH2 }}>
               {a.body}
             </ReactMarkdown>
           </article>
@@ -420,11 +420,12 @@ export function EdBooks() {
 /* ── أون إير ── */
 export function EdOnAir() {
   const cinema = useCinema()
+  const latest = videos.find((v) => v.type !== 'short') ?? videos[0]
   return (
     <Page k="onair">
       <Phero noise accent="#F3743F" kicker="أون إير" title="على الهوا، كل يوم." lead="مساحة بتلمّ منشورات قاسم اليومية ومقتطفاته وآخر الحلقات، وبتتحدّث كل ما حاجة جديدة تطلع على الهوا.">
         <div className="row">
-          <button type="button" className="btn" onClick={() => cinema?.open?.(videos[0])} data-qz-silent>
+          <button type="button" className="btn" onClick={() => latest && cinema?.open?.(latest)} data-qz-silent>
             <Roll>شغّل آخر حلقة</Roll>
           </button>
           <a className="btn ghost" href={YOUTUBE_CONFIG.channelUrl} target="_blank" rel="noreferrer">

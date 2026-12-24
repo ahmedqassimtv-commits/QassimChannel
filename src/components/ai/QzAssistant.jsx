@@ -133,6 +133,8 @@ function Panel({ onClose }) {
   const listRef = useRef(null)
   const inputRef = useRef(null)
   const stopRef = useRef(null)
+  const closeT = useRef(0)
+  const autoCloseT = useRef(0)
   const alive = useRef(true)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -142,6 +144,8 @@ function Panel({ onClose }) {
     return () => {
       alive.current = false
       stopRef.current?.()
+      clearTimeout(closeT.current)
+      clearTimeout(autoCloseT.current)
     }
   }, [])
 
@@ -150,7 +154,8 @@ function Panel({ onClose }) {
       stopRef.current?.()
       if (still) return onClose(refocus)
       setClosing(true)
-      setTimeout(() => onClose(refocus), 760)
+      clearTimeout(closeT.current)
+      closeT.current = setTimeout(() => onClose(refocus), 760)
     },
     [onClose, still],
   )
@@ -267,7 +272,10 @@ function Panel({ onClose }) {
     setBusy(false)
     reveal(id, r)
     // على الموبايل اللوح بيغطي الصفحة: بيقفل بعد ما يعمل اللي اتطلب
-    if (done.length && matchMedia('(max-width: 640px)').matches) setTimeout(() => alive.current && close(false), 2400)
+    if (done.length && matchMedia('(max-width: 640px)').matches) {
+      clearTimeout(autoCloseT.current)
+      autoCloseT.current = setTimeout(() => alive.current && close(false), 2400)
+    }
   }
 
   const fresh = () => {

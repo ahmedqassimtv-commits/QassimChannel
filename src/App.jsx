@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
@@ -10,8 +10,6 @@ import { EdArticle, EdArticles, EdBooks, EdOnAir, EdStories, EdVideos } from './
 import IdeasCastle from './pages/IdeasCastle.jsx'
 import './ed/ed-base.css'
 import './ed/ed-qz.css'
-import { useLabNav } from './components/liquid/labMode.js'
-import { buildSearchIndex } from './components/nav/searchIndex.js'
 import QzAssistant from './components/ai/QzAssistant.jsx'
 import Footer from './components/layout/Footer.jsx'
 import BackToTop from './components/ui/BackToTop.jsx'
@@ -23,35 +21,14 @@ import { playGlassTap } from './utils/glassSound.js'
 
 import { useRouteMeta } from './lib/seo.js'
 
-// استيراد مباشر للصفحات: كل الأقسام بتتحمّل مع أول زيارة، فالتنقّل بينها
-// فوري. (التقسيم لملفات منفصلة كان بيأخّر أول تنقّل على النت البطيء من 2 لـ 6-8 ثواني.)
-import Home from './pages/Home.jsx'
-import Videos from './pages/Videos.jsx'
 import Reviews from './pages/Reviews.jsx'
-import Stories from './pages/Stories.jsx'
-import Articles from './pages/Articles.jsx'
-import ArticleView from './pages/ArticleView.jsx'
-import OnAir from './pages/OnAir.jsx'
 import AboutAhmed from './pages/AboutAhmed.jsx'
-import Books from './pages/Books.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 // صفحة تجربة مكتبة Liquid Glass: بتتحمّل لوحدها بس لما حد يفتحها، فمش بتزوّد
 // حجم باقي الموقع ولا بتأثر على سرعة التنقّل.
 const LiquidLab = lazy(() => import('./pages/LiquidLab.jsx'))
 const LabNav = lazy(() => import('./pages/LabNav.jsx'))
-const HomeLab = lazy(() => import('./pages/HomeLab.jsx'))
-
-// الرئيسية: في وضع التجربة بتبقى الجديدة
-function HomeRoute() {
-  const lab = useLabNav()
-  if (!lab) return <Home />
-  return (
-    <Suspense fallback={<div className="min-h-dvh" aria-hidden="true" />}>
-      <HomeLab />
-    </Suspense>
-  )
-}
 
 class RouteErrorBoundary extends Component {
   constructor(props) {
