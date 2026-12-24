@@ -13,12 +13,12 @@
 **Completed:**
 - `src/components/motion/Motion.jsx`: lighter blur + better timings.
 - `src/pages/Home.jsx`: all local blur effects reduced.
-- `src/pages/Videos.jsx`: card blur reduced from 8px → 4px.
+- `src/pages/Videos.jsx`: card blur 8px → 4px.
+- `src/components/ai/AiHost.jsx`: panel blur 8px/6px → 4px/3px.
 
-**Remaining recommended (when editing those files):**
-- `src/components/ai/AiHost.jsx` — blur(8px)/blur(6px)
-- `src/pages/Stories.jsx` — blur(6px)
-- Smaller components already light.
+**Remaining (lower priority or already light):**
+- `src/pages/Stories.jsx` — blur(6px) on card transitions.
+- Smaller components (FloatingHost, GlassSwitch, GlassNav) already ≤4px.
 
 **Motion Engine Guidelines:**
 1. Prefer shared components from `Motion.jsx`.
@@ -31,13 +31,13 @@
 
 ### 3. Organization 📝
 - Dual systems exist (`ed/` + `pages/`).
-- Central motion system improved and in use.
+- Central motion system improved and actively used.
 - Large CSS files remain.
 
 ### 4. Image Optimization 📝
-- Audit `public/about-ahmed/` assets.
-- Prefer WebP/AVIF.
-- Lazy-load below-fold images.
+- Audit `public/about-ahmed/` assets (textures, fonts, WebGL).
+- Prefer WebP/AVIF for photos.
+- Ensure lazy loading on below-fold images.
 
 ### 5. Notes
 - No TODO/FIXME found in src.
@@ -45,4 +45,4 @@
 - Large file full rewrites limited by tool truncation; targeted safe edits continue.
 
 ## Current Status
-Core motion performance improved across Motion.jsx, Home, and Videos pages. Continuing with more targeted cleanups and documentation.
+Core animation performance improved across the main motion system, Home, Videos, and AiHost. Continuing targeted cleanups.
