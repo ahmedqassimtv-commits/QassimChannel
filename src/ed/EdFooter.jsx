@@ -54,8 +54,15 @@ export default function EdFooter() {
         }),
       { threshold: 0.4 },
     )
-    io.observe(el.querySelector('.qf-statement'))
-    return () => io.disconnect()
+    const statement = el.querySelector('.qf-statement')
+    io.observe(statement)
+    const fallback = setTimeout(() => {
+      statement?.querySelectorAll('.gsl').forEach((x) => x.classList.add('go'))
+    }, 900)
+    return () => {
+      io.disconnect()
+      clearTimeout(fallback)
+    }
   }, [])
 
   const items = [

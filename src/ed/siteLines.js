@@ -41,6 +41,7 @@ void main(){
 export function mountLines(cv, { tint = '#E8C96A', alpha = 0.16 } = {}) {
   const gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true })
   if (!gl) return () => {}
+  cv.parentElement?.classList.add('has-lines')
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const sh = (t, src) => {
     const s = gl.createShader(t)
@@ -53,7 +54,10 @@ export function mountLines(cv, { tint = '#E8C96A', alpha = 0.16 } = {}) {
   gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS))
   gl.bindAttribLocation(pg, 0, 'p')
   gl.linkProgram(pg)
-  if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) return () => {}
+  if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) {
+    cv.parentElement?.classList.remove('has-lines')
+    return () => {}
+  }
   gl.useProgram(pg)
   const U = Object.fromEntries(['res', 'time', 'tint', 'alpha'].map((n) => [n, gl.getUniformLocation(pg, n)]))
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
@@ -109,5 +113,6 @@ export function mountLines(cv, { tint = '#E8C96A', alpha = 0.16 } = {}) {
     removeEventListener('resize', onResize)
     document.removeEventListener('visibilitychange', onVis)
     gl.getExtension('WEBGL_lose_context')?.loseContext()
+    cv.parentElement?.classList.remove('has-lines')
   }
 }

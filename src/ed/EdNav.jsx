@@ -33,8 +33,8 @@ const ART = {
   ahmed: null,
 }
 
-const LINKS = ['videos', 'verdict', 'stories', 'articles', 'ideas', 'onair'].map((k) => SK[k])
-const MOBILE = [...LINKS, SK.books, SK.ahmed]
+const LINKS = ['videos', 'verdict', 'stories', 'articles', 'ideas', 'onair', 'books', 'ahmed'].map((k) => SK[k])
+const MOBILE = LINKS
 const CLOSE_MS = 1480
 
 const activeKey = (p) => {
@@ -238,7 +238,7 @@ export default function EdNav() {
             </span>
             <i className="lg-blade" aria-hidden="true" />
           </a>
-          {look.drawer && SK[cur] && (
+          {look.drawer && SK[cur] && cur !== 'ahmed' && (
             <p className="nav-crumb" aria-hidden="true">
               <b>{SK[cur].n}</b>
               <span>{SK[cur].d}</span>

@@ -229,7 +229,7 @@
         } catch (_) {
           len = 220
         }
-        if (reduced) {
+        if (reduced && svg.getAttribute('data-qz-sig') !== 'scroll') {
           p.style.strokeDasharray = 'none'
           p.style.strokeDashoffset = '0'
         } else {
@@ -238,13 +238,15 @@
         }
         return { el: p, len: len }
       })
-
-      if (reduced) return
+      svg.classList.add('is-ready')
 
       var mode = svg.getAttribute('data-qz-sig')
       if (mode === 'scroll') {
-        scrollSigs.push({ svg: svg, meta: meta })
-      } else if (mode === 'play') {
+        scrollSigs.push({ svg: svg, meta: meta, reduced: reduced })
+        return
+      }
+      if (reduced) return
+      if (mode === 'play') {
         var playDraw = function (draw) {
           meta.forEach(function (item, idx) {
             item.el.style.transition = draw
@@ -273,26 +275,26 @@
       }
     })
 
-    if (scrollSigs.length && !reduced) {
-      var heroTrack = document.querySelector('[data-gl-track="head"]')
+    if (scrollSigs.length) {
       var currentProg = 0
       var targetProg = 0
       var rafId = 0
 
       var calcTarget = function () {
-        var vh = window.innerHeight || 900
-        if (heroTrack) {
-          var rect = heroTrack.getBoundingClientRect()
-          var start = vh * 0.2
-          var span = Math.max(vh * 0.85, 1)
-          targetProg = Math.max(0, Math.min(1, (-rect.top - start) / span))
-        } else {
-          targetProg = Math.max(0, Math.min(1, window.scrollY / Math.max(vh, 1)))
-        }
+        // صورة الافتتاح لازم تفضل نضيفة. التوقيع هنا كان بيتقطع على الوش.
+        targetProg = 0
       }
 
       var applyProg = function (p) {
         scrollSigs.forEach(function (entry) {
+          entry.svg.classList.toggle('is-drawing', p > 0.012)
+          if (entry.reduced) {
+            entry.meta.forEach(function (m) {
+              m.el.style.strokeDasharray = p > 0.012 ? 'none' : m.len + ' ' + m.len
+              m.el.style.strokeDashoffset = p > 0.012 ? '0' : String(m.len)
+            })
+            return
+          }
           var total = entry.meta.reduce(function (acc, m) {
             return acc + m.len
           }, 0)
@@ -314,7 +316,7 @@
           applyProg(currentProg)
           return
         }
-        currentProg += diff * 0.14
+        currentProg += diff * 0.22
         applyProg(currentProg)
         rafId = window.requestAnimationFrame(step)
       }

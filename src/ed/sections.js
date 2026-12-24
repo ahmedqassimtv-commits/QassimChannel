@@ -17,7 +17,7 @@ export const SECTIONS = [
   { k: 'articles', n: 'المقالات', to: '/articles', c: '#EADBB8', icon: BookOpen, d: 'قراءات عن الصورة والسينما' },
   { k: 'ideas', n: 'قاع الأفكار', to: '/ideas', c: '#E8C96A', icon: Lightbulb, d: 'دفاتر المسودات والتجارب' },
   { k: 'onair', n: 'أون إير', to: '/masaha/on-air', c: '#D08A5A', icon: Radio, d: 'آخر ما نزل على الهوا' },
-  { k: 'books', n: 'الكتب', to: '/masaha/books', c: '#A9B36E', icon: Library, d: 'قراءات وقصص' },
+  { k: 'books', n: 'المكتبة', to: '/masaha/books', c: '#A9B36E', icon: Library, d: 'قراءات وقصص ومجلدات' },
   { k: 'ahmed', n: 'عن أحمد', to: '/masaha/ahmed', c: '#EADBB8', icon: User, d: 'الحكاية ورا الصورة' },
 ]
 export const SK = Object.fromEntries(SECTIONS.map((s) => [s.k, s]))

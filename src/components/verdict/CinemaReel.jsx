@@ -501,6 +501,9 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
       if (!onSectionRef.current) return
       const target = e.target
       if (target?.closest?.('[data-no-drag]')) return
+      // الفوتر تحت البكرة: التمرير لتحت من الحافة السفلية، أو والصفحة نازلة، يعدّي للصفحة
+      if (window.scrollY > 2) return
+      if (e.deltaY > 0 && e.clientY > window.innerHeight * 0.86) return
 
       e.preventDefault()
       const delta = Math.max(-WHEEL_PER_EVENT_CAP, Math.min(WHEEL_PER_EVENT_CAP, e.deltaY))
@@ -519,6 +522,8 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
       if (e.pointerType === 'mouse' && e.button !== 0) return
       const target = e.target
       if (target?.closest?.('[data-no-drag]')) return
+      if (window.scrollY > 2) return
+      if (e.clientY > window.innerHeight * 0.86) return
       wheelLastTime.current = 0
       dragRef.current.active = true
       dragRef.current.startClientY = e.clientY

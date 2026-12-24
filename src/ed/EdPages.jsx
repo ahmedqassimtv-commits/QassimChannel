@@ -2,16 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ChevronLeft, ChevronRight, Play, Star, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { useCinema } from '../components/qz/CinemaPlayer.jsx'
 import { fmtDate, fmtMinutes } from '../components/qz/Kit.jsx'
 import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
 import { videos } from '../data/videos.js'
 import { stories } from '../data/stories.js'
 import { articles, useArticle } from '../data/articles.js'
-import { books } from '../data/books.js'
 import NotFound from '../pages/NotFound.jsx'
-import Tile, { Thumb } from './Tile.jsx'
+import Tile from './Tile.jsx'
 import Roll from './Roll.jsx'
 import { mountFluid } from './fluid.js'
 import { useEdMotion } from './motion.js'
@@ -376,43 +375,6 @@ export function EdArticle() {
           </div>
         </div>
       </section>
-    </Page>
-  )
-}
-
-/* ── الكتب ── */
-export function EdBooks() {
-  return (
-    <Page k="books">
-      <Phero kicker="الكتب" title="قراءات وقصص." lead="كتب عن الصورة والبطء والحكايات، وقصص قصيرة من ورا الكاميرا." />
-      <section className="all" style={{ padding: '0 0 clamp(80px,12vw,160px)', background: 'none' }}>
-        <div className="wrap">
-          <div className="apps">
-            {books.map((b) => (
-              <article key={b.id} className="app" style={{ '--c': SK.books.c }}>
-                <Thumb src={b.cover} size={72} />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <b>{b.title}</b>
-                  <span>{b.author}</span>
-                  <span>{b.excerpt}</span>
-                </div>
-                <i>
-                  {b.rating ? (
-                    <span className="ed-stars" aria-label={`${b.rating} من 5`}>
-                      {Array.from({ length: 5 }, (_, j) => (
-                        <Star key={j} className={j < b.rating ? 'on' : ''} aria-hidden="true" />
-                      ))}
-                    </span>
-                  ) : (
-                    b.category
-                  )}
-                </i>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      <MoreSections not="books" />
     </Page>
   )
 }

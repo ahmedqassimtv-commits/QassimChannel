@@ -142,7 +142,8 @@ function Hero() {
       const sw = startW()
       const sh = sw * AR_
       const cx = W / 2 + (FX - 0.5) * sw
-      const cy = H * 0.36 + (FY - 0.5) * sh
+      // على الموبايل اللوجو يطلع تحت النافبار، عشان العنوان ما يغطّيهوش
+      const cy = W < 760 ? Math.max(78, H * 0.11) + FY * sh : H * 0.36 + (FY - 0.5) * sh
       const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy))
       const K = ((far / (RF * sw)) * 1.04 - 1) / 0.94 ** 2.4
       const size = sw * (1 + p ** 2.4 * K)
@@ -150,6 +151,7 @@ function Hero() {
       const k = size / LOGO_W
       clip.setAttribute('transform', `translate(${(cx - FX * size).toFixed(2)} ${(cy - FY * size * AR_).toFixed(2)}) scale(${k.toFixed(5)})`)
       pin.style.setProperty('--p', p.toFixed(3))
+      document.documentElement.classList.toggle('qz-hero-live', p < 0.92)
       pin.dataset.figs = p > 0.74 && p < 0.97 ? 'on' : ''
       // الصورتين في أول الافتتاحية بس: بيبعدوا للجنب ويختفوا وانت بتدخل جوه اللوجو
       const sm = (a, b, x) => {
@@ -207,6 +209,7 @@ function Hero() {
       cancelAnimationFrame(heroRaf)
       field.destroy()
       io.disconnect()
+      document.documentElement.classList.remove('qz-hero-live')
     }
   }, [])
 
@@ -619,7 +622,7 @@ function Specimen() {
             <Roll>المقالات</Roll>
           </Link>
           <Link className="btn ghost" to="/masaha/books">
-            <Roll>الكتب</Roll>
+            <Roll>المكتبة</Roll>
           </Link>
         </div>
       </div>
@@ -745,7 +748,7 @@ function Numbers() {
 const PATHS = [
   ['أول مرة هنا؟', 'ابدأ بآخر حلقة', ['آخر وثائقي على القناة', 'وبعدها الحكاية اللي وراه', 'وقاسم الافتراضي يوديك لأي حاجة'], false, '/videos'],
   ['بتحب السينما', 'الفِردِكت', ['حُكم السينما وحُكم المسلسلات', 'تقييم واضح لكل عمل', 'الإعلان والمراجعة مع بعض'], true, '/verdict/movies'],
-  ['بتحب القراية', 'المقالات والكتب', [`${articles.length} مقالات مصوّرة`, `${books.length} كتب وقصص`, 'قراية هادية من غير إعلانات'], false, '/articles'],
+  ['بتحب القراية', 'المكتبة والمقالات', [`${articles.length} مقالات مصوّرة`, `${books.length} كتب وقصص`, 'رفوف ومجلدات في قاعة واحدة'], false, '/masaha/books'],
   ['بتحب الحكايات', 'الحكايات وقاع الأفكار', ['صور من الأرشيف وحكايتها', 'دفاتر المسودات', 'أفكار الحلقات الجاية'], false, '/stories'],
 ]
 function Start() {

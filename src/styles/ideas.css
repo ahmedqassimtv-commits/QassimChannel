@@ -63,7 +63,6 @@
   /* Named Radii */
   --radius-tags: 20px;
   --radius-cards: 12px;
-  --radius-footer: 56px;
   --radius-inputs: 8px;
   --radius-buttons: 20px;
 
@@ -413,17 +412,6 @@
 
 .qz-superr-input:focus {
   border-color: var(--color-sprout-sticker);
-}
-
-/* شريط الفوتر الدافئ الهادئ بعرض الصفحة بالكامل (56px top radius) */
-.qz-superr-footer-band {
-  width: 100%;
-  margin-top: var(--spacing-116);
-  background-color: #d99366;
-  border-top: 1.25px solid var(--color-charcoal);
-  border-radius: var(--radius-footer) var(--radius-footer) 0 0;
-  padding: clamp(48px, 6vw, 80px) clamp(20px, 4vw, 40px) 56px;
-  color: var(--color-cocoa-ink);
 }
 
 /* ختم لوجو قاسمز المحفور في زاوية غلاف كل دفتر */
