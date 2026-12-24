@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import NotebookBook from '../components/ideas/NotebookBook.jsx'
 import BrandLogo from '../components/brand/BrandLogo.jsx'
@@ -909,50 +908,6 @@ export default function IdeasCastle() {
           </div>
         </section>
       </div>
-
-      {/* ── ٥. شريط الفوتر البرتقالي بعرض الصفحة بالكامل (Footer Brand Band — 56px top corners) ── */}
-      <footer className="qz-superr-footer-band">
-        <div className="qz-superr-container">
-          <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <div className="mb-4 flex items-center gap-3">
-                <Sticker type="bolt" size={44} rotate="-10deg" />
-                <Sticker type="heart" size={44} rotate="8deg" />
-                <Sticker type="ghost" size={44} rotate="-6deg" />
-              </div>
-              <h2 className="font-[family-name:var(--font-gelica)] text-[clamp(28px,4vw,42px)] font-semibold leading-[1.52] text-[#2b2723]">
-                قاع الأفكار — المكان الذي تبدأ منه كل حكاية في قاسمز.
-              </h2>
-              <p className="mt-5 font-[family-name:var(--font-body-ar)] text-[18px] leading-[1.85] text-[#2b2723]/88">
-                هل لديك فكرة حلقة أو زاوية سينمائية مميّزة؟ أرسلها لأحمد، ولو أُعجبته وتحوّلت لحلقة سيُنشر لها دفتر هنا باسمك.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                className="qz-superr-btn"
-                onClick={() => {
-                  playGlassTap()
-                  setNewIdeaOpen(true)
-                  setGuideOpen(true)
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }}
-              >
-                <span>أرسل فكرة حلقة لأحمد!</span>
-              </button>
-              <Link to="/" className="qz-superr-btn">
-                <span>العودة للرئيسية</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#2b2723]/25 pt-6 text-[16px] text-[#2b2723]">
-            <span>قاسمز · قاع الأفكار (SuperrBook Edition)</span>
-            <span>© {new Date().getFullYear()} جميع الحقوق محفوظة</span>
-          </div>
-        </div>
-      </footer>
 
       {/* ── الدفتر المفتوح: بيترفع من مكانه ويتفتح، والقفل نفس المشوار بالعكس ── */}
       {opened && (

@@ -83,12 +83,14 @@ export function useEdMotion(rootRef, key) {
       { threshold: 0, rootMargin: '0px 0px -6% 0px' },
     )
     const mark = (el, cls, d) => {
-      if (el.dataset.fx || el.closest('.hero')) return
-      el.dataset.fx = 1
-      el.classList.remove('reveal')
-      el.classList.add(cls)
-      if (d != null) el.style.setProperty('--d', d + 'ms')
-      seen.observe(el)
+      if (el.closest('.hero')) return
+      if (!el.dataset.fx) {
+        el.dataset.fx = 1
+        el.classList.remove('reveal')
+        el.classList.add(cls)
+        if (d != null) el.style.setProperty('--d', d + 'ms')
+      }
+      if (!el.classList.contains('in')) seen.observe(el)
     }
     const group = (sel, cls, step = 70) => {
       const byParent = new Map()
@@ -167,6 +169,12 @@ export function useEdMotion(rootRef, key) {
         mark(k, 'fx')
       })
       $$('.lead, .tagline, .crumbs, .note, .strip > p, .foot .base, .res').forEach((el) => mark(el, 'fx', 120))
+      // الافتتاحية ظاهرة من أول الشاشة: الـ observer لوحده ساعات بيتأخر أو ما بيتناداش،
+      // فالجملة التعريفية كانت بتفضل شفافة وشكلها مقصوص.
+      $$('.phero .kicker, .phero .lead, .phero .crumbs').forEach((el) => {
+        el.classList.add('in')
+        seen.unobserve(el)
+      })
       group('.row > .btn, .row > a, .more, .filters button, .gnav button, .wl .row', 'fx-btn', 60)
       group('.cards3 > div, .cards4 > div, .feat > div, .facts > div', 'fx-rule', 90)
       group('.plans .plan, .plan, .pipe > div, .layers > div, .box, .foot .cols > div', 'fx-card', 70)
@@ -197,6 +205,16 @@ export function useEdMotion(rootRef, key) {
       })
     }
     apply()
+    const wakeVisible = () => {
+      $$(
+        '.fx:not(.in), .reveal:not(.in), .wipe:not(.in), .fx-btn:not(.in), .fx-card:not(.in), .fx-row:not(.in), .fx-rule:not(.in), .fx-pop:not(.in)',
+      ).forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.bottom > 0 && r.top < innerHeight) el.classList.add('in')
+      })
+    }
+    requestAnimationFrame(() => requestAnimationFrame(wakeVisible))
+    timers.add(setTimeout(wakeVisible, 480))
     let queued = false
     const mo = new MutationObserver((ms) => {
       for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.classList?.contains('mw') && !n.classList?.contains('sl') && !n.classList?.contains('ol')) paintSel(n)

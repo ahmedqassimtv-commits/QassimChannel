@@ -119,6 +119,27 @@ export default function EdLibrary() {
   const albums = useMemo(() => stories.map(volumeFromStory), [])
 
   useEffect(() => {
+    const lead = document.querySelector('.ed-page .phero .lead')
+    if (!lead || lead.dataset.lw) return undefined
+    const plain = lead.textContent.trim()
+    lead.dataset.lw = '1'
+    lead.dataset.plain = plain
+    lead.replaceChildren(
+      ...plain.split(/\s+/).flatMap((word, i, all) => {
+        const span = document.createElement('span')
+        span.className = 'lw'
+        span.style.setProperty('--i', String(i))
+        span.textContent = word
+        return i < all.length - 1 ? [span, document.createTextNode(' ')] : [span]
+      }),
+    )
+    return () => {
+      lead.textContent = plain
+      delete lead.dataset.lw
+    }
+  }, [])
+
+  useEffect(() => {
     if (!open) return undefined
     lockScroll()
     const onKey = (e) => {

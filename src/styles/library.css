@@ -1,5 +1,20 @@
 /* ══ مكتبة قاسمز: كتب واقفة على رف خشب، والكعب هو اللي باين ═══════════ */
 
+.ed-page:has(.qz-lib) {
+  position: relative;
+}
+
+.ed-page:has(.qz-lib)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(72vh, 640px);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgb(232 201 106 / 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 30%, rgb(90 58 24 / 0.28), transparent 72%);
+}
+
 .qz-lib {
   position: relative;
   padding: 12px 0 80px;
@@ -10,6 +25,30 @@
 .qz-lib .phero .lead,
 .ed-page:has(.qz-lib) .phero .lead {
   color: #f3e6c4;
+  max-width: 38rem;
+}
+
+.ed-page:has(.qz-lib) .phero .lead.fx {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.ed-page:has(.qz-lib) .phero .lead .lw {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.55em);
+  filter: blur(5px);
+  animation: qz-lib-word 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(160ms + var(--i, 0) * 42ms);
+}
+
+@keyframes qz-lib-word {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 .qz-lib-lamp {
@@ -388,7 +427,22 @@
   }
 }
 
+@media (max-width: 760px) {
+  .ed-page:has(.qz-lib) .phero .lead {
+    margin-top: 16px;
+    font-size: 17px;
+    line-height: 1.75;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ed-page:has(.qz-lib) .phero .lead .lw {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+
   .qz-lib-volume,
   .qz-lib-cover,
   .qz-lib-pages,

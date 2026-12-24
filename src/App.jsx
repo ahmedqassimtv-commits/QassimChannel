@@ -171,6 +171,8 @@ function AppShell({ lenisRef }) {
     pathname.startsWith('/articles') ||
     pathname === '/masaha/on-air' ||
     pathname === '/masaha/books'
+  const showFooter =
+    isEd || pathname.startsWith('/verdict') || pathname === '/ideas' || pathname === '/masaha/ideas'
   const isImmersive =
     isEd ||
     pathname === '/masaha/ahmed' ||
@@ -205,7 +207,7 @@ function AppShell({ lenisRef }) {
           <AnimatedRoutes />
         </RouteErrorBoundary>
       </main>
-      {isEd ? <EdFooter /> : !isImmersive && <Footer />}
+      {showFooter ? <EdFooter /> : !isImmersive && <Footer />}
       <QzAssistant />
       {!isImmersive && (
         <div className="hidden lg:block">

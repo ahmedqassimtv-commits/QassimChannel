@@ -238,7 +238,7 @@ export default function EdNav() {
             </span>
             <i className="lg-blade" aria-hidden="true" />
           </a>
-          {look.drawer && SK[cur] && (
+          {look.drawer && SK[cur] && cur !== 'ahmed' && (
             <p className="nav-crumb" aria-hidden="true">
               <b>{SK[cur].n}</b>
               <span>{SK[cur].d}</span>
