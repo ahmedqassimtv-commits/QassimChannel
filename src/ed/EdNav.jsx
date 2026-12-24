@@ -33,8 +33,8 @@ const ART = {
   ahmed: null,
 }
 
-const LINKS = ['videos', 'verdict', 'stories', 'articles', 'ideas', 'onair'].map((k) => SK[k])
-const MOBILE = [...LINKS, SK.books, SK.ahmed]
+const LINKS = ['videos', 'verdict', 'stories', 'articles', 'ideas', 'onair', 'books', 'ahmed'].map((k) => SK[k])
+const MOBILE = LINKS
 const CLOSE_MS = 1480
 
 const activeKey = (p) => {

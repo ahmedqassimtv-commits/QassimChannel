@@ -283,8 +283,8 @@
         var vh = window.innerHeight || 900
         if (heroTrack) {
           var rect = heroTrack.getBoundingClientRect()
-          var start = vh * 0.2
-          var span = Math.max(vh * 0.85, 1)
+          var start = -vh * 0.08
+          var span = Math.max(vh * 0.38, 1)
           targetProg = Math.max(0, Math.min(1, (-rect.top - start) / span))
         } else {
           targetProg = Math.max(0, Math.min(1, window.scrollY / Math.max(vh, 1)))
@@ -314,7 +314,7 @@
           applyProg(currentProg)
           return
         }
-        currentProg += diff * 0.14
+        currentProg += diff * 0.22
         applyProg(currentProg)
         rafId = window.requestAnimationFrame(step)
       }

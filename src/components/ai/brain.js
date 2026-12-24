@@ -157,11 +157,11 @@ export function localReply(intent) {
       return b
         ? {
             text: `من رف المكتبة: «${b.title}» لـ ${b.author}. ${b.excerpt}`,
-            link: { to: '/masaha/books', label: 'الكتب والقصص' },
+            link: { to: '/masaha/books', label: 'ادخل المكتبة' },
           }
         : {
-            text: 'مكتبة الكتب والقصص في قسم مساحة.',
-            link: { to: '/masaha/books', label: 'الكتب والقصص' },
+            text: 'مكتبة قاسمز: رفوف للكتب والقصص ومجلدات المقالات وألبومات الحكايات.',
+            link: { to: '/masaha/books', label: 'ادخل المكتبة' },
           }
     }
     case 'onair':

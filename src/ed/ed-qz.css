@@ -1686,6 +1686,12 @@
 }
 
 /* ══ القايمة الكبيرة: الأسامي على اليمين وصورة القسم على الشمال (زي عن أحمد) ══ */
+@media (min-width: 1100px) {
+  .ed .nav:not(.drawer) ul a {
+    padding-inline: 10px;
+    font-size: 13.5px;
+  }
+}
 .ed .nav ul a {
   cursor: pointer;
 }

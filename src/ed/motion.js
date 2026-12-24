@@ -153,7 +153,7 @@ export function useEdMotion(rootRef, key) {
     let wipeN = 0
     const apply = () => {
       $$('main h2, .phero h1').forEach((h) => {
-        if (h.closest('.hero, .dlg, dialog') || h.dataset.fx || h.children.length) return
+        if (h.closest('.hero, .dlg, dialog, .qz-lib') || h.dataset.fx || h.children.length) return
         h.dataset.fx = 1
         h.classList.remove('reveal')
         h.dataset.plain = h.textContent.trim()

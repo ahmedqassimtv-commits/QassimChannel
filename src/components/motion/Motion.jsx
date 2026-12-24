@@ -114,13 +114,13 @@ export function SplitTitle({ as = 'h1', text, className = '', delay = 0, stagger
 /* انتقال الصفحات: الصفحة القديمة بتنسحب لورا (blur خفيف + تصغير بسيط) والجديدة
    بتتجسّد من تحت. المشهد الحي في الخلفية بيغيّر مزاجه في نفس اللحظة. */
 export const pageVariants = {
-  initial: { opacity: 0, y: 12, scale: 0.995, filter: 'blur(3px)' },
+  initial: { opacity: 0, y: 10, scale: 0.996, filter: 'blur(2px)' },
   enter: {
     opacity: 1,
     y: 0,
     scale: 1,
     filter: 'blur(0px)',
-    transition: { duration: 0.38, ease: EASE },
+    transition: { duration: 0.34, ease: EASE },
     /* إعادة filter و transform إلى none بعد الدخول لضمان ثبات العناصر fixed و sticky */
     transitionEnd: { filter: 'none', transform: 'none' },
   },

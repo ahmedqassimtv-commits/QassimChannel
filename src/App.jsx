@@ -6,7 +6,8 @@ import EdNav from './ed/EdNav.jsx'
 import EdFooter from './ed/EdFooter.jsx'
 import SiteField from './ed/SiteField.jsx'
 import EdHome from './ed/EdHome.jsx'
-import { EdArticle, EdArticles, EdBooks, EdOnAir, EdStories, EdVideos } from './ed/EdPages.jsx'
+import { EdArticle, EdArticles, EdOnAir, EdStories, EdVideos } from './ed/EdPages.jsx'
+import EdLibrary from './ed/EdLibrary.jsx'
 import IdeasCastle from './pages/IdeasCastle.jsx'
 import './ed/ed-base.css'
 import './ed/ed-qz.css'
@@ -131,7 +132,7 @@ function AnimatedRoutes() {
           <Route path="/ideas" element={<IdeasCastle />} />
           <Route path="/masaha/ideas" element={<IdeasCastle />} />
           <Route path="/masaha/on-air" element={<EdOnAir />} />
-          <Route path="/masaha/books" element={<EdBooks />} />
+          <Route path="/masaha/books" element={<EdLibrary />} />
           <Route path="/masaha/ahmed" element={<AboutAhmed />} />
           <Route path="/masaha/about" element={<Navigate to="/masaha/ahmed" replace />} />
           <Route path="/on-air" element={<Navigate to="/masaha/on-air" replace />} />

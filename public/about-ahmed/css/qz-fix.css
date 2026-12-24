@@ -1,0 +1,215 @@
+/* ══ إصلاحات «عن أحمد»: الخط، التخطيط، والتوقيت ═══════════════════════════
+   الصفحة بتفضل نفس التجربة. هنا بس المقاسات اللي اتكسرت بسبب خط rem المرن،
+   واتجاه العربي، وعرض الأعمدة، وصور الكروت بدل الأيقونات المؤقتة. */
+
+html {
+  /* الخط المرن بيصغّر الـ rem لحوالي 13px على الشاشات العادية، فالنص العربي كان بيتخنق */
+  --qz-ar-body: 17px;
+  --qz-ar-lead: 19px;
+  --qz-ar-eye: 13px;
+}
+
+body {
+  font-size: var(--qz-ar-body) !important;
+  line-height: 1.75 !important;
+}
+
+.text-eyebrow,
+.text-eyebrow.large,
+.home-marquee .text-eyebrow {
+  font-size: var(--qz-ar-eye) !important;
+  line-height: 1.55 !important;
+  letter-spacing: 0 !important;
+  font-weight: 700 !important;
+}
+
+.text-eyebrow.large {
+  font-size: 16px !important;
+}
+
+.text-body-reg-mona,
+.g-text-para-w p,
+.title-para-w p,
+.otot-home-p-w p {
+  font-size: var(--qz-ar-body) !important;
+  line-height: 1.85 !important;
+}
+
+.text-body-lg-mona,
+.text-body-lg-brier {
+  font-size: clamp(20px, 2.1vw, 28px) !important;
+  line-height: 1.65 !important;
+}
+
+.text-impact-lg-mona {
+  font-size: clamp(34px, 5.2vw, 72px) !important;
+  line-height: 1.38 !important;
+}
+
+.text-impact-lg-mona.reduce,
+.text-impact-lg-brier,
+.text-impact-reg-mona,
+.text-impact-reg-brier,
+.text-title-lg-mona,
+.text-title-lg-brier {
+  line-height: 1.36 !important;
+}
+
+.text-impact-reg-mona,
+.text-impact-reg-brier {
+  font-size: clamp(28px, 3.6vw, 52px) !important;
+}
+
+.btn-text,
+.qz-roll,
+.qz-roll-a,
+.qz-roll-b {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+}
+
+.helmet-grid-item-text-w,
+.helmet-grid-item-text-w .text-title-small-label,
+.text-title-small-label.date {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  direction: rtl;
+}
+
+/* عمودَي «أمام / خلف الكاميرا»: العرض كان 21rem من نظام لاتيني، والكلام بيتقطع */
+.otot-home-layout {
+  direction: rtl;
+  justify-content: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.otot-home-text-col,
+.otot-home-text-col.is-1,
+.otot-home-text-col.is-2 {
+  direction: rtl;
+  text-align: center;
+  align-items: center;
+}
+
+.otot-home-text-w h2 {
+  white-space: nowrap;
+}
+
+.otot-home-p-w,
+.otot-home-p-w.is-1,
+.otot-home-p-w.is-2 {
+  width: min(26rem, 78vw) !important;
+  align-items: center !important;
+  text-align: center;
+}
+
+.otot-home-p-w p {
+  text-align: center;
+}
+
+/* التوقيع يتملى أسرع مع السكرول من غير ما يستنى نص الشاشة */
+.qz-sig-draw.is-scroll-sig {
+  width: min(78vw, 42rem) !important;
+}
+
+/* كروت الصور: الصورة الحقيقية تغطي الأيقونة المؤقتة */
+.qz-icon-card {
+  position: relative;
+}
+
+.qz-icon-card.has-photo {
+  border-color: color-mix(in srgb, var(--color--lime) 28%, transparent);
+}
+
+.qz-icon-card.has-photo svg {
+  display: none !important;
+}
+
+.qz-icon-card .qz-card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* الحاوية فليكس، فالصورة الأساسية لازم تتملى مطلقًا جوه الإطار */
+.helmet-grid-item-img-w {
+  overflow: hidden;
+}
+
+.helmet-grid-item-img-helmet-w {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.helmet-grid-item-img-helmet,
+.helmet-grid-item-reveal-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+}
+
+.helmet-grid-item-img-helmet.has-photo,
+.helmet-grid-item-reveal-img.has-photo {
+  overflow: hidden;
+  border: none;
+}
+
+.footer-statement-w,
+.footer-statement-layout,
+.footer-statement-w h2,
+.footer-statement-layout h2 {
+  font-family: 'Thmanyah Display', 'Thmanyah Text', serif !important;
+}
+
+.footer-legal-links-w .text-title-small-label {
+  font-size: 12px !important;
+  white-space: normal;
+}
+
+@media (max-width: 767px) {
+  .text-impact-lg-mona {
+    font-size: clamp(28px, 8.4vw, 40px) !important;
+  }
+
+  .otot-home-text-w h2 {
+    white-space: normal;
+  }
+
+  .otot-home-layout {
+    width: 100%;
+    padding-inline: 12px;
+    gap: 12px;
+  }
+
+  .otot-home-text-col,
+  .otot-home-text-col.is-1,
+  .otot-home-text-col.is-2 {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .otot-home-p-w,
+  .otot-home-p-w.is-1,
+  .otot-home-p-w.is-2 {
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  .otot-home-p-w p {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qz-icon-card.has-photo {
+    transition: none;
+  }
+}
