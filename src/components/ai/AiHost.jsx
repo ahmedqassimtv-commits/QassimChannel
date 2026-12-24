@@ -11,7 +11,7 @@ import { useCinema } from '../qz/CinemaPlayer.jsx'
 import { SPRING } from '../motion/Motion.jsx'
 import { playGlassTap } from '../../utils/glassSound.js'
 
-/* ══ قاسم الافتراضي — AiHost ══════════════════════════════════════════
+/* ══ قاسم الافتراضي — AiHost ══════════════════════════════════════════════
    لوح المحادثة (بيفتح فوق الزرار العائم تحت في الركن، FloatingHost):
    - ذكاء اصطناعي حقيقي (Workers AI، worker/index.js): بيفهم أي كلام ويرد بالمصري،
      وبيدير الصفحة بنفسه: يفتح صفحة، يشغّل فيديو، يفتح مراجعة أو مقال، يدوّر،
@@ -229,9 +229,9 @@ export default function AiHost({
       data-nav-tone={navTone}
       data-float={floating ? 'true' : undefined}
       style={panelStyle}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: floating ? 14 : -10, filter: 'blur(8px)' }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: floating ? 14 : -10, filter: 'blur(4px)' }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: floating ? 10 : -8, filter: 'blur(6px)' }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: floating ? 10 : -8, filter: 'blur(3px)' }}
       transition={SPRING}
       dir="rtl"
       data-qz-silent

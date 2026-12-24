@@ -19,7 +19,7 @@ import { articles } from '../data/articles.js'
 import { stories } from '../data/stories.js'
 import { playGlassTap } from '../utils/glassSound.js'
 
-/* ══ الصفحة الرئيسية ═══════════════════════════════════════════════════
+/* ══ الصفحة الرئيسية ══════════════════════════════════════════════════════
    ١. الواجهة: العنوان بيطلع سطر سطر، وشاشة الفيديو المميز تحت الزراير بتكبر
       مع السكرول لحد ما تملا الشاشة.
    ٢. جملة القناة بتنوّر كلمة كلمة مع السكرول.
@@ -41,17 +41,17 @@ const ytFallback = (e) => {
   img.style.scale = '1.34'
 }
 
-/* ظهور موحّد لكل الأقسام: طلوع + وضوح من ضباب */
+/* ظهور موحّد لكل الأقسام: طلوع + وضوح من ضباب (خفيف للأداء) */
 function Rise({ children, delay = 0, className = '', y = 28 }) {
   const reduce = useReducedMotion()
   if (reduce) return <div className={className}>{children}</div>
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, filter: 'blur(10px)' }}
+      initial={{ opacity: 0, y, filter: 'blur(5px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '-10% 0px' }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      transition={{ duration: 0.8, delay, ease: EASE }}
     >
       {children}
     </motion.div>
@@ -87,7 +87,6 @@ function HeroScreen() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const p = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
   const scale = useTransform(p, [0, 0.85], [0.62, 1])
-  // الشاشة بتبدأ تحت آخر الكلام بالظبط (أياً كان طول الشاشة)، وبتطلع لحد فوق
   const textRef = useRef(null)
   const startY = useMotionValue(560)
   useLayoutEffect(() => {
@@ -97,7 +96,6 @@ function HeroScreen() {
       startY.set(Math.round(el.offsetTop + el.offsetHeight + 36))
     }
     measure()
-    // الخطوط بتتحمّل بعد الأول والزراير ممكن تنزل سطر: نقيس تاني مع أي تغيير في المقاس
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
     if (ro && textRef.current) ro.observe(textRef.current)
     document.fonts?.ready?.then(measure)
@@ -158,9 +156,7 @@ function HeroScreen() {
           <motion.div
             className="qz-home-screen"
             style={reduce ? undefined : { scale, y: screenY, borderRadius: radius }}
-            // الدخول بالشفافية والضباب بس: الـ y بتاع الشاشة ملك السكرول لوحده
-            // (لو اتحرك هنا كمان، الشاشة كانت بتقعد فوق العنوان لحد أول سكرول)
-            initial={reduce ? false : { opacity: 0, filter: 'blur(14px)' }}
+            initial={reduce ? false : { opacity: 0, filter: 'blur(6px)' }}
             animate={{ opacity: 1, filter: 'blur(0px)' }}
             transition={{ duration: 1.2, delay: 0.3, ease: EASE }}
           >
@@ -374,9 +370,9 @@ function Latest() {
           {items.map((it, i) => (
             <motion.div
               key={`${tab}-${it.id}`}
-              initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
+              initial={{ opacity: 0, y: 24, filter: 'blur(4px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -12, filter: 'blur(6px)', transition: { duration: 0.2 } }}
+              exit={{ opacity: 0, y: -12, filter: 'blur(3px)', transition: { duration: 0.2 } }}
               transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
             >
               <Link to={it.to} className="qz-home-card group" onClick={() => playGlassTap()}>
@@ -442,17 +438,13 @@ function Closing() {
 
 export default function Home() {
   return (
-    <div className="qz-home" dir="rtl">
+    <>
       <HeroScreen />
       <Manifesto />
-      <div className="space-y-32 sm:space-y-44">
-        <StackCards />
-        <Latest />
-        <StoriesBlock />
-      </div>
-      <div className="mt-32 sm:mt-44">
-        <Closing />
-      </div>
-    </div>
+      <StackCards />
+      <Latest />
+      <StoriesBlock />
+      <Closing />
+    </>
   )
 }

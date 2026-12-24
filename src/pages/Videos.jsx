@@ -7,7 +7,7 @@ import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
 import { Filters, PageHero, SectionHead, ShortTile, VideoTile } from '../components/qz/Kit.jsx'
 import { Reveal, Stagger, StaggerItem, SPRING } from '../components/motion/Motion.jsx'
 
-/* ══ الفيديوهات ═══════════════════════════════════════════════════════
+/* ══ الفيديوهات ════════════════════════════════════════════════════════════
    الحلقة الأحدث بعرض الشاشة (تفتح مشغّل السينما)، وتحتها فلاتر بفقاعة
    بتتزحلق، وشبكة الحلقات بتعيد ترتيب نفسها بنعومة (layout) مع الفلتر،
    والشورتس في شريط عمودي لوحدها. /videos/shorts = نفس الصفحة بفلتر. */
@@ -98,9 +98,9 @@ export default function Videos({ shorts = false }) {
                 <motion.div
                   key={v.youtubeId}
                   layout
-                  initial={{ opacity: 0, scale: 0.96, filter: 'blur(8px)' }}
+                  initial={{ opacity: 0, scale: 0.96, filter: 'blur(4px)' }}
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, scale: 0.96, filter: 'blur(8px)' }}
+                  exit={{ opacity: 0, scale: 0.96, filter: 'blur(4px)' }}
                   transition={SPRING}
                 >
                   <VideoTile video={v} />
