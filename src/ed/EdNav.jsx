@@ -8,6 +8,7 @@ import { useCinema } from '../components/qz/CinemaPlayer.jsx'
 import Roll from './Roll.jsx'
 import { ALL, SECTIONS, SK, shot, yt } from './sections.js'
 import { videos } from '../data/videos.js'
+import { lockScroll, unlockScroll } from '../lib/scroll.js'
 
 /* ══ النافبار (نفس نافبار EffectDraft) ═══════════════════════════════════
    شفاف فوق، وبعد 40px بيبقى زجاج غامق، وبعد 140px بيرفع شوية. خط تحت بيبيّن
@@ -19,7 +20,10 @@ import { videos } from '../data/videos.js'
 // صورة لكل قسم في القايمة الكبيرة (على الشمال والأسامي على اليمين)
 const firstImg = (k) => ALL.find((a) => a.kind === k)?.img
 const ART = {
-  videos: yt((videos.find((v) => v.type !== 'short') ?? videos[0]).youtubeId, 'maxresdefault'),
+  videos: (() => {
+    const latest = videos.find((v) => v.type !== 'short') ?? videos[0]
+    return latest ? yt(latest.youtubeId, 'maxresdefault') : shot('desk.jpg')
+  })(),
   verdict: shot('verdict.jpg'),
   stories: firstImg('stories'),
   articles: firstImg('articles'),
@@ -29,8 +33,8 @@ const ART = {
   ahmed: null,
 }
 
-const LINKS = ['videos', 'verdict', 'stories', 'articles', 'ideas', 'onair'].map((k) => SK[k])
-const MOBILE = [...LINKS, SK.books, SK.ahmed]
+const LINKS = ['videos', 'verdict', 'stories', 'articles', 'ideas', 'onair', 'books', 'ahmed'].map((k) => SK[k])
+const MOBILE = LINKS
 const CLOSE_MS = 1480
 
 const activeKey = (p) => {
@@ -63,6 +67,7 @@ export default function EdNav() {
   const btnRef = useRef(null)
   const closeT = useRef(0)
   const pressedAt = useRef(-1e9)
+  const menuLocked = useRef(false)
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const [search, setSearch] = useState(null) // نص البحث المبدئي وهو مفتوح
@@ -103,6 +108,18 @@ export default function EdNav() {
     return () => removeEventListener('scroll', onScroll)
   }, [pathname])
 
+  const holdMenuLock = useCallback(() => {
+    if (menuLocked.current) return
+    lockScroll()
+    menuLocked.current = true
+  }, [])
+
+  const releaseMenuLock = useCallback(() => {
+    if (!menuLocked.current) return
+    unlockScroll()
+    menuLocked.current = false
+  }, [])
+
   const toggleMenu = useCallback(
     (on) => {
       clearTimeout(closeT.current)
@@ -111,23 +128,32 @@ export default function EdNav() {
         setClosing(true)
         closeT.current = setTimeout(() => {
           setClosing(false)
-          document.documentElement.style.overflow = ''
+          releaseMenuLock()
         }, CLOSE_MS)
       }
       setOpen(on)
-      if (on || still) document.documentElement.style.overflow = on ? 'hidden' : ''
+      if (on) holdMenuLock()
+      else if (still) releaseMenuLock()
     },
-    [open, still],
+    [open, still, holdMenuLock, releaseMenuLock],
   )
 
-  // أي تنقّل بيقفل القايمة
+  // أي تنقّل بيقفل القايمة من غير ما يفك قفل طبقات تانية (السينما / عن أحمد)
   useEffect(() => {
     clearTimeout(closeT.current)
     setOpen(false)
     setClosing(false)
-    document.documentElement.style.overflow = ''
+    releaseMenuLock()
     setSearch(null)
-  }, [pathname])
+  }, [pathname, releaseMenuLock])
+
+  useEffect(
+    () => () => {
+      clearTimeout(closeT.current)
+      releaseMenuLock()
+    },
+    [releaseMenuLock],
+  )
 
   useEffect(() => {
     const onKey = (e) => {
@@ -212,7 +238,7 @@ export default function EdNav() {
             </span>
             <i className="lg-blade" aria-hidden="true" />
           </a>
-          {look.drawer && SK[cur] && (
+          {look.drawer && SK[cur] && cur !== 'ahmed' && (
             <p className="nav-crumb" aria-hidden="true">
               <b>{SK[cur].n}</b>
               <span>{SK[cur].d}</span>
@@ -369,9 +395,9 @@ function EdSearch({ initial, onClose }) {
             {results.map((it, i) => {
               const Icon = it.icon
               return (
-                <li key={`${it.title}-${i}`}>
+                <li key={`${it.group}-${it.video?.youtubeId || it.to || ''}-${it.title}`}>
                   <button type="button" onClick={() => choose(it)}>
-                    {it.thumb ? <img src={it.thumb} alt="" loading="lazy" /> : <span className="ed-search-ic">{Icon && <Icon aria-hidden="true" />}</span>}
+                    {it.thumb ? <img src={it.thumb} alt="" loading="lazy" decoding="async" /> : <span className="ed-search-ic">{Icon && <Icon aria-hidden="true" />}</span>}
                     <span>
                       <b>{it.title}</b>
                       <small>{it.group}</small>

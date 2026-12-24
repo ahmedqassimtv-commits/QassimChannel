@@ -10,9 +10,70 @@
   --qa-sub: #d8c69c;
   --qa-dim: #9d8b63;
   --qa-gold: #e8c96a;
+  --qa-on-accent: #1a1408;
+  --qa-launch: rgba(26, 20, 8, 0.85);
+  --qa-orb-hi: #fffaf0;
+  --qa-orb-mid: #f6e3a6;
+  --qa-orb-deep: #e0bd5e;
+  --qa-orb-edge: #8a6d3b;
   --qa-ease: cubic-bezier(0.2, 0.75, 0.15, 1);
   font-family: 'Thmanyah Sans', system-ui, sans-serif;
   color: var(--qa-ink);
+}
+
+.qza[data-tone='green'] {
+  --qa-bg: #051f20;
+  --qa-card: #0b2b26;
+  --qa-card2: #163832;
+  --qa-line: rgba(142, 240, 210, 0.14);
+  --qa-line2: rgba(142, 240, 210, 0.3);
+  --qa-ink: #eef8f0;
+  --qa-sub: #b7d8c4;
+  --qa-dim: #8eb69b;
+  --qa-gold: #8ef0d2;
+  --qa-on-accent: #051f20;
+  --qa-launch: rgba(5, 31, 32, 0.9);
+  --qa-orb-hi: #f4fff9;
+  --qa-orb-mid: #c9f6e6;
+  --qa-orb-deep: #8ef0d2;
+  --qa-orb-edge: #235347;
+}
+
+.qza[data-tone='green'] .qza-orb {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    inset calc(var(--s) * -0.08) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(8, 48, 40, 0.5),
+    0 calc(var(--s) * 0.12) calc(var(--s) * 0.5) -0.2em rgba(142, 240, 210, 0.4);
+}
+.qza[data-tone='green'] .qza-orb i:nth-child(2) {
+  background: radial-gradient(circle, #1d6b58 0%, transparent 70%);
+}
+
+.qza[data-tone='red'] {
+  --qa-bg: #1a0a07;
+  --qa-card: #261009;
+  --qa-card2: #3a1810;
+  --qa-line: rgba(255, 160, 70, 0.14);
+  --qa-line2: rgba(255, 160, 70, 0.3);
+  --qa-ink: #fff4e3;
+  --qa-sub: #f3ce9d;
+  --qa-dim: #d9a773;
+  --qa-gold: #ffa046;
+  --qa-on-accent: #1a0a07;
+  --qa-launch: rgba(26, 10, 7, 0.9);
+  --qa-orb-hi: #fff6ea;
+  --qa-orb-mid: #ffd2a1;
+  --qa-orb-deep: #ffa046;
+  --qa-orb-edge: #8a2a12;
+}
+.qza[data-tone='red'] .qza-orb {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    inset calc(var(--s) * -0.08) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(70, 22, 10, 0.5),
+    0 calc(var(--s) * 0.12) calc(var(--s) * 0.5) -0.2em rgba(255, 160, 70, 0.4);
+}
+.qza[data-tone='red'] .qza-orb i:nth-child(2) {
+  background: radial-gradient(circle, #8a2a12 0%, transparent 70%);
 }
 
 /* ── الكرة: لؤلؤي، سحاب جواه بيلف ببطء ── */
@@ -24,7 +85,13 @@
   border-radius: 50%;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(circle at 34% 28%, #fffaf0 0%, #f6e3a6 24%, #e0bd5e 56%, #8a6d3b 100%);
+  background: radial-gradient(
+    circle at 34% 28%,
+    var(--qa-orb-hi) 0%,
+    var(--qa-orb-mid) 24%,
+    var(--qa-orb-deep) 56%,
+    var(--qa-orb-edge) 100%
+  );
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.35),
     inset calc(var(--s) * -0.08) calc(var(--s) * -0.14) calc(var(--s) * 0.3) rgba(70, 48, 12, 0.5),
@@ -53,7 +120,12 @@
 }
 .qza-orb i:nth-child(3) {
   inset: 10%;
-  background: conic-gradient(from 0deg, transparent 0 30%, rgba(255, 255, 255, 0.9) 45%, transparent 60% 100%);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 30%,
+    rgba(255, 255, 255, 0.9) 45%,
+    transparent 60% 100%
+  );
   animation-duration: 6s;
 }
 .qza-orb[data-state='think'] i {
@@ -87,14 +159,17 @@
   padding-inline: 10px 18px;
   border: 0;
   border-radius: 999px;
-  background: rgba(26, 20, 8, 0.85);
+  background: var(--qa-launch);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   box-shadow:
     inset 0 0 0 1px var(--qa-line2),
     0 18px 40px -18px rgba(0, 0, 0, 0.8);
   color: var(--qa-ink);
-  font: 600 15px/1 'Thmanyah Sans', system-ui, sans-serif;
+  font:
+    600 15px/1 'Thmanyah Sans',
+    system-ui,
+    sans-serif;
   cursor: pointer;
   transition:
     transform 0.4s var(--qa-ease),
@@ -410,7 +485,8 @@
 }
 .qza-shimmer {
   color: transparent !important;
-  background: linear-gradient(90deg, var(--qa-dim) 0%, var(--qa-ink) 50%, var(--qa-dim) 100%) 0 0 / 200% 100%;
+  background: linear-gradient(90deg, var(--qa-dim) 0%, var(--qa-ink) 50%, var(--qa-dim) 100%) 0 0 /
+    200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   animation: qza-shine 1.6s linear infinite;
@@ -454,8 +530,11 @@
   border: 0;
   border-radius: 999px;
   background: var(--qa-gold);
-  color: #1a1408;
-  font: 600 13.5px/1 'Thmanyah Sans', system-ui, sans-serif;
+  color: var(--qa-on-accent);
+  font:
+    600 13.5px/1 'Thmanyah Sans',
+    system-ui,
+    sans-serif;
   cursor: pointer;
 }
 .qza-link svg {
@@ -489,7 +568,10 @@
   resize: none;
   background: none;
   color: var(--qa-ink);
-  font: 15px/1.5 'Thmanyah Sans', system-ui, sans-serif;
+  font:
+    15px/1.5 'Thmanyah Sans',
+    system-ui,
+    sans-serif;
 }
 .qza-compose textarea::placeholder {
   color: var(--qa-dim);
@@ -503,7 +585,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--qa-gold);
-  color: #1a1408;
+  color: var(--qa-on-accent);
   cursor: pointer;
   transition:
     background 0.2s,
@@ -587,7 +669,10 @@
   top: 46%;
   display: flex;
   gap: calc(var(--s) * 0.15);
-  transform: translate(calc(-50% + var(--ex) * var(--s) * 0.13), calc(-50% + var(--ey) * var(--s) * 0.1));
+  transform: translate(
+    calc(-50% + var(--ex) * var(--s) * 0.13),
+    calc(-50% + var(--ey) * var(--s) * 0.1)
+  );
   transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.15, 1);
 }
 .qza-eyes b {
@@ -596,7 +681,7 @@
   height: calc(var(--s) * 0.24);
   min-width: 2px;
   border-radius: 999px;
-  background: #1a1408;
+  background: var(--qa-on-accent);
   box-shadow: inset 0 calc(var(--s) * 0.03) 0 rgba(255, 255, 255, 0.18);
   transform-origin: 50% 60%;
   animation: qza-blink 4.6s infinite;
@@ -619,7 +704,10 @@
   transform: scale(calc(1 + var(--lvl) * 0.09));
 }
 .qza-orb[data-state='talk'] .qza-eyes {
-  transform: translate(calc(-50% + var(--ex) * var(--s) * 0.08), calc(-50% - var(--lvl) * var(--s) * 0.06));
+  transform: translate(
+    calc(-50% + var(--ex) * var(--s) * 0.08),
+    calc(-50% - var(--lvl) * var(--s) * 0.06)
+  );
   transition-duration: 0.12s;
 }
 .qza-orb[data-state='talk'] .qza-eyes b {

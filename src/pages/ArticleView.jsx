@@ -135,7 +135,7 @@ export default function ArticleView() {
 
       {article.cover && (
         <Reveal className="qz-media mx-auto mb-14 aspect-[21/9] max-w-6xl !rounded-[32px]">
-          <img src={article.cover} alt="" loading="eager" />
+          <img src={article.cover} alt={article.title} loading="eager" decoding="async" />
         </Reveal>
       )}
 

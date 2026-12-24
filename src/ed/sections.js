@@ -4,6 +4,7 @@ import { reviews } from '../data/reviews.js'
 import { stories } from '../data/stories.js'
 import { articles } from '../data/articles.js'
 import { books } from '../data/books.js'
+import { assetUrl } from '../utils/assets.js'
 
 /* ══ أقسام قاسمز ══════════════════════════════════════════════════════════
    أربع ألوان بس ماشية مع البني والذهبي: ذهبي، نحاسي، زيتوني، رملي. */
@@ -16,7 +17,7 @@ export const SECTIONS = [
   { k: 'articles', n: 'المقالات', to: '/articles', c: '#EADBB8', icon: BookOpen, d: 'قراءات عن الصورة والسينما' },
   { k: 'ideas', n: 'قاع الأفكار', to: '/ideas', c: '#E8C96A', icon: Lightbulb, d: 'دفاتر المسودات والتجارب' },
   { k: 'onair', n: 'أون إير', to: '/masaha/on-air', c: '#D08A5A', icon: Radio, d: 'آخر ما نزل على الهوا' },
-  { k: 'books', n: 'الكتب', to: '/masaha/books', c: '#A9B36E', icon: Library, d: 'قراءات وقصص' },
+  { k: 'books', n: 'المكتبة', to: '/masaha/books', c: '#A9B36E', icon: Library, d: 'قراءات وقصص ومجلدات' },
   { k: 'ahmed', n: 'عن أحمد', to: '/masaha/ahmed', c: '#EADBB8', icon: User, d: 'الحكاية ورا الصورة' },
 ]
 export const SK = Object.fromEntries(SECTIONS.map((s) => [s.k, s]))
@@ -33,7 +34,7 @@ export const PALETTE = SECTIONS.map((s) => s.c)
 export const yt = (id, q = 'hqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`
 export const unsplash = (id, w = 1600, h = 1000) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=75&auto=format`
 export const reviewImg = (r, w, h) => (r.imageId ? unsplash(r.imageId, w, h) : yt(r.youtubeId, 'hqdefault'))
-export const shot = (name) => `/images/ed/shots/${name}`
+export const shot = (name) => assetUrl(`/images/ed/shots/${name}`)
 // صورة تجريبية للمكتب (كاميرا قديمة من Unsplash): نسخة أبيض وأسود ونسخة ملوّنة للتأثير السائل
 const DESK_ID = '1483006117034-88fb35988047'
 export const DESK = { mono: `${unsplash(DESK_ID, 1920, 1280)}&sat=-100`, color: unsplash(DESK_ID, 1920, 1280) }

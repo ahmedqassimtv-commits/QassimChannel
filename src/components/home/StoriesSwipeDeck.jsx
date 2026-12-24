@@ -51,6 +51,8 @@ export default function StoriesSwipeDeck() {
                 src={current.image}
                 alt={current.title}
                 draggable={false}
+                loading="lazy"
+                decoding="async"
                 className="size-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />

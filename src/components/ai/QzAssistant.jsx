@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUp, ArrowUpLeft, BookOpen, Check, Clapperboard, Lightbulb, Play, SquarePen, X } from 'lucide-react'
+import {
+  ArrowUp,
+  ArrowUpLeft,
+  BookOpen,
+  Check,
+  Clapperboard,
+  Lightbulb,
+  Play,
+  SquarePen,
+  X,
+} from 'lucide-react'
 import { AI_ENDPOINT, ask, GREETING, localReply } from './brain.js'
 import { runActions } from './actions.js'
 import { useCinema } from '../qz/CinemaPlayer.jsx'
+import { useTheme } from '../../utils/theme.js'
 import './assistant.css'
 
 /* ══ قاسمز AI ═══════════════════════════════════════════════════════════
@@ -29,7 +40,12 @@ let seq = 0
 // الكرة ليها عينين: بتبص ناحية الماوس، بترمش، وبتتنطط وهي بتتكلم
 export function Orb({ size = 32, state = 'idle', className = '' }) {
   return (
-    <span className={`qza-orb ${className}`} data-state={state} style={{ '--s': `${size}px` }} aria-hidden="true">
+    <span
+      className={`qza-orb ${className}`}
+      data-state={state}
+      style={{ '--s': `${size}px` }}
+      aria-hidden="true"
+    >
       <i />
       <i />
       <i />
@@ -79,10 +95,13 @@ const setLevel = (v) => {
   for (const o of document.querySelectorAll('.qza-orb')) o.style.setProperty('--lvl', v.toFixed(3))
 }
 
-
 export default function QzAssistant() {
   const [open, setOpen] = useState(false)
   const launchRef = useRef(null)
+  const { pathname } = useLocation()
+  const theme = useTheme()
+  // صفحات الموقع ذهبية، وصفحة عن أحمد بتتبع ثيم التجربة نفسها
+  const tone = pathname.startsWith('/masaha/ahmed') ? theme : 'gold'
   useEyes()
 
   useEffect(() => {
@@ -92,7 +111,7 @@ export default function QzAssistant() {
   }, [])
 
   return createPortal(
-    <div className="qza" dir="rtl">
+    <div className="qza" dir="rtl" data-tone={tone}>
       <button
         ref={launchRef}
         type="button"
@@ -133,6 +152,8 @@ function Panel({ onClose }) {
   const listRef = useRef(null)
   const inputRef = useRef(null)
   const stopRef = useRef(null)
+  const closeT = useRef(0)
+  const autoCloseT = useRef(0)
   const alive = useRef(true)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -142,6 +163,8 @@ function Panel({ onClose }) {
     return () => {
       alive.current = false
       stopRef.current?.()
+      clearTimeout(closeT.current)
+      clearTimeout(autoCloseT.current)
     }
   }, [])
 
@@ -150,7 +173,8 @@ function Panel({ onClose }) {
       stopRef.current?.()
       if (still) return onClose(refocus)
       setClosing(true)
-      setTimeout(() => onClose(refocus), 760)
+      clearTimeout(closeT.current)
+      closeT.current = setTimeout(() => onClose(refocus), 760)
     },
     [onClose, still],
   )
@@ -163,7 +187,8 @@ function Panel({ onClose }) {
     }
     const onDown = (e) => {
       const t = e.target
-      if (panelRef.current?.contains(t) || t.closest?.('.qza-launch, .qz-cinema, dialog[open]')) return
+      if (panelRef.current?.contains(t) || t.closest?.('.qza-launch, .qz-cinema, dialog[open]'))
+        return
       if (matchMedia('(min-width: 641px)').matches) close(false)
     }
     addEventListener('keydown', onKey)
@@ -250,11 +275,16 @@ function Panel({ onClose }) {
     const q = raw.trim()
     if (!q || busy) return
     stopRef.current?.()
-    const base = [...msgs.map((m) => (m.role === 'ai' ? { ...m, shown: m.text.split(/\s+/).length } : m)), { id: ++seq, role: 'user', text: q }]
+    const base = [
+      ...msgs.map((m) => (m.role === 'ai' ? { ...m, shown: m.text.split(/\s+/).length } : m)),
+      { id: ++seq, role: 'user', text: q },
+    ]
     commit(base)
     setText('')
     setBusy(true)
-    const history = base.slice(-8).map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text }))
+    const history = base
+      .slice(-8)
+      .map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text }))
     history.pop()
     const local = intent ? localReply(intent) : null
     const r = local && !AI_ENDPOINT ? local : await ask(q, history, { path: pathname })
@@ -263,11 +293,17 @@ function Panel({ onClose }) {
     if (local && r === local && local.link) actions = [{ type: 'navigate', to: local.link.to }]
     const done = actions.length ? runActions(actions, { navigate, cinema }) : []
     const id = ++seq
-    commit([...base, { id, role: 'ai', text: r.text, shown: 0, done, link: r.offline ? r.link : null }])
+    commit([
+      ...base,
+      { id, role: 'ai', text: r.text, shown: 0, done, link: r.offline ? r.link : null },
+    ])
     setBusy(false)
     reveal(id, r)
     // على الموبايل اللوح بيغطي الصفحة: بيقفل بعد ما يعمل اللي اتطلب
-    if (done.length && matchMedia('(max-width: 640px)').matches) setTimeout(() => alive.current && close(false), 2400)
+    if (done.length && matchMedia('(max-width: 640px)').matches) {
+      clearTimeout(autoCloseT.current)
+      autoCloseT.current = setTimeout(() => alive.current && close(false), 2400)
+    }
   }
 
   const fresh = () => {
@@ -280,7 +316,14 @@ function Panel({ onClose }) {
   const empty = msgs.length === 0
 
   return (
-    <section ref={panelRef} className="qza-panel" data-closing={closing || undefined} role="dialog" aria-modal="false" aria-label="قاسمز AI">
+    <section
+      ref={panelRef}
+      className="qza-panel"
+      data-closing={closing || undefined}
+      role="dialog"
+      aria-modal="false"
+      aria-label="قاسمز AI"
+    >
       <header className="qza-top">
         <div className="qza-id">
           <Orb size={22} state={busy ? 'think' : talking ? 'talk' : 'idle'} />
@@ -334,7 +377,10 @@ function Panel({ onClose }) {
                 </li>
               ) : (
                 <li key={m.id} className="qza-ai">
-                  <Orb size={26} state={talking && m.id === msgs[msgs.length - 1]?.id ? 'talk' : 'idle'} />
+                  <Orb
+                    size={26}
+                    state={talking && m.id === msgs[msgs.length - 1]?.id ? 'talk' : 'idle'}
+                  />
                   <div>
                     <p>
                       <span className="sr-only">{m.text}</span>
@@ -409,7 +455,12 @@ function Panel({ onClose }) {
             }
           }}
         />
-        <button type="submit" className="qza-send" disabled={busy || !text.trim()} aria-label="ابعت">
+        <button
+          type="submit"
+          className="qza-send"
+          disabled={busy || !text.trim()}
+          aria-label="ابعت"
+        >
           <ArrowUp aria-hidden="true" />
         </button>
       </form>

@@ -49,7 +49,7 @@ function Rise({ children, delay = 0, className = '', y = 28 }) {
     <motion.div
       className={className}
       initial={{ opacity: 0, y, filter: 'blur(5px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
       viewport={{ once: true, margin: '-10% 0px' }}
       transition={{ duration: 0.8, delay, ease: EASE }}
     >
@@ -156,11 +156,11 @@ function HeroScreen() {
           <motion.div
             className="qz-home-screen"
             style={reduce ? undefined : { scale, y: screenY, borderRadius: radius }}
-            initial={reduce ? false : { opacity: 0, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, filter: 'blur(0px)' }}
+            initial={reduce ? false : { opacity: 0, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
             transition={{ duration: 1.2, delay: 0.3, ease: EASE }}
           >
-            <img src={yt(featured.youtubeId)} onLoad={ytFallback} alt="" className="qz-home-screen-img" />
+            <img src={yt(featured.youtubeId)} onLoad={ytFallback} alt="" className="qz-home-screen-img" decoding="async" />
             <span className="qz-home-screen-shade" />
             <button
               type="button"
@@ -293,7 +293,7 @@ function StackCard({ card, index, total }) {
           </div>
         </div>
         <div className="qz-home-stack-media">
-          {card.image && <img src={card.image} onLoad={ytFallback} alt="" loading="lazy" />}
+          {card.image && <img src={card.image} onLoad={ytFallback} alt="" loading="lazy" decoding="async" />}
         </div>
         <motion.span className="qz-home-stack-dim" style={reduce ? undefined : { opacity: dim }} aria-hidden="true" />
       </motion.article>
@@ -371,13 +371,13 @@ function Latest() {
             <motion.div
               key={`${tab}-${it.id}`}
               initial={{ opacity: 0, y: 24, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
               exit={{ opacity: 0, y: -12, filter: 'blur(3px)', transition: { duration: 0.2 } }}
               transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
             >
               <Link to={it.to} className="qz-home-card group" onClick={() => playGlassTap()}>
                 <span className="qz-home-card-media">
-                  {it.image && <img src={it.image} onLoad={ytFallback} alt="" loading="lazy" />}
+                  {it.image && <img src={it.image} onLoad={ytFallback} alt="" loading="lazy" decoding="async" />}
                 </span>
                 <span className="block p-5">
                   <span className="block text-xs text-[color:var(--qz-accent)]">{it.kicker}</span>

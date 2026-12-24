@@ -78,6 +78,7 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
     const base = filtered.length > 0 ? filtered : reviews
     // ضمان وجود 6 شرائح دائماً لدورة البكرة الكاملة
     const out = []
+    if (!base.length) return out
     while (out.length < 6) {
       for (const item of base) {
         if (out.length < 6) {
@@ -107,7 +108,7 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
   }, [slides])
 
   const [autoScrolling, setAutoScrolling] = useState(true)
-  const [activeIdx, setActiveIdx] = useState(((AUTO_START_IDX % N_SLIDES) + N_SLIDES) % N_SLIDES)
+  const [activeIdx, setActiveIdx] = useState(N_SLIDES ? ((AUTO_START_IDX % N_SLIDES) + N_SLIDES) % N_SLIDES : 0)
   const [openSlideKey, setOpenSlideKey] = useState(null)
   const [imgDims, setImgDims] = useState(computeImgDims)
 
@@ -187,7 +188,9 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
   useEffect(() => {
     const section = sectionRef.current
     const track = trackRef.current
-    if (!section || !track) return undefined
+    if (!section || !track || !N_SLIDES) return undefined
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
     setOpenSlideKey(null)
     autoScrollingRef.current = true
@@ -314,31 +317,36 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
     }
 
     let timelineCompletedOnce = false
-    const mainTween = gsap.timeline({
-      onUpdate: onScrollUpdate,
-      onComplete: () => {
-        if (timelineCompletedOnce) return
-        timelineCompletedOnce = true
-        for (let i = 0; i < slideEls.length; i++) {
-          const el = slideEls[i]
-          if (el) el.style.transform = ''
-        }
-        if (blurFilterRef.current) {
-          blurFilterRef.current.setAttribute('stdDeviation', '0 0')
-        }
-        autoScrollingRef.current = false
-        setAutoScrolling(false)
-        idxRef.current = AUTO_END_IDX
-        prevIdxRef.current = AUTO_END_IDX
-        targetYRef.current = topPad - AUTO_END_IDX * pitch
-        yRef.current = targetYRef.current
-        setActiveIdx(modN(AUTO_END_IDX))
-        maybeWrap()
+    const finishIntro = () => {
+      if (timelineCompletedOnce) return
+      timelineCompletedOnce = true
+      for (let i = 0; i < slideEls.length; i++) {
+        const el = slideEls[i]
+        if (el) el.style.transform = ''
+      }
+      if (blurFilterRef.current) {
+        blurFilterRef.current.setAttribute('stdDeviation', '0 0')
+      }
+      autoScrollingRef.current = false
+      setAutoScrolling(false)
+      idxRef.current = AUTO_END_IDX
+      prevIdxRef.current = AUTO_END_IDX
+      targetYRef.current = topPad - AUTO_END_IDX * pitch
+      yRef.current = targetYRef.current
+      setActiveIdx(modN(AUTO_END_IDX))
+      maybeWrap()
 
-        const landing = slideRefs.current[idxRef.current]
-        if (landing) {
-          const reveals = landing.querySelectorAll('[data-reveal]')
-          if (reveals.length) {
+      const landing = slideRefs.current[idxRef.current]
+      if (landing) {
+        const reveals = landing.querySelectorAll('[data-reveal]')
+        if (reveals.length) {
+          if (reduceMotion) {
+            reveals.forEach((el) => {
+              el.style.opacity = '1'
+              el.style.filter = 'none'
+              el.style.transform = 'none'
+            })
+          } else {
             gsap.fromTo(
               reveals,
               { autoAlpha: 0, y: 32, filter: 'blur(10px)' },
@@ -353,15 +361,24 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
             )
           }
         }
-      },
-    })
+      }
+    }
 
-    mainTween.to(
-      slideEls.filter(Boolean),
-      { autoAlpha: 1, duration: FADE_S, ease: 'power2.out' },
-      0,
-    )
-    mainTween.to(tweenObj, { p: 1, duration: SCROLL_TOTAL_S, ease: 'power3.out' }, 0)
+    let mainTween = null
+    if (reduceMotion) {
+      finishIntro()
+    } else {
+      mainTween = gsap.timeline({
+        onUpdate: onScrollUpdate,
+        onComplete: finishIntro,
+      })
+      mainTween.to(
+        slideEls.filter(Boolean),
+        { autoAlpha: 1, duration: FADE_S, ease: 'power2.out' },
+        0,
+      )
+      mainTween.to(tweenObj, { p: 1, duration: SCROLL_TOTAL_S, ease: 'power3.out' }, 0)
+    }
 
     let raf = 0
     const tick = () => {
@@ -389,7 +406,7 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
           const content = ref.querySelector('[data-slide-content]')
           if (content && content.style.opacity !== '0') {
             content.style.opacity = '0'
-            content.style.filter = 'blur(16px)'
+            content.style.filter = reduceMotion ? 'none' : 'blur(16px)'
           }
           continue
         }
@@ -410,7 +427,7 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
         if (isAutoScrolling) {
           if (content.style.opacity !== '0') {
             content.style.opacity = '0'
-            content.style.filter = 'blur(16px)'
+            content.style.filter = reduceMotion ? 'none' : 'blur(16px)'
           }
           continue
         }
@@ -419,19 +436,19 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
         const isLeaving = i === prevIdxRef.current && prevIdxRef.current !== idxRef.current
 
         let opacity = 0
-        let blur = 16
+        let blur = reduceMotion ? 0 : 16
         let cy = 0
 
         if (isActive) {
           const t = Math.max(0, Math.min(1, 1 - dn / FADE_THRESHOLD))
           opacity = t * t * (3 - 2 * t)
-          blur = (1 - opacity) * 14
-          cy = (1 - opacity) * ENTRY_OFFSET_PX * Math.sign(dy || 1)
+          blur = reduceMotion ? 0 : (1 - opacity) * 14
+          cy = reduceMotion ? 0 : (1 - opacity) * ENTRY_OFFSET_PX * Math.sign(dy || 1)
         } else if (isLeaving) {
           const fade = Math.max(0, 1 - Math.max(0, dn - 0.6) / 0.6)
           opacity = fade
-          blur = (1 - fade) * 6
-          cy = -dy * PARALLAX_FACTOR
+          blur = reduceMotion ? 0 : (1 - fade) * 6
+          cy = reduceMotion ? 0 : -dy * PARALLAX_FACTOR
         }
 
         content.style.transform = `translate3d(0, ${cy.toFixed(2)}px, 0)`
@@ -484,6 +501,9 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
       if (!onSectionRef.current) return
       const target = e.target
       if (target?.closest?.('[data-no-drag]')) return
+      // الفوتر تحت البكرة: التمرير لتحت من الحافة السفلية، أو والصفحة نازلة، يعدّي للصفحة
+      if (window.scrollY > 2) return
+      if (e.deltaY > 0 && e.clientY > window.innerHeight * 0.86) return
 
       e.preventDefault()
       const delta = Math.max(-WHEEL_PER_EVENT_CAP, Math.min(WHEEL_PER_EVENT_CAP, e.deltaY))
@@ -502,6 +522,8 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
       if (e.pointerType === 'mouse' && e.button !== 0) return
       const target = e.target
       if (target?.closest?.('[data-no-drag]')) return
+      if (window.scrollY > 2) return
+      if (e.clientY > window.innerHeight * 0.86) return
       wheelLastTime.current = 0
       dragRef.current.active = true
       dragRef.current.startClientY = e.clientY
@@ -599,7 +621,7 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
 
     return () => {
       cancelAnimationFrame(raf)
-      mainTween.kill()
+      mainTween?.kill()
       section.removeEventListener('wheel', onWheel)
       section.removeEventListener('pointerdown', onPointerDown)
       section.removeEventListener('pointermove', onPointerMove)
@@ -628,12 +650,27 @@ export default function CinemaReel({ filterType = 'الكل', onFilterChange }) 
     })
   }
 
+  if (!slides.length) {
+    return (
+      <section
+        dir="rtl"
+        className="relative flex h-[100dvh] w-full items-center justify-center"
+        style={{ background: 'var(--qz-ink, #0a0908)' }}
+      >
+        <p className="text-white/80">لسه مفيش مراجعات في القسم ده.</p>
+      </section>
+    )
+  }
+
+  const reduceMotionUi =
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
   return (
     <section
       ref={sectionRef}
       dir="ltr"
       className="relative h-[100dvh] w-full overflow-hidden select-none [--cinema-pad-x:7.5dvh] max-sm:[--cinema-pad-x:2dvh]"
-      style={{ background: 'var(--qz-ink, #0a0908)', cursor: 'none' }}
+      style={{ background: 'var(--qz-ink, #0a0908)', cursor: reduceMotionUi ? 'auto' : 'none' }}
     >
       {/* فلتر ضبابية الحركة الرأسية أثناء دخول البكرة */}
       <svg
@@ -1252,6 +1289,8 @@ function DetailsPanel({ open, slide, imgDims, onClose, onPlay }) {
                 <img
                   src={slideImageUrl(slide, imgDims.w, Math.round(imgDims.h * 0.6))}
                   alt={slide.titleAr || slide.title}
+                  loading="eager"
+                  decoding="async"
                   draggable={false}
                   className="absolute inset-0 h-full w-full"
                   style={{ objectFit: 'cover' }}

@@ -99,8 +99,8 @@ function Butterfly({ style, delay = 0, path = 'a' }) {
     <div className="qz-sx-bfly" style={style} aria-hidden="true">
       <div className={`qz-sx-bfly-path is-${path}`} style={{ animationDelay: `${delay}s` }}>
         <div className="qz-sx-bfly-body">
-          <img className="qz-sx-bfly-w is-l" src={IMG('bfly-l.webp')} alt="" data-no-tint="true" />
-          <img className="qz-sx-bfly-w is-r" src={IMG('bfly-r.webp')} alt="" data-no-tint="true" />
+          <img className="qz-sx-bfly-w is-l" src={IMG('bfly-l.webp')} alt="" data-no-tint="true" loading="lazy" decoding="async" />
+          <img className="qz-sx-bfly-w is-r" src={IMG('bfly-r.webp')} alt="" data-no-tint="true" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
@@ -167,8 +167,8 @@ function HeroAndJourney() {
         {/* تيجان الشجر: نفس بكسلات اللوحة، متقصوصة من السما — بتطلع فوق الكلمة */}
         <div className="qz-sx-crownwrap" aria-hidden="true">
           <div className="qz-sx-crownbox">
-            <img className="qz-sx-crown is-l" src={CROWN_L.src} srcSet={CROWN_L.srcSet} sizes="(max-width: 760px) 75svh, 50vw" alt="" data-no-tint="true" />
-            <img className="qz-sx-crown is-r" src={CROWN_R.src} srcSet={CROWN_R.srcSet} sizes="(max-width: 760px) 75svh, 50vw" alt="" data-no-tint="true" />
+            <img className="qz-sx-crown is-l" src={CROWN_L.src} srcSet={CROWN_L.srcSet} sizes="(max-width: 760px) 75svh, 50vw" alt="" data-no-tint="true" decoding="async" />
+            <img className="qz-sx-crown is-r" src={CROWN_R.src} srcSet={CROWN_R.srcSet} sizes="(max-width: 760px) 75svh, 50vw" alt="" data-no-tint="true" decoding="async" />
           </div>
         </div>
 
@@ -183,6 +183,7 @@ function HeroAndJourney() {
               sizes="(max-width: 760px) 240svh, 160vw"
               alt="لوحة زيتية طويلة: جذعين جميز عتيقين بيحضنوا أهرامات الجيزة تحت السحاب، والنيل بفلوكته ونخيله ومعابده، وتمثال فرعوني جالس بين البردي واللوتس وأبو منجل"
               fetchPriority="high"
+              decoding="async"
               data-no-tint="true"
             />
             {/* لمعة الشمس على النيل */}
@@ -192,7 +193,7 @@ function HeroAndJourney() {
               ))}
             </div>
             <div className="qz-sx-sprite-lane is-ibis" aria-hidden="true">
-              <img className="qz-sx-ibis" src={IMG('ibis.webp')} alt="" data-no-tint="true" />
+              <img className="qz-sx-ibis" src={IMG('ibis.webp')} alt="" data-no-tint="true" loading="lazy" decoding="async" />
             </div>
             <Butterfly style={{ left: '64%', top: '78.3%' }} path="a" />
             <Butterfly style={{ left: '86%', top: '87.6%' }} path="b" delay={-3.5} />
@@ -218,9 +219,9 @@ function HeroAndJourney() {
                 <motion.div
                   key={story.id}
                   className="flex min-h-0 flex-1 flex-col"
-                  initial={reduce ? false : { opacity: 0, filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, filter: 'blur(0px)' }}
-                  exit={reduce ? undefined : { opacity: 0, filter: 'blur(6px)' }}
+                  initial={reduce ? false : { opacity: 0, filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+                  exit={reduce ? undefined : { opacity: 0, filter: 'blur(4px)' }}
                   transition={{ duration: 0.45, ease: EASE }}
                 >
                   <h2 className="qz-sx-card-title">{story.title}</h2>
@@ -387,7 +388,7 @@ function Explained() {
           >
             <h3>{v.title}</h3>
             <div className="qz-sx-circle">
-              <img src={v.img} alt={v.alt} loading="lazy" data-no-tint="true" />
+              <img src={v.img} alt={v.alt} loading="lazy" decoding="async" data-no-tint="true" />
             </div>
             <HexPlus open={open === i} label={`اعرف أكتر عن ${v.title}`} onClick={() => setOpen((o) => (o === i ? -1 : i))} />
             <AnimatePresence initial={false}>
@@ -508,7 +509,7 @@ function Reader({ index, onClose, onMove }) {
         </div>
         <div className="qz-sx-reader-inner">
           <div className="qz-sx-reader-media">
-            <img className="qz-sx-reader-img" src={s.image} alt={s.title} />
+            <img className="qz-sx-reader-img" src={s.image} alt={s.title} loading="eager" decoding="async" />
             <p className="qz-sx-micro mt-3" style={{ color: 'var(--sx-graphite)' }}>
               {s.note}
             </p>

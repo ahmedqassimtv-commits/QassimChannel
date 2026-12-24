@@ -43,8 +43,8 @@ export const MASAHA_ITEMS = [
   },
   {
     to: '/masaha/books',
-    label: 'الكتب والقصص',
-    sub: 'مكتبة القراءات والحكايات',
+    label: 'المكتبة',
+    sub: 'قاعة الكتب والقصص والمجلدات',
     icon: Library,
     motion: 'tilt',
   },

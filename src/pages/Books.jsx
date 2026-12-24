@@ -22,7 +22,7 @@ function Book({ book }) {
     <article className="group">
       <div className="qz-book mx-auto w-[min(220px,70%)]">
         <div className="qz-book-body">
-          <img src={book.cover} alt="" loading="lazy" className="qz-book-cover" />
+          <img src={book.cover} alt={book.title} loading="lazy" decoding="async" className="qz-book-cover" />
           <span className="qz-book-title">{book.title}</span>
           <span className="qz-book-spine" aria-hidden="true" />
           <span className="qz-book-pages" aria-hidden="true" />

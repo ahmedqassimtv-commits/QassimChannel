@@ -5,6 +5,7 @@ import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
 import { nextEpisode, SCHEDULE, timeLabel } from '../data/schedule.js'
 import Roll from './Roll.jsx'
 import { SK } from './sections.js'
+import { assetUrl } from '../utils/assets.js'
 
 /* ══ الفوتر بنفس تقسيمة فوتر «عن أحمد» ═══════════════════════════════════
    لوح غامق بشكله (لسان في النص فوق وحافة أعمق تحت)، والذهبي نور ناعم ورا اللوح
@@ -53,8 +54,15 @@ export default function EdFooter() {
         }),
       { threshold: 0.4 },
     )
-    io.observe(el.querySelector('.qf-statement'))
-    return () => io.disconnect()
+    const statement = el.querySelector('.qf-statement')
+    io.observe(statement)
+    const fallback = setTimeout(() => {
+      statement?.querySelectorAll('.gsl').forEach((x) => x.classList.add('go'))
+    }, 900)
+    return () => {
+      io.disconnect()
+      clearTimeout(fallback)
+    }
   }, [])
 
   const items = [
@@ -81,7 +89,7 @@ export default function EdFooter() {
 
             <div className="qf-statement">
               <span className="gsl qf-sign-w" style={{ '--c': '#E8C96A', '--d': '0ms' }}>
-                <img className="qf-sign" src="/images/ed/qz-signature.svg" alt="" width="300" height="112" />
+                <img className="qf-sign" src={assetUrl('/images/ed/qz-signature.svg')} alt="" width="300" height="112" decoding="async" />
                 <i className="bar" aria-hidden="true" />
               </span>
               <h2>
@@ -124,7 +132,7 @@ export default function EdFooter() {
             </div>
 
             <div className="qf-photo">
-              <img src="/images/ed/ahmed-footer.webp" alt="أحمد قاسم" width="1400" height="1045" loading="lazy" decoding="async" />
+              <img src={assetUrl('/images/ed/ahmed-footer.webp')} alt="أحمد قاسم" width="1400" height="1045" loading="lazy" decoding="async" />
               <a className="btn qf-cta" href={`${YOUTUBE_CONFIG.channelUrl}?sub_confirmation=1`} target="_blank" rel="noreferrer">
                 <Roll>اشترك في القناة</Roll>
               </a>

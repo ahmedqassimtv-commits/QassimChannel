@@ -50,6 +50,7 @@ function BroadsheetPhotoCard({ article, featured = false }) {
             src={article.cover}
             alt={article.title}
             loading={featured ? 'eager' : 'lazy'}
+            decoding="async"
           />
           <span className="absolute bottom-2 right-2 bg-[#1d1d1b] px-2 py-0.5 text-[10px] font-bold text-[#cdc6be]">
             {article.category}
@@ -174,6 +175,7 @@ export default function Articles() {
               src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80"
               alt="غرفة تحميض وأرشيف سينمائي"
               loading="lazy"
+              decoding="async"
             />
           </div>
 

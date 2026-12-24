@@ -17,6 +17,7 @@ import { mountFluid } from './fluid.js'
 import { mountHeroField } from './heroField.js'
 import { useEdMotion } from './motion.js'
 import { ALL, DESK, SECTIONS, SK, shot, sized, unsplash, yt } from './sections.js'
+import { assetUrl } from '../utils/assets.js'
 
 /* ══ الرئيسية: نفس صفحة EffectDraft الرئيسية بهوية قاسمز ═════════════════ */
 
@@ -141,7 +142,8 @@ function Hero() {
       const sw = startW()
       const sh = sw * AR_
       const cx = W / 2 + (FX - 0.5) * sw
-      const cy = H * 0.36 + (FY - 0.5) * sh
+      // على الموبايل اللوجو يطلع تحت النافبار، عشان العنوان ما يغطّيهوش
+      const cy = W < 760 ? Math.max(78, H * 0.11) + FY * sh : H * 0.36 + (FY - 0.5) * sh
       const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy))
       const K = ((far / (RF * sw)) * 1.04 - 1) / 0.94 ** 2.4
       const size = sw * (1 + p ** 2.4 * K)
@@ -149,6 +151,7 @@ function Hero() {
       const k = size / LOGO_W
       clip.setAttribute('transform', `translate(${(cx - FX * size).toFixed(2)} ${(cy - FY * size * AR_).toFixed(2)}) scale(${k.toFixed(5)})`)
       pin.style.setProperty('--p', p.toFixed(3))
+      document.documentElement.classList.toggle('qz-hero-live', p < 0.92)
       pin.dataset.figs = p > 0.74 && p < 0.97 ? 'on' : ''
       // الصورتين في أول الافتتاحية بس: بيبعدوا للجنب ويختفوا وانت بتدخل جوه اللوجو
       const sm = (a, b, x) => {
@@ -206,6 +209,7 @@ function Hero() {
       cancelAnimationFrame(heroRaf)
       field.destroy()
       io.disconnect()
+      document.documentElement.classList.remove('qz-hero-live')
     }
   }, [])
 
@@ -247,11 +251,11 @@ function Hero() {
         {/* صورتين أحمد في وش بعض: بيدخلوا من الجنبين لما اللوجو يتفتح، وبيتحركوا مع الماوس */}
         <div className="hero-duo" aria-hidden="true">
           {[
-            ['hd-l', '/images/ed/ahmed-right.webp'],
-            ['hd-r', '/images/ed/ahmed-left.webp'],
+            ['hd-l', assetUrl('/images/ed/ahmed-right.webp')],
+            ['hd-r', assetUrl('/images/ed/ahmed-left.webp')],
           ].map(([c, src]) => (
             <div key={c} className={`hd ${c}`} style={{ '--src': `url(${src})` }}>
-              <img src={src} alt="" width="705" height="1500" decoding="async" />
+              <img src={src} alt="" width="705" height="1500" decoding="async" fetchPriority="high" />
               <i className="hd-tone" />
               <i className="hd-grain" />
             </div>
@@ -343,8 +347,9 @@ function Strip() {
 }
 
 /* ── الأقسام الرئيسية: الصورة بتتبع القسم اللي بتقرا عنه ── */
+const latestVideo = videos.find((v) => v.type !== 'short') ?? videos[0]
 const FLAG = [
-  { k: 'videos', h: 'الحكاية بالصوت والصورة.', img: yt(videos[0].youtubeId, 'maxresdefault'), cap: `الفيديوهات · ${videos[0].title}`, pts: ['وثائقيات وحلقات تحليلية بتتشاف بتأنّي', 'لقطات قصيرة من كواليس كل يوم', 'كل حلقة بتشتغل هنا من غير ما تسيب الموقع'] },
+  { k: 'videos', h: 'الحكاية بالصوت والصورة.', img: latestVideo ? yt(latestVideo.youtubeId, 'maxresdefault') : shot('desk.jpg'), cap: latestVideo ? `الفيديوهات · ${latestVideo.title}` : 'الفيديوهات', pts: ['وثائقيات وحلقات تحليلية بتتشاف بتأنّي', 'لقطات قصيرة من كواليس كل يوم', 'كل حلقة بتشتغل هنا من غير ما تسيب الموقع'] },
   { k: 'verdict', h: 'حُكم صادق على كل فيلم.', img: shot('verdict.jpg'), cap: 'الفِردِكت · حُكم السينما', pts: ['مراجعات للأفلام والمسلسلات بتقييم واضح', 'التصوير والصوت والقصة، كل حاجة ليها حُكمها', 'الإعلان والمراجعة في مكان واحد'] },
   { k: 'ideas', h: 'المسودات قبل ما تبقى حلقات.', img: shot('ideas.jpg'), cap: 'قاع الأفكار · دفتر المسودات', pts: ['دفاتر بتتفتح وتتقلّب صفحة صفحة', 'أفكار حلقات وتجارب بصرية لسه بتتكتب', 'اقترح فكرة وممكن تبقى الحلقة الجاية'] },
   { k: 'verdict', h: 'والمسلسلات ليها حُكمها.', img: shot('series.jpg'), cap: 'الفِردِكت · حُكم المسلسلات', pts: ['قراءات في المواسم والحلقات', 'من أول حلقة لآخر موسم', 'نفس الصدق، ونفس الميزان'] },
@@ -383,7 +388,7 @@ function Flag() {
                     ))}
                   </ul>
                   <More to={s.to}>المزيد عن {s.n}</More>
-                  <img className="mshot" src={f.img} alt={f.cap} loading="lazy" width="1440" height="900" style={{ display: 'none' }} />
+                  <img className="mshot" src={f.img} alt={f.cap} loading="lazy" decoding="async" width="1440" height="900" style={{ display: 'none' }} />
                 </article>
               )
             })}
@@ -391,7 +396,7 @@ function Flag() {
           <div className="frame" aria-hidden="true">
             <div className="shots" id="shots">
               {FLAG.map((f, i) => (
-                <img key={i} src={f.img} alt="" loading="lazy" width="1440" height="900" className={cur === i ? 'on' : undefined} />
+                <img key={f.k + f.cap} src={f.img} alt="" loading="lazy" decoding="async" width="1440" height="900" className={cur === i ? 'on' : undefined} />
               ))}
             </div>
             <span className="cap" id="shotCap">
@@ -457,7 +462,9 @@ function Channel() {
         </div>
         <div className="stage" id="stage" ref={stageRef}>
           <div className="win">
-            <img src={yt(videos[0].youtubeId, 'maxresdefault')} alt={`آخر حلقة: ${videos[0].title}`} loading="lazy" width="1280" height="720" />
+            {latestVideo && (
+              <img src={yt(latestVideo.youtubeId, 'maxresdefault')} alt={`آخر حلقة: ${latestVideo.title}`} loading="lazy" decoding="async" width="1280" height="720" />
+            )}
           </div>
         </div>
         <div className="feat">
@@ -469,7 +476,7 @@ function Channel() {
           ))}
         </div>
         <div className="splash">
-          <img className="reveal" src="/images/onair/cork-front-900.webp" alt="بكرة فيلم من الفلين، رمز أون إير" loading="lazy" width="720" height="720" />
+          <img className="reveal" src={assetUrl('/images/onair/cork-front-900.webp')} alt="بكرة فيلم من الفلين، رمز أون إير" loading="lazy" decoding="async" width="720" height="720" />
           <div className="reveal">
             <h3 style={{ fontSize: 'clamp(26px,3vw,38px)' }}>على يوتيوب، وهنا.</h3>
             <p className="lead">اشترك في القناة عشان كل حلقة جديدة توصلك أول ما تنزل، وتعالى هنا عشان الحكاية كاملة.</p>
@@ -490,10 +497,10 @@ function Channel() {
 
 /* ── قاسم الافتراضي: بيكتب الطلب ويوريك النتيجة ── */
 const PROMPTS = [
-  ['شغّلّي آخر حلقة', yt(videos[0].youtubeId, 'maxresdefault'), `الفيديوهات · ${videos[0].title}`],
-  [`إيه رأيك في ${reviews[0].titleAr || reviews[0].title}؟`, shot('verdict.jpg'), `الفِردِكت · ${reviews[0].titleAr}`],
+  ['شغّلّي آخر حلقة', latestVideo ? yt(latestVideo.youtubeId, 'maxresdefault') : shot('desk.jpg'), latestVideo ? `الفيديوهات · ${latestVideo.title}` : 'الفيديوهات'],
+  [`إيه رأيك في ${reviews[0]?.titleAr || reviews[0]?.title || 'آخر مراجعة'}؟`, shot('verdict.jpg'), `الفِردِكت · ${reviews[0]?.titleAr || 'حُكم السينما'}`],
   ['وديني لقاع الأفكار', shot('ideas.jpg'), 'قاع الأفكار · دفتر المسودات'],
-  ['عايز حكاية من الأرشيف', sized(stories[0].image, 1400, 875), `الحكايات · ${stories[0].title}`],
+  ['عايز حكاية من الأرشيف', stories[0] ? sized(stories[0].image, 1400, 875) : shot('ideas.jpg'), stories[0] ? `الحكايات · ${stories[0].title}` : 'الحكايات'],
 ]
 function Host() {
   const secRef = useRef(null)
@@ -553,7 +560,7 @@ function Host() {
           <div>
             <div className="gens" id="gens">
               {PROMPTS.map((x, i) => (
-                <img key={i} src={x[1]} alt={x[2]} loading="lazy" className={i === pi ? 'on' : undefined} />
+                <img key={x[0]} src={x[1]} alt={x[2]} loading="lazy" decoding="async" className={i === pi ? 'on' : undefined} />
               ))}
             </div>
             <p className="note">{PROMPTS[pi][2]}</p>
@@ -615,7 +622,7 @@ function Specimen() {
             <Roll>المقالات</Roll>
           </Link>
           <Link className="btn ghost" to="/masaha/books">
-            <Roll>الكتب</Roll>
+            <Roll>المكتبة</Roll>
           </Link>
         </div>
       </div>
@@ -686,10 +693,13 @@ function AllContent() {
 /* ── بالأرقام: والصورة بتتلوّن مكان ما الماوس يعدّي ── */
 export function FluidShot({ a, b, alt }) {
   const ref = useRef(null)
-  useEffect(() => mountFluid(ref.current), [])
+  useEffect(() => {
+    if (!ref.current) return undefined
+    return mountFluid(ref.current)
+  }, [])
   return (
     <div className="engine shot" data-fluid={b} ref={ref}>
-      <img src={a} alt={alt} loading="lazy" width="1920" height="1280" crossOrigin="anonymous" />
+      <img src={a} alt={alt} loading="lazy" decoding="async" width="1920" height="1280" crossOrigin="anonymous" />
     </div>
   )
 }
@@ -738,7 +748,7 @@ function Numbers() {
 const PATHS = [
   ['أول مرة هنا؟', 'ابدأ بآخر حلقة', ['آخر وثائقي على القناة', 'وبعدها الحكاية اللي وراه', 'وقاسم الافتراضي يوديك لأي حاجة'], false, '/videos'],
   ['بتحب السينما', 'الفِردِكت', ['حُكم السينما وحُكم المسلسلات', 'تقييم واضح لكل عمل', 'الإعلان والمراجعة مع بعض'], true, '/verdict/movies'],
-  ['بتحب القراية', 'المقالات والكتب', [`${articles.length} مقالات مصوّرة`, `${books.length} كتب وقصص`, 'قراية هادية من غير إعلانات'], false, '/articles'],
+  ['بتحب القراية', 'المكتبة والمقالات', [`${articles.length} مقالات مصوّرة`, `${books.length} كتب وقصص`, 'رفوف ومجلدات في قاعة واحدة'], false, '/masaha/books'],
   ['بتحب الحكايات', 'الحكايات وقاع الأفكار', ['صور من الأرشيف وحكايتها', 'دفاتر المسودات', 'أفكار الحلقات الجاية'], false, '/stories'],
 ]
 function Start() {

@@ -4288,7 +4288,7 @@ void main() {
 
               // textureHelmet.rgb -= hoverEffect * 0.5;
             
-              vec3 capLayer = mix(background, textureHelmet.rgb, textureHelmet.a); vec3 final = mix(base, capLayer, cursorEffect);
+              vec3 capLayer = mix(background, textureHelmet.rgb, textureHelmet.a); vec3 final = mix(base, capLayer, uHelmetHover);
               // vec3 final = mix(base, textureHelmet.rgb, 0.0);
 
               if (SHOW_HELMET_PERMANENTLY) {

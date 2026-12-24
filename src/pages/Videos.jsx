@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ExternalLink, RefreshCw } from 'lucide-react'
 import { videos as localVideos } from '../data/videos.js'
 import { YOUTUBE_CONFIG } from '../data/youtubeConfig.js'
@@ -17,6 +17,7 @@ const isShort = (v) => v.type === 'short' || v.category === 'لقطات قصير
 
 export default function Videos({ shorts = false }) {
   const navigate = useNavigate()
+  const reduce = useReducedMotion()
   const [active, setActive] = useState(shorts ? 'لقطات قصيرة' : 'الكل')
   const [remote, setRemote] = useState([])
   const [syncing, setSyncing] = useState(false)
@@ -98,9 +99,9 @@ export default function Videos({ shorts = false }) {
                 <motion.div
                   key={v.youtubeId}
                   layout
-                  initial={{ opacity: 0, scale: 0.96, filter: 'blur(4px)' }}
-                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, scale: 0.96, filter: 'blur(4px)' }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: 'blur(4px)' }}
+                  animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: 'blur(4px)' }}
                   transition={SPRING}
                 >
                   <VideoTile video={v} />
