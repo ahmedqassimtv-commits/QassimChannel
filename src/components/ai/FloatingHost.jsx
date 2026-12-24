@@ -118,7 +118,7 @@ export default function FloatingHost() {
               key={hello ? 'hello' : 'hint'}
               className="qz-fhost-hint"
               initial={reduce ? { opacity: 0 } : { opacity: 0, x: 10, scale: 0.94, filter: 'blur(4px)' }}
-              animate={reduce ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, x: 6, scale: 0.96, filter: 'blur(3px)' }}
               transition={SPRING}
               aria-hidden="true"

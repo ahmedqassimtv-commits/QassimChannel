@@ -230,7 +230,7 @@ export default function AiHost({
       data-float={floating ? 'true' : undefined}
       style={panelStyle}
       initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: floating ? 14 : -10, filter: 'blur(4px)' }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: floating ? 10 : -8, filter: 'blur(3px)' }}
       transition={SPRING}
       dir="rtl"
